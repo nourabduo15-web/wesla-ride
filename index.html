@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101828">
+<title>وِصلة | WESLA</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: #f3f5f9;
+  color: #172033;
+}
+
+header {
+  background: #101828;
+  color: white;
+  padding: 17px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 800;
+  color: #20c997;
+}
+
+.logo small {
+  display: block;
+  font-size: 10px;
+  color: #d0d5dd;
+  letter-spacing: 3px;
+}
+
+.menu {
+  background: #263449;
+  border: none;
+  color: white;
+  padding: 9px 13px;
+  border-radius: 9px;
+  font-family: inherit;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+  padding: 18px;
+}
+
+.welcome {
+  margin: 12px 0 20px;
+}
+
+.welcome h1 {
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.welcome p {
+  color: #667085;
+  font-size: 13px;
+}
+
+.card {
+  background: white;
+  padding: 18px;
+  border-radius: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 5px 20px #1018280b;
+}
+
+.section-title {
+  font-size: 17px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+
+.location-input {
+  width: 100%;
+  border: 1px solid #e4e7ec;
+  background: #f9fafb;
+  padding: 13px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 14px;
+  margin-bottom: 10px;
+  outline: none;
+}
+
+.location-input:focus {
+  border-color: #20c997;
+}
+
+.location-label {
+  font-size: 12px;
+  color: #667085;
+  margin-bottom: 5px;
+  display: block;
+}
+
+#map {
+  height: 230px;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 15px;
+  z-index: 1;
+}
+
+.car-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.car {
+  border: 2px solid #eaecf0;
+  background: white;
+  border-radius: 13px;
+  padding: 12px 7px;
+  text-align: center;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.car.active {
+  border-color: #20c997;
+  background: #e9fbf5;
+}
+
+.car .emoji {
+  font-size: 29px;
+}
+
+.car strong {
+  display: block;
+  font-size: 13px;
+}
+
+.car small {
+  color: #667085;
+}
+
+.price {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid #eaecf0;
+  font-size: 14px;
+}
+
+.price strong {
+  color: #07966d;
+  font-size: 19px;
+}
+
+.main-btn {
+  width: 100%;
+  background: #12b886;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  margin-top: 17px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.main-btn:active {
+  transform: scale(.98);
+}
+
+.info {
+  text-align: center;
+  color: #667085;
+  font-size: 12px;
+  padding: 15px;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #667085;
+  font-size: 12px;
+}
+
+@media(max-width:380px) {
+  .container {
+    padding: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    وِصلة
+    <small>WESLA</small>
+  </div>
+  <button class="menu" onclick="showAccount()">
+    حسابي ☰
+  </button>
+</header>
+
+<main class="container">
+
+  <div class="welcome">
+    <h1>مشوارك يبدأ من هنا 🚕</h1>
+    <p>تنقل بسهولة وأمان داخل الإسكندرية</p>
+  </div>
+
+  <section class="card">
+
+    <h2 class="section-title">إلى أين تريد الذهاب؟</h2>
+
+    <label class="location-label">موقع الانطلاق</label>
+    <input
+      id="pickup"
+      class="location-input"
+      placeholder="حدد موقع الانطلاق"
+    >
+
+    <label class="location-label">الوجهة</label>
+    <input
+      id="destination"
+      class="location-input"
+      placeholder="أدخل وجهتك"
+    >
+
+    <button
+      class="menu"
+      style="background:#101828;margin-bottom:14px"
+      onclick="getMyLocation()">
+      📍 تحديد موقعي الحالي
+    </button>
+
+    <div id="map"></div>
+
+  </section>
+
+  <section class="card">
+
+    <h2 class="section-title">اختر نوع السيارة</h2>
+
+    <div class="car-options">
+
+      <button class="car active"
+        onclick="selectCar(this,'اقتصادي',40)">
+        <div class="emoji">🚗</div>
+        <strong>اقتصادي</strong>
+        <small>رحلات يومية</small>
+      </button>
+
+      <button class="car"
+        onclick="selectCar(this,'مميز',60)">
+        <div class="emoji">🚘</div>
+        <strong>مميز</strong>
+        <small>راحة إضافية</small>
+      </button>
+
+      <button class="car"
+        onclick="selectCar(this,'عائلي',80)">
+        <div class="emoji">🚙</div>
+        <strong>عائلي</strong>
+        <small>مساحة أكبر</small>
+      </button>
+
+      <button class="car"
+        onclick="selectCar(this,'كبير',100)">
+        <div class="emoji">🚐</div>
+        <strong>كبير</strong>
+        <small>مجموعات</small>
+      </button>
+
+    </div>
+
+    <div class="price">
+      <span>السعر التقديري المبدئي</span>
+      <strong id="price">40 جنيه</strong>
+    </div>
+
+    <button class="main-btn" onclick="requestRide()">
+      اطلب وِصلة الآن
+    </button>
+
+  </section>
+
+  <div class="info">
+    وِصلة WESLA - مشوارك يبدأ من هنا
+  </div>
+
+</main>
+
+<footer>
+  جميع الحقوق محفوظة © WESLA 2026
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let selectedCar = 'اقتصادي';
+let selectedPrice = 40;
+
+const map = L.map('map').setView([31.2001,29.9187],13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  attribution: '&copy; OpenStreetMap'
+}).addTo(map);
+
+let pickupMarker = null;
+
+function selectCar(button,name,price) {
+  document.querySelectorAll('.car').forEach(car => {
+    car.classList.remove('active');
+  });
+
+  button.classList.add('active');
+  selectedCar = name;
+  selectedPrice = price;
+
+  document.getElementById('price').textContent =
+    price + ' جنيه';
+}
+
+function getMyLocation() {
+  if (!navigator.geolocation) {
+    alert('المتصفح لا يدعم تحديد الموقع');
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      map.setView([lat,lng],16);
+
+      if (pickupMarker) {
+        map.removeLayer(pickupMarker);
+      }
+
+      pickupMarker = L.marker([lat,lng])
+        .addTo(map)
+        .bindPopup('موقع انطلاقك')
+        .openPopup();
+
+      document.getElementById('pickup').value =
+        lat.toFixed(5) + ', ' + lng.toFixed(5);
+    },
+    () => alert('تعذر تحديد موقعك. اسمح للمتصفح بالوصول للموقع.')
+  );
+}
+
+function requestRide() {
+  const pickup = document.getElementById('pickup').value.trim();
+  const destination = document.getElementById('destination').value.trim();
+
+  if (!pickup || !destination) {
+    alert('من فضلك أدخل موقع الانطلاق والوجهة');
+    return;
+  }
+
+  alert(
+    'مرحباً بك في وِصلة!\n\n' +
+    'الانطلاق: ' + pickup +
+    '\nالوجهة: ' + destination +
+    '\nالسيارة: ' + selectedCar +
+    '\nالسعر التجريبي: ' + selectedPrice + ' جنيه\n\n' +
+    'هذه نسخة تجريبية، لم يتم إرسال رحلة حقيقية.'
+  );
+}
+
+function showAccount() {
+  alert('سيتم تفعيل الحسابات في المرحلة القادمة.');
+}
+</script>
+
+</body>
+</html>
