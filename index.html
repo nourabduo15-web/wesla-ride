@@ -842,7 +842,20 @@ async function requestRide() {
     status: 'requested'
   };
 
-  const { data: ride, error: rideError } =
+const { data: ride, error: rideError } =
+  await supabaseClient
+    .from('rides')
+    .insert(rideData)
+    .select()
+    .single();
+
+if (rideError) {
+  console.error('RIDE ERROR:', rideError);
+
+  alert(JSON.stringify(rideError, null, 2));
+
+  return;
+}
   await supabaseClient
     .from('rides')
     .insert(rideData)
