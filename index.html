@@ -866,35 +866,6 @@ async function requestRide() {
 }
 
 
-  function isInsideAlexandria(lat, lng) {
-    return features.some(feature =>
-      turf.booleanPointInPolygon(
-        turf.point([lng, lat]),
-        feature
-      )
-    );
-  }
-
-  if (
-    !isInsideAlexandria(pickupCoordinates.lat, pickupCoordinates.lng) ||
-    !isInsideAlexandria(destinationCoordinates.lat, destinationCoordinates.lng)
-  ) {
-    alert('عذرًا، خدمة وِصلة متاحة داخل محافظة الإسكندرية فقط.');
-    return;
-  }
-
-  alert(
-    'مرحباً بك في وِصلة!\n\n' +
-    'الانطلاق: ' + pickup +
-    '\nالوجهة: ' + destination +
-    '\nالسيارة: ' + selectedCar +
-    '\nالسعر التجريبي: ' + selectedPrice + ' جنيه\n\n' +
-    'هذه نسخة تجريبية، لم يتم إرسال رحلة حقيقية.'
-  );
-}
-
-
-
 async function showAccount() {
   document.getElementById('accountModal').style.display = 'flex';
 
