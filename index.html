@@ -313,6 +313,45 @@ footer {
 <footer>
   جميع الحقوق محفوظة © WESLA 2026
 </footer>
+<div id="accountModal" style="display:none;">
+  <div class="account-overlay" onclick="closeAccount()"></div>
+
+  <div class="account-box">
+    <button type="button" onclick="closeAccount()">✕</button>
+
+    <h2>حساب وِصلة</h2>
+
+    <div>
+      <button type="button" onclick="setAccountMode('login')">
+        تسجيل الدخول
+      </button>
+
+      <button type="button" onclick="setAccountMode('signup')">
+        إنشاء حساب
+      </button>
+    </div>
+
+    <h3 id="accountTitle">تسجيل الدخول</h3>
+
+    <input id="accountName" type="text"
+      placeholder="الاسم الكامل" style="display:none;">
+
+    <input id="accountPhone" type="tel"
+      placeholder="رقم الهاتف" style="display:none;">
+
+    <input id="accountEmail" type="email"
+      placeholder="البريد الإلكتروني">
+
+    <input id="accountPassword" type="password"
+      placeholder="كلمة المرور">
+
+    <button type="button" onclick="submitAccount()" id="accountSubmit">
+      دخول
+    </button>
+
+    <p id="accountMessage"></p>
+  </div>
+</div>  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
