@@ -558,14 +558,10 @@ function isInsideAlexandria(lat, lng) {
 }
 
 
+
 async function getMyLocation() {
   if (!navigator.geolocation) {
     alert('المتصفح لا يدعم تحديد الموقع');
-    return;
-  }
-
-  if (!alexandriaBoundaryLayer) {
-    alert('حدود الإسكندرية لم يتم تحميلها بعد');
     return;
   }
 
@@ -573,11 +569,6 @@ async function getMyLocation() {
     async position => {
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
-
-      if (!isInsideAlexandria(lat, lng)) {
-        alert('خدمة وصلة متاحة داخل الإسكندرية فقط');
-        return;
-      }
 
       map.setView([lat, lng], 16);
 
@@ -636,21 +627,13 @@ async function getLocationAddress(lat, lng) {
 
 
 map.on('click', async function(e) {
+
+map.on('click', async function(e) {
   const lat = e.latlng.lat;
   const lng = e.latlng.lng;
 
-  if (!alexandriaBoundaryLayer || !window.turf) {
-    alert('حدود الإسكندرية لم يتم تحميلها');
-    return;
-  }
-
   if (!pickingLocation) {
     alert('اختر خانة الانطلاق أو الوجهة أولاً');
-    return;
-  }
-
-  if (!isInsideAlexandria(lat, lng)) {
-    alert('الخدمة متاحة داخل الإسكندرية فقط');
     return;
   }
 
@@ -680,23 +663,21 @@ map.on('click', async function(e) {
     ? 'موقع الانطلاق'
     : 'الوجهة';
 
-  
-const marker = L.marker([lat, lng])
-  .addTo(map)
-  .bindTooltip(
-    '<strong>' + title + '</strong><br>' + address,
-    {
-      permanent: true,
-      direction: 'top',
-      offset: [0, -10],
-      className: 'wesla-map-label'
-    }
-  )
-  .bindPopup(
-    '<strong>' + title + '</strong><br>' + address
-  )
-  .openPopup();
-
+  const marker = L.marker([lat, lng])
+    .addTo(map)
+    .bindTooltip(
+      '<strong>' + title + '</strong><br>' + address,
+      {
+        permanent: true,
+        direction: 'top',
+        offset: [0, -10],
+        className: 'wesla-map-label'
+      }
+    )
+    .bindPopup(
+      '<strong>' + title + '</strong><br>' + address
+    )
+    .openPopup();
 
   if (selectedType === 'pickup') {
     if (pickupMarker) {
@@ -716,6 +697,9 @@ const marker = L.marker([lat, lng])
 });
 
 
+
+async function searchAddress(type) {
+
 async function searchAddress(type) {
   const inputId = type === 'pickup' ? 'pickup' : 'destination';
   const address = document.getElementById(inputId).value.trim();
@@ -726,10 +710,10 @@ async function searchAddress(type) {
   }
 
   try {
-    const query = encodeURIComponent(address + ', Alexandria, Egypt');
+    const query = encodeURIComponent(address);
 
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=eg&accept-language=ar&q=${query}`
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=ar&q=${query}`
     );
 
     if (!response.ok) {
@@ -739,18 +723,11 @@ async function searchAddress(type) {
     const results = await response.json();
 
     if (!results.length) {
-      alert('لم يتم العثور على العنوان، جرّب كتابة اسم منطقة أو شارع أو معلم في الإسكندرية');
+      alert('لم يتم العثور على العنوان، حاول كتابة اسم المدينة والشارع');
       return;
     }
 
-    const result = results.find(item =>
-      isInsideAlexandria(Number(item.lat), Number(item.lon))
-    );
-
-    if (!result) {
-      alert('العنوان الذي تبحث عنه خارج حدود خدمة وصلة في الإسكندرية');
-      return;
-    }
+    const result = results[0];
 
     const lat = Number(result.lat);
     const lng = Number(result.lon);
