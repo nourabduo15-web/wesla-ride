@@ -769,17 +769,12 @@ async function searchAddress(type) {
 }
 
 
+
 async function requestRide() {
-  // التحقق من تسجيل الدخول
   const { data: { session }, error } =
     await supabaseClient.auth.getSession();
 
-  if (error) {
-    alert('تعذر التحقق من تسجيل الدخول. حاول مرة أخرى.');
-    return;
-  }
-
-  if (!session) {
+  if (error || !session) {
     alert('يجب تسجيل الدخول أولاً لطلب رحلة.');
     showAccount();
     return;
@@ -793,20 +788,83 @@ async function requestRide() {
     return;
   }
 
-  // التأكد من اختيار الموقعين من الخريطة
   if (!pickupCoordinates || !destinationCoordinates) {
     alert('من فضلك حدد الانطلاق والوجهة من الخريطة أولاً');
     return;
   }
 
-  // التأكد من تحميل حدود الإسكندرية
   if (!alexandriaBoundaryLayer) {
     alert('حدود الإسكندرية لم يتم تحميلها. حاول مرة أخرى.');
     return;
   }
 
-  // فحص الموقعين داخل الحدود الجغرافية الفعلية
   const features = alexandriaBoundaryLayer.toGeoJSON().features;
+
+  function isInsideAlexandria(lat, lng) {
+    return features.some(feature =>
+      turf.booleanPointInPolygon(
+        turf.point([lng, lat]),
+        feature
+      )
+    );
+  }
+
+  if (
+    !isInsideAlexandria(pickupCoordinates.lat, pickupCoordinates.lng) ||
+    !isInsideAlexandria(destinationCoordinates.lat, destinationCoordinates.lng)
+  ) {
+    alert('عذرًا، خدمة وِصلة متاحة داخل محافظة الإسكندرية فقط.');
+    return;
+  }
+
+  const { data: profile, error: profileError } =
+    await supabaseClient
+      .from('profiles')
+      .select('role')
+      .eq('id', session.user.id)
+      .single();
+
+  if (profileError || !profile || profile.role !== 'rider') {
+    alert('حسابك غير مخصص لطلب الرحلات.');
+    return;
+  }
+
+  const rideData = {
+    rider_id: session.user.id,
+    pickup_address: pickup,
+    destination_address: destination,
+    pickup_lat: pickupCoordinates.lat,
+    pickup_lng: pickupCoordinates.lng,
+    destination_lat: destinationCoordinates.lat,
+    destination_lng: destinationCoordinates.lng,
+    estimated_fare: selectedPrice,
+    car_type: selectedCar,
+    status: 'requested'
+  };
+
+  const { data: ride, error: rideError } =
+    await supabaseClient
+      .from('rides')
+      .insert(rideData)
+      .select()
+      .single();
+
+  if (rideError) {
+    console.error('Ride creation error:', rideError);
+    alert('تعذر إنشاء الرحلة. حاول مرة أخرى.');
+    return;
+  }
+
+  alert(
+    'تم إرسال طلب رحلتك بنجاح! 🚕\n\n' +
+    'رقم الرحلة: ' + ride.id +
+    '\nالانطلاق: ' + pickup +
+    '\nالوجهة: ' + destination +
+    '\nالسيارة: ' + selectedCar +
+    '\nالسعر التقديري: ' + selectedPrice + ' جنيه'
+  );
+}
+
 
   function isInsideAlexandria(lat, lng) {
     return features.some(feature =>
