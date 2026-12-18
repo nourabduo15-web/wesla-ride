@@ -592,7 +592,29 @@ function getMyLocation() {
   );
 }
 
-map.on('click', function(e) {
+async function getLocationAddress(lat, lng) {
+  try {
+    const url =
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=ar&zoom=18`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error('تعذر تحديد العنوان');
+    }
+
+    const data = await response.json();
+
+    return data.display_name || 'عنوان غير متوفر';
+
+  } catch (error) {
+    console.error('خطأ تحديد العنوان:', error);
+    return 'تعذر تحديد العنوان';
+  }
+}
+
+
+map.on('click', async function(e) {
   const lat = e.latlng.lat;
   const lng = e.latlng.lng;
 
@@ -611,40 +633,55 @@ map.on('click', function(e) {
     return;
   }
 
-  if (pickingLocation === 'pickup') {
-    pickupCoordinates = { lat, lng };
+  const selectedType = pickingLocation;
 
+  // حفظ الإحداثيات فوراً
+  if (selectedType === 'pickup') {
+    pickupCoordinates = { lat, lng };
+  } else {
+    destinationCoordinates = { lat, lng };
+  }
+
+  pickingLocation = null;
+
+  // عرض رسالة مؤقتة
+  const inputId = selectedType === 'pickup'
+    ? 'pickup'
+    : 'destination';
+
+  document.getElementById(inputId).value =
+    'جارٍ تحديد العنوان...';
+
+  // جلب اسم العنوان
+  const address = await getLocationAddress(lat, lng);
+
+  const title = selectedType === 'pickup'
+    ? 'موقع الانطلاق'
+    : 'الوجهة';
+
+  const marker = L.marker([lat, lng])
+    .addTo(map)
+    .bindPopup(
+      '<strong>' + title + '</strong><br>' + address
+    )
+    .openPopup();
+
+  if (selectedType === 'pickup') {
     if (pickupMarker) {
       map.removeLayer(pickupMarker);
     }
 
-    pickupMarker = L.marker([lat, lng])
-      .addTo(map)
-      .bindPopup('موقع الانطلاق')
-      .openPopup();
-
-    document.getElementById('pickup').value =
-      lat.toFixed(5) + ', ' + lng.toFixed(5);
-  } else if (pickingLocation === 'destination') {
-    destinationCoordinates = { lat, lng };
-
+    pickupMarker = marker;
+  } else {
     if (destinationMarker) {
       map.removeLayer(destinationMarker);
     }
 
-    destinationMarker = L.marker([lat, lng])
-      .addTo(map)
-      .bindPopup('وجهتك')
-      .openPopup();
-
-    document.getElementById('destination').value =
-      lat.toFixed(5) + ', ' + lng.toFixed(5);
+    destinationMarker = marker;
   }
 
-  pickingLocation = null;
+  document.getElementById(inputId).value = address;
 });
-
-
 
 
 
