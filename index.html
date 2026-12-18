@@ -313,12 +313,31 @@ footer {
 <footer>
   جميع الحقوق محفوظة © WESLA 2026
 </footer>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
+
 <script>
+const supabaseUrl = 'https://bmaldsqsdediqcruzxqg.supabase.co';
+
+const supabaseKey = 'sb_publishable_tUOTIYNTEc5BvAIOOGjtXA_ujALkbqJ';
+
+const supabaseClient = window.supabase.createClient(
+  supabaseUrl,
+  supabaseKey
+);
+supabaseClient.auth.getSession()
+  .then(({ data, error }) => {
+    if (error) {
+      console.error('خطأ اتصال Supabase:', error.message);
+      return;
+    }
+
+    console.log('اتصال Supabase يعمل بنجاح');
+  });
 let selectedCar = 'اقتصادي';
 let selectedPrice = 40;
+
 
 const map = L.map('map').setView([31.2001,29.9187],13);
 
