@@ -592,6 +592,7 @@ map.on('click', function(e) {
 });
 
 
+
 async function requestRide() {
   // التحقق من تسجيل الدخول
   const { data: { session }, error } =
@@ -613,6 +614,38 @@ async function requestRide() {
 
   if (!pickup || !destination) {
     alert('من فضلك أدخل موقع الانطلاق والوجهة');
+    return;
+  }
+
+  // التأكد من اختيار الموقعين من الخريطة
+  if (!pickupCoordinates || !destinationCoordinates) {
+    alert('من فضلك حدد الانطلاق والوجهة من الخريطة أولاً');
+    return;
+  }
+
+  // التأكد من تحميل حدود الإسكندرية
+  if (!alexandriaBoundaryLayer) {
+    alert('حدود الإسكندرية لم يتم تحميلها. حاول مرة أخرى.');
+    return;
+  }
+
+  // فحص الموقعين داخل الحدود الجغرافية الفعلية
+  const features = alexandriaBoundaryLayer.toGeoJSON().features;
+
+  function isInsideAlexandria(lat, lng) {
+    return features.some(feature =>
+      turf.booleanPointInPolygon(
+        turf.point([lng, lat]),
+        feature
+      )
+    );
+  }
+
+  if (
+    !isInsideAlexandria(pickupCoordinates.lat, pickupCoordinates.lng) ||
+    !isInsideAlexandria(destinationCoordinates.lat, destinationCoordinates.lng)
+  ) {
+    alert('عذرًا، خدمة وِصلة متاحة داخل محافظة الإسكندرية فقط.');
     return;
   }
 
