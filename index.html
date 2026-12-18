@@ -536,31 +536,11 @@ function selectCar(button,name,price) {
 
 
 
+
 function startPicking(type) {
   pickingLocation = type;
-
-  if (type === 'pickup') {
-    pickupCoordinates = null;
-    document.getElementById('pickup').value = '';
-
-    if (pickupMarker) {
-      map.removeLayer(pickupMarker);
-      pickupMarker = null;
-    }
-
-    alert('اضغط على الخريطة لتحديد موقع الانطلاق');
-  } else {
-    destinationCoordinates = null;
-    document.getElementById('destination').value = '';
-
-    if (destinationMarker) {
-      map.removeLayer(destinationMarker);
-      destinationMarker = null;
-    }
-
-    alert('اضغط على الخريطة لتحديد الوجهة');
-  }
 }
+
 
 function isInsideAlexandria(lat, lng) {
   if (!alexandriaBoundaryLayer || !window.turf) {
