@@ -483,8 +483,10 @@ map.fitBounds(alexandriaBoundaryLayer.getBounds());
 loadAlexandriaBoundary();
 
 let pickupMarker = null;
+let destinationMarker = null;
 let pickupCoordinates = null;
 let destinationCoordinates = null;
+let selectingDestination = true;
 function selectCar(button,name,price) {
   document.querySelectorAll('.car').forEach(car => {
     car.classList.remove('active');
@@ -550,6 +552,44 @@ function getMyLocation() {
   );
 }
 
+
+map.on('click', function(e) {
+  const lat = e.latlng.lat;
+  const lng = e.latlng.lng;
+
+  if (!alexandriaBoundaryLayer || !window.turf) {
+    alert('حدود الإسكندرية لم يتم تحميلها');
+    return;
+  }
+
+  const inside = alexandriaBoundaryLayer
+    .toGeoJSON()
+    .features.some(feature =>
+      turf.booleanPointInPolygon(
+        turf.point([lng, lat]),
+        feature
+      )
+    );
+
+  if (!inside) {
+    alert('الوجهة خارج حدود محافظة الإسكندرية');
+    return;
+  }
+
+  destinationCoordinates = { lat, lng };
+
+  if (destinationMarker) {
+    map.removeLayer(destinationMarker);
+  }
+
+  destinationMarker = L.marker([lat, lng])
+    .addTo(map)
+    .bindPopup('وجهتك')
+    .openPopup();
+
+  document.getElementById('destination').value =
+    lat.toFixed(5) + ', ' + lng.toFixed(5);
+});
 
 
 async function requestRide() {
