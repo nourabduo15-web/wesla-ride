@@ -489,7 +489,23 @@ function getMyLocation() {
   );
 }
 
-function requestRide() {
+
+async function requestRide() {
+  // التحقق من تسجيل الدخول
+  const { data: { session }, error } =
+    await supabaseClient.auth.getSession();
+
+  if (error) {
+    alert('تعذر التحقق من تسجيل الدخول. حاول مرة أخرى.');
+    return;
+  }
+
+  if (!session) {
+    alert('يجب تسجيل الدخول أولاً لطلب رحلة.');
+    showAccount();
+    return;
+  }
+
   const pickup = document.getElementById('pickup').value.trim();
   const destination = document.getElementById('destination').value.trim();
 
@@ -507,6 +523,7 @@ function requestRide() {
     'هذه نسخة تجريبية، لم يتم إرسال رحلة حقيقية.'
   );
 }
+
 
 
 async function showAccount() {
