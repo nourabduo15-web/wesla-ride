@@ -486,7 +486,7 @@ let pickupMarker = null;
 let destinationMarker = null;
 let pickupCoordinates = null;
 let destinationCoordinates = null;
-let selectingDestination = false;
+let pickingLocation = null;
 function selectCar(button,name,price) {
   document.querySelectorAll('.car').forEach(car => {
     car.classList.remove('active');
@@ -501,6 +501,48 @@ function selectCar(button,name,price) {
 }
 
 
+
+function startPicking(type) {
+  pickingLocation = type;
+
+  if (type === 'pickup') {
+    pickupCoordinates = null;
+    document.getElementById('pickup').value = '';
+
+    if (pickupMarker) {
+      map.removeLayer(pickupMarker);
+      pickupMarker = null;
+    }
+
+    alert('اضغط على الخريطة لتحديد موقع الانطلاق');
+  } else {
+    destinationCoordinates = null;
+    document.getElementById('destination').value = '';
+
+    if (destinationMarker) {
+      map.removeLayer(destinationMarker);
+      destinationMarker = null;
+    }
+
+    alert('اضغط على الخريطة لتحديد الوجهة');
+  }
+}
+
+function isInsideAlexandria(lat, lng) {
+  if (!alexandriaBoundaryLayer || !window.turf) {
+    return false;
+  }
+
+  return alexandriaBoundaryLayer
+    .toGeoJSON()
+    .features.some(feature =>
+      turf.booleanPointInPolygon(
+        turf.point([lng, lat]),
+        feature
+      )
+    );
+}
+
 function getMyLocation() {
   if (!navigator.geolocation) {
     alert('المتصفح لا يدعم تحديد الموقع');
@@ -508,7 +550,7 @@ function getMyLocation() {
   }
 
   if (!alexandriaBoundaryLayer) {
-    alert('حدود الإسكندرية لم يتم تحميلها بعد، حاول مرة أخرى');
+    alert('حدود الإسكندرية لم يتم تحميلها بعد');
     return;
   }
 
@@ -517,18 +559,8 @@ function getMyLocation() {
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
 
-      // التأكد من أن الموقع داخل حدود المحافظة
-      const inside = alexandriaBoundaryLayer
-        .toGeoJSON()
-        .features.some(feature =>
-          turf.booleanPointInPolygon(
-            turf.point([lng, lat]),
-            feature
-          )
-        );
-
-      if (!inside) {
-        alert('عذرًا، خدمة وصلة متاحة حاليًا داخل محافظة الإسكندرية فقط');
+      if (!isInsideAlexandria(lat, lng)) {
+        alert('خدمة وصلة متاحة داخل الإسكندرية فقط');
         return;
       }
 
@@ -540,20 +572,21 @@ function getMyLocation() {
 
       pickupMarker = L.marker([lat, lng])
         .addTo(map)
-        .bindPopup('موقع انطلاقك')
+        .bindPopup('موقع الانطلاق')
         .openPopup();
 
       pickupCoordinates = { lat, lng };
 
       document.getElementById('pickup').value =
         lat.toFixed(5) + ', ' + lng.toFixed(5);
+
+      pickingLocation = null;
     },
-    () => alert('تعذر تحديد موقعك. اسمح للمتصفح بالوصول للموقع.')
+    () => {
+      alert('تعذر تحديد موقعك الحالي');
+    }
   );
 }
-
-
-
 
 map.on('click', function(e) {
   const lat = e.latlng.lat;
@@ -564,24 +597,22 @@ map.on('click', function(e) {
     return;
   }
 
-  const inside = alexandriaBoundaryLayer
-    .toGeoJSON()
-    .features.some(feature =>
-      turf.booleanPointInPolygon(
-        turf.point([lng, lat]),
-        feature
-      )
-    );
+  if (!pickingLocation) {
+    alert('اختر خانة الانطلاق أو الوجهة أولاً');
+    return;
+  }
 
-  if (!inside) {
+  if (!isInsideAlexandria(lat, lng)) {
     alert('الخدمة متاحة داخل الإسكندرية فقط');
     return;
   }
 
-  if (!selectingDestination) {
+  if (pickingLocation === 'pickup') {
     pickupCoordinates = { lat, lng };
 
-    if (pickupMarker) map.removeLayer(pickupMarker);
+    if (pickupMarker) {
+      map.removeLayer(pickupMarker);
+    }
 
     pickupMarker = L.marker([lat, lng])
       .addTo(map)
@@ -590,26 +621,23 @@ map.on('click', function(e) {
 
     document.getElementById('pickup').value =
       lat.toFixed(5) + ', ' + lng.toFixed(5);
+  } else if (pickingLocation === 'destination') {
+    destinationCoordinates = { lat, lng };
 
-    selectingDestination = true;
+    if (destinationMarker) {
+      map.removeLayer(destinationMarker);
+    }
 
-    alert('تم تحديد الانطلاق. اختر وجهتك الآن.');
-    return;
+    destinationMarker = L.marker([lat, lng])
+      .addTo(map)
+      .bindPopup('وجهتك')
+      .openPopup();
+
+    document.getElementById('destination').value =
+      lat.toFixed(5) + ', ' + lng.toFixed(5);
   }
 
-  destinationCoordinates = { lat, lng };
-
-  if (destinationMarker) map.removeLayer(destinationMarker);
-
-  destinationMarker = L.marker([lat, lng])
-    .addTo(map)
-    .bindPopup('وجهتك')
-    .openPopup();
-
-  document.getElementById('destination').value =
-    lat.toFixed(5) + ', ' + lng.toFixed(5);
-
-  selectingDestination = false;
+  pickingLocation = null;
 });
 
 
