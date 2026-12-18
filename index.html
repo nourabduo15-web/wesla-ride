@@ -486,7 +486,7 @@ let pickupMarker = null;
 let destinationMarker = null;
 let pickupCoordinates = null;
 let destinationCoordinates = null;
-let selectingDestination = true;
+let selectingDestination = false;
 function selectCar(button,name,price) {
   document.querySelectorAll('.car').forEach(car => {
     car.classList.remove('active');
@@ -554,6 +554,7 @@ function getMyLocation() {
 
 
 
+
 map.on('click', function(e) {
   const lat = e.latlng.lat;
   const lng = e.latlng.lng;
@@ -577,7 +578,7 @@ map.on('click', function(e) {
     return;
   }
 
-  if (!pickupCoordinates) {
+  if (!selectingDestination) {
     pickupCoordinates = { lat, lng };
 
     if (pickupMarker) map.removeLayer(pickupMarker);
@@ -590,7 +591,9 @@ map.on('click', function(e) {
     document.getElementById('pickup').value =
       lat.toFixed(5) + ', ' + lng.toFixed(5);
 
-    alert('تم تحديد موقع الانطلاق. اختر وجهتك الآن.');
+    selectingDestination = true;
+
+    alert('تم تحديد الانطلاق. اختر وجهتك الآن.');
     return;
   }
 
@@ -605,7 +608,10 @@ map.on('click', function(e) {
 
   document.getElementById('destination').value =
     lat.toFixed(5) + ', ' + lng.toFixed(5);
+
+  selectingDestination = false;
 });
+
 
 
 
