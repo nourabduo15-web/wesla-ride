@@ -843,17 +843,25 @@ async function requestRide() {
   };
 
   const { data: ride, error: rideError } =
-    await supabaseClient
-      .from('rides')
-      .insert(rideData)
-      .select()
-      .single();
+  await supabaseClient
+    .from('rides')
+    .insert(rideData)
+    .select()
+    .single();
 
-  if (rideError) {
-    console.error('Ride creation error:', rideError);
-    alert('تعذر إنشاء الرحلة. حاول مرة أخرى.');
-    return;
-  }
+if (rideError) {
+  console.error('Ride creation error:', rideError);
+
+  alert(
+    'خطأ إنشاء الرحلة:\n' +
+    'الرسالة: ' + rideError.message +
+    '\nالكود: ' + rideError.code +
+    '\nالتفاصيل: ' + rideError.details +
+    '\nالسبب: ' + rideError.hint
+  );
+
+  return;
+}
 
   alert(
     'تم إرسال طلب رحلتك بنجاح! 🚕\n\n' +
