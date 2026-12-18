@@ -317,7 +317,6 @@ footer {
   id="pickup"
   class="location-input"
   placeholder="اضغط هنا لاختيار موقع الانطلاق"
-  readonly
   onclick="startPicking('pickup')"
 >
 
@@ -326,7 +325,6 @@ footer {
   id="destination"
   class="location-input"
   placeholder="اضغط هنا لاختيار الوجهة"
-  readonly
   onclick="startPicking('destination')"
 >
 
@@ -335,6 +333,20 @@ footer {
   style="background:#101828;margin-bottom:14px"
   onclick="getMyLocation()">
   📍 تحديد موقعي الحالي
+</button>
+
+<button
+  class="menu"
+  style="background:#635bff;margin-bottom:10px"
+  onclick="searchAddress('pickup')">
+  🔎 تحديد موقع الانطلاق على الخريطة
+</button>
+
+<button
+  class="menu"
+  style="background:#12b886;margin-bottom:14px"
+  onclick="searchAddress('destination')">
+  🔎 تحديد الوجهة على الخريطة
 </button>
 
 <div id="map"></div>
@@ -723,6 +735,82 @@ const marker = L.marker([lat, lng])
   document.getElementById(inputId).value = address;
 });
 
+
+async function searchAddress(type) {
+  const inputId = type === 'pickup' ? 'pickup' : 'destination';
+  const address = document.getElementById(inputId).value.trim();
+
+  if (!address) {
+    alert('اكتب العنوان أولاً');
+    return;
+  }
+
+  try {
+    const query = encodeURIComponent(address + ', Alexandria, Egypt');
+
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=eg&accept-language=ar&q=${query}`
+    );
+
+    if (!response.ok) {
+      throw new Error('تعذر البحث عن العنوان');
+    }
+
+    const results = await response.json();
+
+    if (!results.length) {
+      alert('لم يتم العثور على العنوان، جرّب كتابة اسم منطقة أو شارع أو معلم في الإسكندرية');
+      return;
+    }
+
+    const result = results.find(item =>
+      isInsideAlexandria(Number(item.lat), Number(item.lon))
+    );
+
+    if (!result) {
+      alert('العنوان الذي تبحث عنه خارج حدود خدمة وصلة في الإسكندرية');
+      return;
+    }
+
+    const lat = Number(result.lat);
+    const lng = Number(result.lon);
+
+    const title = type === 'pickup' ? 'موقع الانطلاق' : 'الوجهة';
+
+    const marker = L.marker([lat, lng])
+      .addTo(map)
+      .bindTooltip(
+        '<strong>' + title + '</strong><br>' + result.display_name,
+        {
+          permanent: true,
+          direction: 'top',
+          offset: [0, -10],
+          className: 'wesla-map-label'
+        }
+      )
+      .bindPopup('<strong>' + title + '</strong><br>' + result.display_name);
+
+    map.setView([lat, lng], 16);
+    marker.openPopup();
+
+    if (type === 'pickup') {
+      if (pickupMarker) map.removeLayer(pickupMarker);
+      pickupMarker = marker;
+      pickupCoordinates = { lat, lng };
+    } else {
+      if (destinationMarker) map.removeLayer(destinationMarker);
+      destinationMarker = marker;
+      destinationCoordinates = { lat, lng };
+    }
+
+    pickingLocation = null;
+    document.getElementById(inputId).value = result.display_name;
+
+  } catch (error) {
+    console.error(error);
+    alert('حدث خطأ أثناء البحث عن العنوان');
+  }
+}
 
 
 async function requestRide() {
