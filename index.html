@@ -471,7 +471,7 @@ async function loadAlexandriaBoundary() {
     }).addTo(map);
 
     console.log('تم تحميل حدود الإسكندرية بنجاح');
-
+map.fitBounds(alexandriaBoundaryLayer.getBounds());
   } catch (error) {
     console.error('خطأ في تحميل الحدود:', error);
   }
