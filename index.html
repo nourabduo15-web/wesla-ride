@@ -495,9 +495,15 @@ function selectCar(button,name,price) {
     price + ' جنيه';
 }
 
+
 function getMyLocation() {
   if (!navigator.geolocation) {
     alert('المتصفح لا يدعم تحديد الموقع');
+    return;
+  }
+
+  if (!alexandriaBoundaryLayer) {
+    alert('حدود الإسكندرية لم يتم تحميلها بعد، حاول مرة أخرى');
     return;
   }
 
@@ -506,16 +512,33 @@ function getMyLocation() {
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
 
-      map.setView([lat,lng],16);
+      // التأكد من أن الموقع داخل حدود المحافظة
+      const inside = alexandriaBoundaryLayer
+        .toGeoJSON()
+        .features.some(feature =>
+          turf.booleanPointInPolygon(
+            turf.point([lng, lat]),
+            feature
+          )
+        );
+
+      if (!inside) {
+        alert('عذرًا، خدمة وصلة متاحة حاليًا داخل محافظة الإسكندرية فقط');
+        return;
+      }
+
+      map.setView([lat, lng], 16);
 
       if (pickupMarker) {
         map.removeLayer(pickupMarker);
       }
 
-      pickupMarker = L.marker([lat,lng])
+      pickupMarker = L.marker([lat, lng])
         .addTo(map)
         .bindPopup('موقع انطلاقك')
         .openPopup();
+
+      pickupCoordinates = { lat, lng };
 
       document.getElementById('pickup').value =
         lat.toFixed(5) + ', ' + lng.toFixed(5);
@@ -523,6 +546,7 @@ function getMyLocation() {
     () => alert('تعذر تحديد موقعك. اسمح للمتصفح بالوصول للموقع.')
   );
 }
+
 
 
 async function requestRide() {
