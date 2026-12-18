@@ -318,8 +318,6 @@ footer {
 
 
 <script>
-
-<script>
 const supabaseUrl = 'https://bmaldsqsdediqcruzxqg.supabase.co';
 
 const supabaseKey = 'sb_publishable_tUOTIYNTEc5BvAIOOGjtXA_ujALkbqJ';
@@ -329,13 +327,6 @@ const supabaseClient = window.supabase.createClient(
   supabaseKey
 );
 
-supabaseClient.auth.getSession().then(({ error }) => {
-  if (error) {
-    alert('فشل الاتصال: ' + error.message);
-  } else {
-    alert('تم الاتصال بـ Supabase بنجاح ✅');
-  }
-});
 
 let selectedCar = 'اقتصادي';
 let selectedPrice = 40;
