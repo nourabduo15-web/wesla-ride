@@ -378,7 +378,16 @@ footer {
     <button type="button" onclick="closeAccount()">✕</button>
 
     <h2>حساب وِصلة</h2>
+<div id="loggedInInfo" style="display:none;">
+  <h3>مرحبًا بك في وِصلة</h3>
+  <p id="profileName"></p>
+  <p id="profilePhone"></p>
 
+  <button type="button" onclick="logoutAccount()">
+    تسجيل الخروج
+  </button>
+</div>
+   <div id="accountForm"> 
     <div>
       <button type="button" onclick="setAccountMode('login')">
         تسجيل الدخول
@@ -408,6 +417,7 @@ footer {
     </button>
 
     <p id="accountMessage"></p>
+     </div>
   </div>
 </div>  
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -498,10 +508,71 @@ function requestRide() {
   );
 }
 
-function showAccount() {
+
+async function showAccount() {
   document.getElementById('accountModal').style.display = 'flex';
-  setAccountMode('login');
+
+  const loggedInInfo = document.getElementById('loggedInInfo');
+  const accountForm = document.getElementById('accountForm');
+
+  const { data: { session }, error } =
+    await supabaseClient.auth.getSession();
+
+  if (error) {
+    document.getElementById('accountMessage').textContent =
+      'تعذر التحقق من الحساب.';
+    return;
+  }
+
+  if (!session) {
+    loggedInInfo.style.display = 'none';
+    accountForm.style.display = 'block';
+    setAccountMode('login');
+    return;
+  }
+
+  const { data: profile, error: profileError } =
+    await supabaseClient
+      .from('profiles')
+      .select('full_name, phone')
+      .eq('id', session.user.id)
+      .single();
+
+  if (profileError) {
+    document.getElementById('accountMessage').textContent =
+      'تعذر تحميل بيانات الحساب.';
+    return;
+  }
+
+  document.getElementById('profileName').textContent =
+    'الاسم: ' + (profile.full_name || 'غير محدد');
+
+  document.getElementById('profilePhone').textContent =
+    'الهاتف: ' + (profile.phone || 'غير مسجل');
+
+  accountForm.style.display = 'none';
+  loggedInInfo.style.display = 'block';
 }
+
+async function logoutAccount() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert('تعذر تسجيل الخروج: ' + error.message);
+    return;
+  }
+
+  document.getElementById('loggedInInfo').style.display = 'none';
+  document.getElementById('accountForm').style.display = 'block';
+
+  document.getElementById('accountEmail').value = '';
+  document.getElementById('accountPassword').value = '';
+
+  setAccountMode('login');
+
+  alert('تم تسجيل الخروج بنجاح.');
+}
+
 
 function closeAccount() {
   document.getElementById('accountModal').style.display = 'none';
