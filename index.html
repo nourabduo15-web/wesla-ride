@@ -624,9 +624,6 @@ async function getLocationAddress(lat, lng) {
   }
 }
 
-
-map.on('click', async function(e) {
-
 map.on('click', async function(e) {
   const lat = e.latlng.lat;
   const lng = e.latlng.lng;
@@ -695,9 +692,6 @@ map.on('click', async function(e) {
   document.getElementById(inputId).value = address;
 });
 
-
-
-async function searchAddress(type) {
 
 async function searchAddress(type) {
   const inputId = type === 'pickup' ? 'pickup' : 'destination';
