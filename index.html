@@ -547,7 +547,8 @@ function isInsideAlexandria(lat, lng) {
     );
 }
 
-function getMyLocation() {
+
+async function getMyLocation() {
   if (!navigator.geolocation) {
     alert('المتصفح لا يدعم تحديد الموقع');
     return;
@@ -559,7 +560,7 @@ function getMyLocation() {
   }
 
   navigator.geolocation.getCurrentPosition(
-    position => {
+    async position => {
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
 
@@ -574,23 +575,33 @@ function getMyLocation() {
         map.removeLayer(pickupMarker);
       }
 
-      pickupMarker = L.marker([lat, lng])
-        .addTo(map)
-        .bindPopup('موقع الانطلاق')
-        .openPopup();
-
       pickupCoordinates = { lat, lng };
 
       document.getElementById('pickup').value =
-        lat.toFixed(5) + ', ' + lng.toFixed(5);
+        'جارٍ تحديد العنوان...';
+
+      const address = await getLocationAddress(lat, lng);
+
+      pickupMarker = L.marker([lat, lng])
+        .addTo(map)
+        .bindPopup('<strong>موقع الانطلاق</strong><br>' + address)
+        .openPopup();
+
+      document.getElementById('pickup').value = address;
 
       pickingLocation = null;
     },
     () => {
       alert('تعذر تحديد موقعك الحالي');
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0
     }
   );
 }
+
 
 async function getLocationAddress(lat, lng) {
   try {
