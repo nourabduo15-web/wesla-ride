@@ -264,6 +264,24 @@ footer {
   color: #12b886;
   font-size: 14px;
 }  
+
+.wesla-map-label {
+  font-family: 'Cairo', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #101828;
+  background: #ffffff;
+  border: 2px solid #12b886;
+  border-radius: 9px;
+  padding: 7px 10px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.18);
+  direction: rtl;
+  text-align: center;
+  white-space: normal;
+  min-width: 130px;
+  max-width: 220px;
+}
+  
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
@@ -670,12 +688,23 @@ map.on('click', async function(e) {
     ? 'موقع الانطلاق'
     : 'الوجهة';
 
-  const marker = L.marker([lat, lng])
-    .addTo(map)
-    .bindPopup(
-      '<strong>' + title + '</strong><br>' + address
-    )
-    .openPopup();
+  
+const marker = L.marker([lat, lng])
+  .addTo(map)
+  .bindTooltip(
+    '<strong>' + title + '</strong><br>' + address,
+    {
+      permanent: true,
+      direction: 'top',
+      offset: [0, -10],
+      className: 'wesla-map-label'
+    }
+  )
+  .bindPopup(
+    '<strong>' + title + '</strong><br>' + address
+  )
+  .openPopup();
+
 
   if (selectedType === 'pickup') {
     if (pickupMarker) {
