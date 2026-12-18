@@ -446,7 +446,8 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
 }).addTo(map);
 
 let pickupMarker = null;
-
+let pickupCoordinates = null;
+let destinationCoordinates = null;
 function selectCar(button,name,price) {
   document.querySelectorAll('.car').forEach(car => {
     car.classList.remove('active');
