@@ -291,32 +291,36 @@ footer {
 
   <section class="card">
 
-    <h2 class="section-title">إلى أين تريد الذهاب؟</h2>
+    
+<h2 class="section-title">إلى أين تريد الذهاب؟</h2>
 
-    <label class="location-label">موقع الانطلاق</label>
-    <input
-      id="pickup"
-      class="location-input"
-      placeholder="حدد موقع الانطلاق"
-    >
+<label class="location-label">موقع الانطلاق</label>
+<input
+  id="pickup"
+  class="location-input"
+  placeholder="اضغط هنا لاختيار موقع الانطلاق"
+  readonly
+  onclick="startPicking('pickup')"
+>
 
-    <label class="location-label">الوجهة</label>
-    <input
-      id="destination"
-      class="location-input"
-      placeholder="أدخل وجهتك"
-    >
+<label class="location-label">الوجهة</label>
+<input
+  id="destination"
+  class="location-input"
+  placeholder="اضغط هنا لاختيار الوجهة"
+  readonly
+  onclick="startPicking('destination')"
+>
 
-    <button
-      class="menu"
-      style="background:#101828;margin-bottom:14px"
-      onclick="getMyLocation()">
-      📍 تحديد موقعي الحالي
-    </button>
+<button
+  class="menu"
+  style="background:#101828;margin-bottom:14px"
+  onclick="getMyLocation()">
+  📍 تحديد موقعي الحالي
+</button>
 
-    <div id="map"></div>
-
-  </section>
+<div id="map"></div>
+</section>
 
   <section class="card">
 
