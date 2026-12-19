@@ -885,8 +885,7 @@ if (sessionError || !session) {
       .insert(rideData);
 
     if (rideError) {
-      console.error('RIDE ERROR:', rideError);
-
+      console.log('RIDE ERROR FULL:', JSON.stringify(rideError, null, 2));
       alert(
         'خطأ إنشاء الرحلة:\n' +
         'الرسالة: ' + rideError.message +
