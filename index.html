@@ -898,10 +898,13 @@ if (sessionError || !session) {
     
     // 8. إنشاء الرحلة دون طلب قراءة السجل مباشرة
     const {
-      error: rideError
-    } = await supabaseClient
-      .from('rides')
-      .insert(rideData);
+  data: rideResult,
+  error: rideError
+} = await supabaseClient
+  .from('rides')
+  .insert(rideData)
+  .select('id')
+  .single();
 
     if (rideError) {
       console.log('RIDE ERROR FULL:', JSON.stringify(rideError, null, 2));
