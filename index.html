@@ -782,15 +782,17 @@ async function requestRide() {
   try {
     // 1. التحقق من تسجيل الدخول
     const {
-      data: { session },
-      error: sessionError
-    } = await supabaseClient.auth.getSession();
+  data: { session },
+  error: sessionError
+} = await supabaseClient.auth.getSession();
 
-    if (sessionError || !session) {
-      alert('يجب تسجيل الدخول أولاً لطلب رحلة.');
-      showAccount();
-      return;
-    }
+alert('تم الوصول إلى فحص تسجيل الدخول');
+
+if (sessionError || !session) {
+  alert('يجب تسجيل الدخول أولاً لطلب رحلة.');
+  showAccount();
+  return;
+}
 
     // 2. قراءة مواقع الرحلة
     const pickup = document.getElementById('pickup').value.trim();
