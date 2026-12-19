@@ -1395,6 +1395,76 @@ async function refreshUserInterface() {
   }
 }
 
+async function toggleDriverAvailability() {
+
+  const button =
+    document.getElementById('driverAvailabilityButton');
+
+  button.disabled = true;
+
+  try {
+
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session) {
+      throw new Error('يجب تسجيل الدخول أولاً.');
+    }
+
+    // جلب حالة اعتماد السائق وتوافره
+    const { data: driver, error: driverError } =
+      await supabaseClient
+        .from('drivers')
+        .select('is_approved, approval_status, is_available')
+        .eq('id', session.user.id)
+        .single();
+
+    if (driverError || !driver) {
+      throw new Error('تعذر تحميل بيانات السائق.');
+    }
+
+    // منع السائق غير المعتمد
+    if (
+      !driver.is_approved ||
+      driver.approval_status !== 'approved'
+    ) {
+      throw new Error('يجب اعتماد حسابك من الإدارة أولاً.');
+    }
+
+    // عكس حالة التوافر
+    const newAvailability = !driver.is_available;
+
+    const { error: updateError } =
+      await supabaseClient
+        .from('drivers')
+        .update({
+          is_available: newAvailability
+        })
+        .eq('id', session.user.id);
+
+    if (updateError) {
+      throw updateError;
+    }
+
+    // تحديث الواجهة
+    await refreshUserInterface();
+
+  } catch (error) {
+
+    console.error('DRIVER AVAILABILITY ERROR:', error);
+
+    alert(
+      'تعذر تغيير حالة التوافر:\n' + error.message
+    );
+
+  } finally {
+
+    button.disabled = false;
+  }
+}
+
 // تشغيل تحديث الواجهة
 refreshUserInterface();
 
