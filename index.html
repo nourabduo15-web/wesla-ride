@@ -440,12 +440,13 @@ footer {
     <h2>حساب وِصلة</h2>
 <div id="loggedInInfo" style="display:none;">
   <h3>مرحبًا بك في وِصلة</h3>
-  <p id="profileName"></p>
-  <p id="profilePhone"></p>
+<p id="profileName"></p>
+<p id="profilePhone"></p>
+<p id="driverStatus" style="display:none;color:#e67700;font-weight:bold;"></p>
 
-  <button type="button" onclick="logoutAccount()">
-    تسجيل الخروج
-  </button>
+<button type="button" onclick="logoutAccount()">
+  تسجيل الخروج
+</button>
 </div>
    <div id="accountForm"> 
     <div>
@@ -1020,11 +1021,15 @@ async function loadRideTracking() {
     console.error('RIDE TRACKING ERROR:', error);
   }
 }
+
 async function showAccount() {
   document.getElementById('accountModal').style.display = 'flex';
 
   const loggedInInfo = document.getElementById('loggedInInfo');
   const accountForm = document.getElementById('accountForm');
+  const driverStatus = document.getElementById('driverStatus');
+
+  driverStatus.style.display = 'none';
 
   const { data: { session }, error } =
     await supabaseClient.auth.getSession();
@@ -1045,7 +1050,7 @@ async function showAccount() {
   const { data: profile, error: profileError } =
     await supabaseClient
       .from('profiles')
-      .select('full_name, phone')
+      .select('full_name, phone, role')
       .eq('id', session.user.id)
       .single();
 
@@ -1061,9 +1066,35 @@ async function showAccount() {
   document.getElementById('profilePhone').textContent =
     'الهاتف: ' + (profile.phone || 'غير مسجل');
 
+  if (profile.role === 'driver') {
+    const { data: driver, error: driverError } =
+      await supabaseClient
+        .from('drivers')
+        .select('is_approved, approval_status')
+        .eq('id', session.user.id)
+        .maybeSingle();
+
+    driverStatus.style.display = 'block';
+
+    if (driverError || !driver) {
+      driverStatus.textContent =
+        'تعذر تحميل حالة اعتماد السائق.';
+    } else if (
+      driver.is_approved &&
+      driver.approval_status === 'approved'
+    ) {
+      driverStatus.textContent = 'حساب سائق معتمد.';
+      driverStatus.style.color = '#12b886';
+    } else {
+      driverStatus.textContent =
+        'حسابك كسائق في انتظار موافقة الإدارة.';
+    }
+  }
+
   accountForm.style.display = 'none';
   loggedInInfo.style.display = 'block';
 }
+
 
 async function logoutAccount() {
   const { error } = await supabaseClient.auth.signOut();
