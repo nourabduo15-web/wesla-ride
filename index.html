@@ -1307,8 +1307,12 @@ async function refreshUserInterface() {
       }
 
       if (availabilityButton) {
-        availabilityButton.disabled = false;
-      }
+  availabilityButton.disabled = false;
+
+  availabilityButton.textContent = driver.is_available
+    ? 'إيقاف التوافر'
+    : 'تفعيل التوافر';
+}
       
       if (driver.is_available) {
   await loadAvailableRides();
