@@ -359,10 +359,28 @@ footer {
 </section>
 
 <section id="driverHome" class="card" style="display:none;text-align:center;">
+  
+<section id="driverHome" class="card" style="display:none;text-align:center;">
+
   <h2>🚕 مرحباً بك في لوحة السائق</h2>
-  <p id="driverHomeStatus" style="color:#e67700;font-weight:bold;">
+
+  <p id="driverHomeStatus"
+     style="color:#e67700;font-weight:bold;margin:12px 0;">
     جارٍ التحقق من حالة الحساب...
   </p>
+
+  <p id="driverAvailabilityStatus"
+     style="margin:12px 0;font-weight:bold;">
+  </p>
+
+  <button
+    id="driverAvailabilityButton"
+    class="main-btn"
+    onclick="toggleDriverAvailability()"
+    disabled>
+    جارٍ التحميل...
+  </button>
+
 </section>
 
   <section id="riderBookingCard" class="card">
