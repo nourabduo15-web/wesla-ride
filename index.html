@@ -919,38 +919,72 @@ const {
 
       return;
     }
-
-    currentRideId = rideId;
+// حفظ رقم الرحلة وبدء المتابعة
+currentRideId = rideId;
 
 document.getElementById('rideStatusCard').style.display = 'block';
 
 document.getElementById('rideStatusText').textContent =
   'تم إرسال طلب رحلتك، جارٍ البحث عن سائق...';
 
-loadRideTracking();
+document.getElementById('rideContactDetails').innerHTML = '';
+
+
+// 8. إنشاء الرحلة دون طلب قراءة السجل مباشرة
+const {
+  error: rideError
+} = await supabaseClient
+  .from('rides')
+  .insert(rideData);
+
+if (rideError) {
+  console.log('RIDE ERROR FULL:', JSON.stringify(rideError, null, 2));
+
+  alert(
+    'خطأ إنشاء الرحلة:\n' +
+    'الرسالة: ' + rideError.message +
+    '\nالكود: ' + rideError.code +
+    '\nالتفاصيل: ' + rideError.details +
+    '\nالسبب: ' + rideError.hint
+  );
+
+  return;
+}
+
+// حفظ رقم الرحلة وبدء المتابعة
+currentRideId = rideId;
+
+document.getElementById('rideStatusCard').style.display = 'block';
+
+document.getElementById('rideStatusText').textContent =
+  'تم إرسال طلب رحلتك، جارٍ البحث عن سائق...';
+
+document.getElementById('rideContactDetails').innerHTML = '';
 
 if (rideTrackingInterval) {
   clearInterval(rideTrackingInterval);
 }
 
+await loadRideTracking();
+
 rideTrackingInterval = setInterval(loadRideTracking, 5000);
 
 alert('تم إرسال طلب رحلتك بنجاح! 🚕');
 
+} catch (error) {
+  console.error('REQUEST RIDE ERROR:', error);
 
-  } catch (error) {
-    console.error('REQUEST RIDE ERROR:', error);
+  alert(
+    'حدث خطأ غير متوقع أثناء طلب الرحلة:\n' +
+    error.message
+  );
 
-    alert(
-      'حدث خطأ غير متوقع أثناء طلب الرحلة:\n' +
-      error.message
-    );
-
-  } finally {
-    // السماح بطلب جديد بعد انتهاء العملية
-    isRequestingRide = false;
-  }
+} finally {
+  // السماح بطلب جديد بعد انتهاء العملية
+  isRequestingRide = false;
 }
+}
+
 async function loadRideTracking() {
   if (!currentRideId) return;
 
