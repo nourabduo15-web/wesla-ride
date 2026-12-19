@@ -768,7 +768,16 @@ async function searchAddress(type) {
   }
 }
 
+
 async function requestRide() {
+
+  // منع الضغط المتكرر
+  if (isRequestingRide) {
+    return;
+  }
+
+  isRequestingRide = true;
+
   try {
     // 1. التحقق من تسجيل الدخول
     const {
@@ -791,19 +800,18 @@ async function requestRide() {
       return;
     }
 
-    // 3. التأكد من تحديد المواقع على الخريطة
+    // 3. التحقق من الإحداثيات
     if (!pickupCoordinates || !destinationCoordinates) {
       alert('من فضلك حدد الانطلاق والوجهة من الخريطة أولاً.');
       return;
     }
 
-    // 4. التحقق من تحميل حدود الإسكندرية
+    // 4. التحقق من حدود الإسكندرية
     if (!alexandriaBoundaryLayer) {
       alert('حدود الإسكندرية لم يتم تحميلها. حاول مرة أخرى.');
       return;
     }
 
-    // 5. التحقق من أن الموقعين داخل محافظة الإسكندرية
     const features = alexandriaBoundaryLayer.toGeoJSON().features;
 
     function isInsideAlexandria(lat, lng) {
@@ -816,20 +824,14 @@ async function requestRide() {
     }
 
     if (
-      !isInsideAlexandria(
-        pickupCoordinates.lat,
-        pickupCoordinates.lng
-      ) ||
-      !isInsideAlexandria(
-        destinationCoordinates.lat,
-        destinationCoordinates.lng
-      )
+      !isInsideAlexandria(pickupCoordinates.lat, pickupCoordinates.lng) ||
+      !isInsideAlexandria(destinationCoordinates.lat, destinationCoordinates.lng)
     ) {
       alert('عذراً، خدمة وِصلة متاحة داخل محافظة الإسكندرية فقط.');
       return;
     }
 
-    // 6. التحقق من حساب الراكب
+    // 5. التحقق من حساب الراكب
     const {
       data: profile,
       error: profileError
@@ -844,7 +846,7 @@ async function requestRide() {
       return;
     }
 
-    // 7. التحقق من السعر ونوع السيارة
+    // 6. التحقق من السعر والسيارة
     if (
       selectedPrice === null ||
       selectedPrice === undefined ||
@@ -856,7 +858,7 @@ async function requestRide() {
       return;
     }
 
-    // 8. تجهيز بيانات الرحلة
+    // 7. تجهيز البيانات
     const rideData = {
       rider_id: session.user.id,
       pickup_address: pickup,
@@ -870,7 +872,7 @@ async function requestRide() {
       status: 'requested'
     };
 
-    // 9. إنشاء الرحلة مرة واحدة فقط
+    // 8. إنشاء الرحلة
     const {
       data: ride,
       error: rideError
@@ -894,7 +896,7 @@ async function requestRide() {
       return;
     }
 
-    // 10. تأكيد نجاح إنشاء الرحلة
+    // 9. نجاح إنشاء الرحلة
     alert(
       'تم إرسال طلب رحلتك بنجاح! 🚕\n\n' +
       'رقم الرحلة: ' + ride.id +
@@ -911,10 +913,12 @@ async function requestRide() {
       'حدث خطأ غير متوقع أثناء طلب الرحلة:\n' +
       error.message
     );
+
+  } finally {
+    // السماح بطلب جديد بعد انتهاء العملية
+    isRequestingRide = false;
   }
 }
-
-
 
 async function showAccount() {
   document.getElementById('accountModal').style.display = 'flex';
