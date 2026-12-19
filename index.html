@@ -771,120 +771,153 @@ async function searchAddress(type) {
 
 
 async function requestRide() {
-  const { data: { session }, error } =
-    await supabaseClient.auth.getSession();
 
-  if (error || !session) {
-    alert('يجب تسجيل الدخول أولاً لطلب رحلة.');
-    showAccount();
-    return;
-  }
+async function requestRide() {
+  try {
+    // 1. التحقق من تسجيل الدخول
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabaseClient.auth.getSession();
 
-  const pickup = document.getElementById('pickup').value.trim();
-  const destination = document.getElementById('destination').value.trim();
+    if (sessionError || !session) {
+      alert('يجب تسجيل الدخول أولاً لطلب رحلة.');
+      showAccount();
+      return;
+    }
 
-  if (!pickup || !destination) {
-    alert('من فضلك أدخل موقع الانطلاق والوجهة');
-    return;
-  }
+    // 2. قراءة مواقع الرحلة
+    const pickup = document.getElementById('pickup').value.trim();
+    const destination = document.getElementById('destination').value.trim();
 
-  if (!pickupCoordinates || !destinationCoordinates) {
-    alert('من فضلك حدد الانطلاق والوجهة من الخريطة أولاً');
-    return;
-  }
+    if (!pickup || !destination) {
+      alert('من فضلك أدخل موقع الانطلاق والوجهة.');
+      return;
+    }
 
-  if (!alexandriaBoundaryLayer) {
-    alert('حدود الإسكندرية لم يتم تحميلها. حاول مرة أخرى.');
-    return;
-  }
+    // 3. التأكد من تحديد المواقع على الخريطة
+    if (!pickupCoordinates || !destinationCoordinates) {
+      alert('من فضلك حدد الانطلاق والوجهة من الخريطة أولاً.');
+      return;
+    }
 
-  const features = alexandriaBoundaryLayer.toGeoJSON().features;
+    // 4. التحقق من تحميل حدود الإسكندرية
+    if (!alexandriaBoundaryLayer) {
+      alert('حدود الإسكندرية لم يتم تحميلها. حاول مرة أخرى.');
+      return;
+    }
 
-  function isInsideAlexandria(lat, lng) {
-    return features.some(feature =>
-      turf.booleanPointInPolygon(
-        turf.point([lng, lat]),
-        feature
+    // 5. التحقق من أن الموقعين داخل محافظة الإسكندرية
+    const features = alexandriaBoundaryLayer.toGeoJSON().features;
+
+    function isInsideAlexandria(lat, lng) {
+      return features.some(feature =>
+        turf.booleanPointInPolygon(
+          turf.point([lng, lat]),
+          feature
+        )
+      );
+    }
+
+    if (
+      !isInsideAlexandria(
+        pickupCoordinates.lat,
+        pickupCoordinates.lng
+      ) ||
+      !isInsideAlexandria(
+        destinationCoordinates.lat,
+        destinationCoordinates.lng
       )
-    );
-  }
+    ) {
+      alert('عذراً، خدمة وِصلة متاحة داخل محافظة الإسكندرية فقط.');
+      return;
+    }
 
-  if (
-    !isInsideAlexandria(pickupCoordinates.lat, pickupCoordinates.lng) ||
-    !isInsideAlexandria(destinationCoordinates.lat, destinationCoordinates.lng)
-  ) {
-    alert('عذرًا، خدمة وِصلة متاحة داخل محافظة الإسكندرية فقط.');
-    return;
-  }
-
-  const { data: profile, error: profileError } =
-    await supabaseClient
+    // 6. التحقق من حساب الراكب
+    const {
+      data: profile,
+      error: profileError
+    } = await supabaseClient
       .from('profiles')
       .select('role')
       .eq('id', session.user.id)
       .single();
 
-  if (profileError || !profile || profile.role !== 'rider') {
-    alert('حسابك غير مخصص لطلب الرحلات.');
-    return;
+    if (profileError || !profile || profile.role !== 'rider') {
+      alert('حسابك غير مخصص لطلب الرحلات.');
+      return;
+    }
+
+    // 7. التحقق من السعر ونوع السيارة
+    if (
+      selectedPrice === null ||
+      selectedPrice === undefined ||
+      !Number.isFinite(Number(selectedPrice)) ||
+      Number(selectedPrice) <= 0 ||
+      !selectedCar
+    ) {
+      alert('من فضلك اختر نوع السيارة وتأكد من السعر.');
+      return;
+    }
+
+    // 8. تجهيز بيانات الرحلة
+    const rideData = {
+      rider_id: session.user.id,
+      pickup_address: pickup,
+      destination_address: destination,
+      pickup_lat: pickupCoordinates.lat,
+      pickup_lng: pickupCoordinates.lng,
+      destination_lat: destinationCoordinates.lat,
+      destination_lng: destinationCoordinates.lng,
+      estimated_fare: Number(selectedPrice),
+      car_type: selectedCar,
+      status: 'requested'
+    };
+
+    // 9. إنشاء الرحلة مرة واحدة فقط
+    const {
+      data: ride,
+      error: rideError
+    } = await supabaseClient
+      .from('rides')
+      .insert(rideData)
+      .select()
+      .single();
+
+    if (rideError) {
+      console.error('RIDE ERROR:', rideError);
+
+      alert(
+        'خطأ إنشاء الرحلة:\n' +
+        'الرسالة: ' + rideError.message +
+        '\nالكود: ' + rideError.code +
+        '\nالتفاصيل: ' + rideError.details +
+        '\nالسبب: ' + rideError.hint
+      );
+
+      return;
+    }
+
+    // 10. تأكيد نجاح إنشاء الرحلة
+    alert(
+      'تم إرسال طلب رحلتك بنجاح! 🚕\n\n' +
+      'رقم الرحلة: ' + ride.id +
+      '\nالانطلاق: ' + pickup +
+      '\nالوجهة: ' + destination +
+      '\nالسيارة: ' + selectedCar +
+      '\nالسعر التقديري: ' + selectedPrice + ' جنيه'
+    );
+
+  } catch (error) {
+    console.error('REQUEST RIDE ERROR:', error);
+
+    alert(
+      'حدث خطأ غير متوقع أثناء طلب الرحلة:\n' +
+      error.message
+    );
   }
-
-  const rideData = {
-    rider_id: session.user.id,
-    pickup_address: pickup,
-    destination_address: destination,
-    pickup_lat: pickupCoordinates.lat,
-    pickup_lng: pickupCoordinates.lng,
-    destination_lat: destinationCoordinates.lat,
-    destination_lng: destinationCoordinates.lng,
-    estimated_fare: selectedPrice,
-    car_type: selectedCar,
-    status: 'requested'
-  };
-
-const { data: ride, error: rideError } =
-  await supabaseClient
-    .from('rides')
-    .insert(rideData)
-    .select()
-    .single();
-
-if (rideError) {
-  console.error('RIDE ERROR:', rideError);
-
-  alert(JSON.stringify(rideError, null, 2));
-
-  return;
-}
-  await supabaseClient
-    .from('rides')
-    .insert(rideData)
-    .select()
-    .single();
-
-if (rideError) {
-  console.error('Ride creation error:', rideError);
-
-  alert(
-    'خطأ إنشاء الرحلة:\n' +
-    'الرسالة: ' + rideError.message +
-    '\nالكود: ' + rideError.code +
-    '\nالتفاصيل: ' + rideError.details +
-    '\nالسبب: ' + rideError.hint
-  );
-
-  return;
 }
 
-  alert(
-    'تم إرسال طلب رحلتك بنجاح! 🚕\n\n' +
-    'رقم الرحلة: ' + ride.id +
-    '\nالانطلاق: ' + pickup +
-    '\nالوجهة: ' + destination +
-    '\nالسيارة: ' + selectedCar +
-    '\nالسعر التقديري: ' + selectedPrice + ' جنيه'
-  );
-}
 
 
 async function showAccount() {
