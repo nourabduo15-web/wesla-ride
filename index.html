@@ -1074,26 +1074,42 @@ async function showAccount() {
         .eq('id', session.user.id)
         .maybeSingle();
 
+    
     driverStatus.style.display = 'block';
 
-    if (driverError || !driver) {
+    if (driverError) {
+      console.error('DRIVER LOAD ERROR:', driverError);
+
       driverStatus.textContent =
-        'تعذر تحميل حالة اعتماد السائق.';
+        'خطأ تحميل بيانات السائق: ' + driverError.message;
+
+      driverStatus.style.color = '#e03131';
+
+    } else if (!driver) {
+      driverStatus.textContent =
+        'لا يوجد سجل سائق مرتبط بهذا الحساب.';
+
+      driverStatus.style.color = '#e03131';
+
     } else if (
       driver.is_approved &&
       driver.approval_status === 'approved'
     ) {
       driverStatus.textContent = 'حساب سائق معتمد.';
       driverStatus.style.color = '#12b886';
+
     } else {
       driverStatus.textContent =
         'حسابك كسائق في انتظار موافقة الإدارة.';
+
+      driverStatus.style.color = '#e67700';
     }
   }
 
   accountForm.style.display = 'none';
   loggedInInfo.style.display = 'block';
 }
+
 
 
 async function logoutAccount() {
