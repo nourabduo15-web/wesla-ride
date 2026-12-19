@@ -1267,9 +1267,32 @@ async function submitAccount() {
   }
 
   if (profile.role === 'driver') {
-    driverHome.style.display = 'block';
-    riderLocations.style.display = 'none';
-    riderBooking.style.display = 'none';
+
+  driverHome.style.display = 'block';
+  riderLocations.style.display = 'none';
+  riderBooking.style.display = 'none';
+
+  const status = document.getElementById('driverHomeStatus');
+
+  const { data: driver, error: driverError } =
+    await supabaseClient
+      .from('drivers')
+      .select('is_approved, approval_status')
+      .eq('id', session.user.id)
+      .maybeSingle();
+
+  if (driverError || !driver) {
+    status.textContent = 'تعذر تحميل حالة اعتماد السائق.';
+    status.style.color = '#e03131';
+  } else if (
+    driver.is_approved &&
+    driver.approval_status === 'approved'
+  ) {
+    status.textContent = 'تم اعتماد حسابك بنجاح.';
+    status.style.color = '#12b886';
+  } else {
+    status.textContent = 'حسابك في انتظار موافقة الإدارة.';
+    status.style.color = '#e67700';
   }
 }
 
