@@ -822,6 +822,7 @@ async function searchAddress(type) {
 let isRequestingRide = false;
 let currentRideId = null;
 let rideTrackingInterval = null;  
+let driverRideTrackingInterval = null;  
 async function requestRide() {
   alert('تم الضغط على زر طلب الرحلة وبدأ تنفيذ الدالة');
 
@@ -1420,6 +1421,58 @@ async function loadAvailableRides() {
     container.appendChild(card);
 
   });
+}
+
+async function loadDriverCurrentRide() {
+
+  const container = document.getElementById('availableRidesList');
+
+  const {
+    data: { session }
+  } = await supabaseClient.auth.getSession();
+
+  if (!session) return;
+
+  const { data: ride, error } = await supabaseClient
+    .from('rides')
+    .select(`
+      id,
+      pickup_address,
+      destination_address,
+      estimated_fare,
+      car_type,
+      status
+    `)
+    .eq('driver_id', session.user.id)
+    .in('status', ['accepted', 'arrived', 'in_progress'])
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error('DRIVER CURRENT RIDE ERROR:', error);
+    container.textContent = 'تعذر تحميل رحلتك الحالية.';
+    return;
+  }
+
+  if (!ride) return;
+
+  const statusNames = {
+    accepted: 'تم قبول الرحلة',
+    arrived: 'وصلت إلى موقع الانطلاق',
+    in_progress: 'الرحلة جارية الآن'
+  };
+
+  container.innerHTML = `
+    <div class="card" style="margin:15px 0;text-align:right;">
+      <h3>🚕 رحلتك الحالية</h3>
+      <p>الحالة: ${statusNames[ride.status]}</p>
+      <p>📍 الانطلاق: ${ride.pickup_address}</p>
+      <p>🏁 الوجهة: ${ride.destination_address}</p>
+      <p>💰 الأجرة: ${ride.estimated_fare}</p>
+      <p>🚘 السيارة: ${ride.car_type || 'غير محدد'}</p>
+    </div>
+  `;
 }
 
 
