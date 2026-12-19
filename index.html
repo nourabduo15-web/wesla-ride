@@ -307,7 +307,7 @@ footer {
     <p>تنقل بسهولة وأمان داخل الإسكندرية</p>
   </div>
 
-  <section class="card">
+  <section id="riderLocationsCard" class="card">
 
     
 <h2 class="section-title">إلى أين تريد الذهاب؟</h2>
@@ -358,7 +358,14 @@ footer {
 <div id="map"></div>
 </section>
 
-  <section class="card">
+<section id="driverHome" class="card" style="display:none;text-align:center;">
+  <h2>🚕 مرحباً بك في لوحة السائق</h2>
+  <p id="driverHomeStatus" style="color:#e67700;font-weight:bold;">
+    جارٍ التحقق من حالة الحساب...
+  </p>
+</section>
+
+  <section id="riderBookingCard" class="card">
 
     <h2 class="section-title">اختر نوع السيارة</h2>
 
@@ -1226,9 +1233,10 @@ async function submitAccount() {
       message.style.color = '#12b886';
       message.textContent = 'تم تسجيل الدخول بنجاح.';
       
-      setTimeout(() => {
-        closeAccount();
-      }, 1200);
+      setTimeout(async () => {
+  closeAccount();
+  await refreshUserInterface();
+}, 1200);
     }
   } catch (error) {
     message.textContent = error.message || 'حدث خطأ، حاول مرة أخرى.';
@@ -1236,7 +1244,36 @@ async function submitAccount() {
     button.disabled = false;
   }
 }
- 
+ async function refreshUserInterface() {
+
+  const { data: { session } } =
+    await supabaseClient.auth.getSession();
+
+  const driverHome = document.getElementById('driverHome');
+  const riderLocations = document.getElementById('riderLocationsCard');
+  const riderBooking = document.getElementById('riderBookingCard');
+
+  if (!session) return;
+
+  const { data: profile, error } = await supabaseClient
+    .from('profiles')
+    .select('role')
+    .eq('id', session.user.id)
+    .single();
+
+  if (error || !profile) {
+    console.error(error);
+    return;
+  }
+
+  if (profile.role === 'driver') {
+    driverHome.style.display = 'block';
+    riderLocations.style.display = 'none';
+    riderBooking.style.display = 'none';
+  }
+}
+
+refreshUserInterface();
 </script>
 
 </body>
