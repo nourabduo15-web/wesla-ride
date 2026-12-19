@@ -1370,9 +1370,6 @@ async function toggleDriverAvailability() {
       throw updateError;
     }
 
-    // تحديث الواجهة
-    await refreshUserInterface();
-
   } catch (error) {
 
     console.error('DRIVER AVAILABILITY ERROR:', error);
@@ -1383,7 +1380,8 @@ async function toggleDriverAvailability() {
 
   } finally {
 
-    button.disabled = false;
+    await refreshUserInterface();
+
   }
 }
 
@@ -1391,7 +1389,5 @@ async function toggleDriverAvailability() {
 refreshUserInterface();
 
 </script>
-
-
 </body>
 </html>
