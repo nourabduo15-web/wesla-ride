@@ -1492,7 +1492,37 @@ console.log('DRIVER CURRENT RIDE:', ride);
   `;
 }
 
+async function changeDriverRideStatus(rideId, newStatus) {
 
+  try {
+
+    const { data, error } = await supabaseClient.rpc(
+      'update_ride_status',
+      {
+        p_ride_id: rideId,
+        p_new_status: newStatus
+      }
+    );
+
+    if (error) throw error;
+
+    if (data !== true) {
+      throw new Error('لم يتم تحديث حالة الرحلة.');
+    }
+
+    alert('تم تحديث حالة الرحلة بنجاح.');
+
+    await refreshUserInterface();
+
+  } catch (error) {
+
+    console.error('UPDATE RIDE STATUS ERROR:', error);
+
+    alert(error.message || 'تعذر تحديث حالة الرحلة.');
+
+  }
+
+}
 async function toggleDriverAvailability() {
 
   const button =
