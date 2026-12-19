@@ -1436,6 +1436,8 @@ async function loadDriverCurrentRide() {
 
   const container = document.getElementById('availableRidesList');
 
+  console.log('بدأ تحميل الرحلة الحالية للسائق');
+
   const {
     data: { session }
   } = await supabaseClient.auth.getSession();
