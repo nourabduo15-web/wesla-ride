@@ -400,8 +400,25 @@ footer {
     </div>
 
     <button class="main-btn" onclick="requestRide()">
-      اطلب وِصلة الآن
-    </button>
+  اطلب وِصلة الآن
+</button>
+
+<div id="rideStatusCard"
+     style="display:none;margin-top:18px;padding:15px;
+     background:#f0fdf8;border:1px solid #12b886;
+     border-radius:13px;">
+
+  <h3 style="color:#07966d;margin-bottom:10px;">
+    🚕 متابعة رحلتك
+  </h3>
+
+  <p id="rideStatusText">
+    جارٍ انتظار قبول السائق...
+  </p>
+
+  <div id="rideContactDetails" style="margin-top:12px;"></div>
+
+</div>
 
   </section>
 
@@ -769,6 +786,8 @@ async function searchAddress(type) {
 }
 
 let isRequestingRide = false;
+let currentRideId = null;
+let rideTrackingInterval = null;  
 async function requestRide() {
   alert('تم الضغط على زر طلب الرحلة وبدأ تنفيذ الدالة');
 
@@ -913,7 +932,69 @@ if (sessionError || !session) {
     isRequestingRide = false;
   }
 }
+async function loadRideTracking() {
+  if (!currentRideId) return;
 
+  try {
+    const { data, error } = await supabaseClient
+      .from('rides')
+      .select('status, driver_id')
+      .eq('id', currentRideId)
+      .single();
+
+    if (error) throw error;
+
+    const statusNames = {
+      requested: 'جارٍ البحث عن سائق لرحلتك',
+      accepted: 'تم قبول الرحلة بواسطة السائق',
+      arrived: 'السائق وصل إلى موقع الانطلاق',
+      in_progress: 'رحلتك جارية الآن',
+      completed: 'اكتملت الرحلة بنجاح',
+      cancelled: 'تم إلغاء الرحلة'
+    };
+
+    document.getElementById('rideStatusCard').style.display = 'block';
+
+    document.getElementById('rideStatusText').textContent =
+      statusNames[data.status] || data.status;
+
+    const contactBox = document.getElementById('rideContactDetails');
+
+    if (
+      data.driver_id &&
+      ['accepted', 'arrived', 'in_progress', 'completed'].includes(data.status)
+    ) {
+      const { data: contact, error: contactError } =
+        await supabaseClient.rpc('get_ride_contact_details', {
+          p_ride_id: currentRideId
+        });
+
+      if (contactError) throw contactError;
+
+      if (contact?.driver) {
+        const driver = contact.driver;
+
+        contactBox.innerHTML = `
+          <hr style="margin:12px 0;border:0;border-top:1px solid #ddd">
+          <h4>بيانات السائق</h4>
+          <p>الاسم: ${driver.full_name || 'غير متوفر'}</p>
+          <p>الهاتف: ${driver.phone || 'غير متوفر'}</p>
+          <p>السيارة: ${driver.car_type || ''} ${driver.car_model || ''}</p>
+          <p>اللون: ${driver.car_color || 'غير متوفر'}</p>
+          <p>رقم اللوحة: ${driver.plate_number || 'غير متوفر'}</p>
+        `;
+      }
+    }
+
+    if (['completed', 'cancelled'].includes(data.status)) {
+      clearInterval(rideTrackingInterval);
+      rideTrackingInterval = null;
+    }
+
+  } catch (error) {
+    console.error('RIDE TRACKING ERROR:', error);
+  }
+}
 async function showAccount() {
   document.getElementById('accountModal').style.display = 'flex';
 
