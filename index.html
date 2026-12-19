@@ -900,28 +900,8 @@ const rideData = {
 };
 
     
-    // 8. إنشاء الرحلة دون طلب قراءة السجل مباشرة
-const {
-  error: rideError
-} = await supabaseClient
-  .from('rides')
-  .insert(rideData);
-
-    if (rideError) {
-      console.log('RIDE ERROR FULL:', JSON.stringify(rideError, null, 2));
-      alert(
-        'خطأ إنشاء الرحلة:\n' +
-        'الرسالة: ' + rideError.message +
-        '\nالكود: ' + rideError.code +
-        '\nالتفاصيل: ' + rideError.details +
-        '\nالسبب: ' + rideError.hint
-      );
-
-      return;
-    }
-// حفظ رقم الرحلة وبدء المتابعة
-
-    // 8. إنشاء الرحلة دون طلب قراءة السجل مباشرة
+    
+    // 8. إنشاء الرحلة مرة واحدة فقط
     const {
       error: rideError
     } = await supabaseClient
@@ -942,7 +922,7 @@ const {
       return;
     }
 
-    // 9. حفظ رقم الرحلة وبدء المتابعة
+    // 9. بدء متابعة الرحلة
     currentRideId = rideId;
 
     document.getElementById('rideStatusCard').style.display = 'block';
