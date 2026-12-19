@@ -900,38 +900,6 @@ if (sessionError || !session) {
 
     alert('تم إرسال طلب رحلتك بنجاح! 🚕');
 
-    const {
-      data: ride,
-      error: rideError
-    } = await supabaseClient
-      .from('rides')
-      .insert(rideData)
-      .select()
-      .single();
-
-    if (rideError) {
-      console.error('RIDE ERROR:', rideError);
-
-      alert(
-        'خطأ إنشاء الرحلة:\n' +
-        'الرسالة: ' + rideError.message +
-        '\nالكود: ' + rideError.code +
-        '\nالتفاصيل: ' + rideError.details +
-        '\nالسبب: ' + rideError.hint
-      );
-
-      return;
-    }
-
-    // 9. نجاح إنشاء الرحلة
-    alert(
-      'تم إرسال طلب رحلتك بنجاح! 🚕\n\n' +
-      'رقم الرحلة: ' + ride.id +
-      '\nالانطلاق: ' + pickup +
-      '\nالوجهة: ' + destination +
-      '\nالسيارة: ' + selectedCar +
-      '\nالسعر التقديري: ' + selectedPrice + ' جنيه'
-    );
 
   } catch (error) {
     console.error('REQUEST RIDE ERROR:', error);
