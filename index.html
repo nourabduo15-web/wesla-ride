@@ -1460,17 +1460,18 @@ async function toggleDriverAvailability() {
     // عكس حالة التوافر
     const newAvailability = !driver.is_available;
 
-    const { error: updateError } =
-      await supabaseClient
-        .from('drivers')
-        .update({
-          is_available: newAvailability
-        })
-        .eq('id', session.user.id);
+    const { data: availabilityResult, error: updateError } =
+  await supabaseClient.rpc('set_driver_availability', {
+    p_available: newAvailability
+  });
 
-    if (updateError) {
-      throw updateError;
-    }
+if (updateError) {
+  throw updateError;
+}
+
+if (availabilityResult !== true) {
+  throw new Error('لم يتم تحديث حالة التوافر.');
+}
 
   } catch (error) {
 
