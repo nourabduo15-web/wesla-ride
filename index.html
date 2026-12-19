@@ -1316,10 +1316,19 @@ async function refreshUserInterface() {
 }
       
       if (driver.is_available) {
+
   await loadAvailableRides();
+
 } else {
-  document.getElementById('availableRidesList').textContent =
-    'فعّل حالة التوافر لاستقبال الرحلات.';
+
+  await loadDriverCurrentRide();
+
+  const container = document.getElementById('availableRidesList');
+
+  if (!container.innerHTML.trim()) {
+    container.textContent = 'لا توجد رحلة حالية.';
+  }
+
 }
     } else {
 
