@@ -1464,7 +1464,13 @@ async function loadDriverCurrentRide() {
     return;
   }
 
-  if (!ride) return;
+  if (!ride) {
+  console.log('DRIVER CURRENT RIDE: لا توجد رحلة ظاهرة لهذا السائق');
+  container.textContent = 'لم يتم العثور على رحلة حالية.';
+  return;
+}
+
+console.log('DRIVER CURRENT RIDE:', ride);
 
   const statusNames = {
     accepted: 'تم قبول الرحلة',
