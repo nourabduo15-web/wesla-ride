@@ -901,14 +901,11 @@ const rideData = {
 
     
     // 8. إنشاء الرحلة دون طلب قراءة السجل مباشرة
-    const {
-  data: rideResult,
+const {
   error: rideError
 } = await supabaseClient
   .from('rides')
-  .insert(rideData)
-  .select('id')
-  .single();
+  .insert(rideData);
 
     if (rideError) {
       console.log('RIDE ERROR FULL:', JSON.stringify(rideError, null, 2));
