@@ -1095,7 +1095,7 @@ async function showAccount() {
     const { data: driver, error: driverError } =
       await supabaseClient
         .from('drivers')
-        .select('is_approved, approval_status')
+        .select('is_approved, approval_status, is_available')
         .eq('id', session.user.id)
         .maybeSingle();
 
