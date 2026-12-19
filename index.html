@@ -1128,6 +1128,7 @@ async function logoutAccount() {
   }
 
   document.getElementById('loggedInInfo').style.display = 'none';
+  await refreshUserInterface();
   document.getElementById('accountForm').style.display = 'block';
 
   document.getElementById('accountEmail').value = '';
