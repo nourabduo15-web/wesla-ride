@@ -876,7 +876,30 @@ if (sessionError || !session) {
       status: 'requested'
     };
 
-    // 8. إنشاء الرحلة
+    
+    // 8. إنشاء الرحلة دون طلب قراءة السجل مباشرة
+    const {
+      error: rideError
+    } = await supabaseClient
+      .from('rides')
+      .insert(rideData);
+
+    if (rideError) {
+      console.error('RIDE ERROR:', rideError);
+
+      alert(
+        'خطأ إنشاء الرحلة:\n' +
+        'الرسالة: ' + rideError.message +
+        '\nالكود: ' + rideError.code +
+        '\nالتفاصيل: ' + rideError.details +
+        '\nالسبب: ' + rideError.hint
+      );
+
+      return;
+    }
+
+    alert('تم إرسال طلب رحلتك بنجاح! 🚕');
+
     const {
       data: ride,
       error: rideError
