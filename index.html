@@ -359,8 +359,6 @@ footer {
 </section>
 
 <section id="driverHome" class="card" style="display:none;text-align:center;">
-  
-<section id="driverHome" class="card" style="display:none;text-align:center;">
 
   <h2>🚕 مرحباً بك في لوحة السائق</h2>
 
@@ -1059,13 +1057,7 @@ async function showAccount() {
   const { data: { session }, error } =
     await supabaseClient.auth.getSession();
 
-  if (error) {
-    document.getElementById('accountMessage').textContent =
-      'تعذر التحقق من الحساب.';
-    return;
-  }
-
-  if (!session) {
+  if (error || !session) {
     loggedInInfo.style.display = 'none';
     accountForm.style.display = 'block';
     setAccountMode('login');
@@ -1080,8 +1072,7 @@ async function showAccount() {
       .single();
 
   if (profileError) {
-    document.getElementById('accountMessage').textContent =
-      'تعذر تحميل بيانات الحساب.';
+    alert('تعذر تحميل بيانات الحساب.');
     return;
   }
 
@@ -1092,92 +1083,9 @@ async function showAccount() {
     'الهاتف: ' + (profile.phone || 'غير مسجل');
 
   if (profile.role === 'driver') {
-    const { data: driver, error: driverError } =
-      await supabaseClient
-        .from('drivers')
-        .select('is_approved, approval_status, is_available')
-        .eq('id', session.user.id)
-        .maybeSingle();
-
-    
     driverStatus.style.display = 'block';
-
-    if (driverError) {
-      console.error('DRIVER LOAD ERROR:', driverError);
-
-      driverStatus.textContent =
-        'خطأ تحميل بيانات السائق: ' + driverError.message;
-
-      driverStatus.style.color = '#e03131';
-
-    } else if (!driver) {
-      driverStatus.textContent =
-        'لا يوجد سجل سائق مرتبط بهذا الحساب.';
-
-      driverStatus.style.color = '#e03131';
-
-    
-} else if (
-  driver.is_approved &&
-  driver.approval_status === 'approved'
-) {
-
-  status.textContent = 'تم اعتماد حسابك بنجاح.';
-  status.style.color = '#12b886';
-
-  const availabilityStatus =
-    document.getElementById('driverAvailabilityStatus');
-
-  const availabilityButton =
-    document.getElementById('driverAvailabilityButton');
-
-  availabilityButton.disabled = false;
-
-  if (driver.is_available) {
-    availabilityStatus.textContent =
-      '🟢 أنت متاح لاستقبال الرحلات';
-
-    availabilityStatus.style.color = '#12b886';
-
-    availabilityButton.textContent =
-      'إيقاف استقبال الرحلات';
-
-  } else {
-    availabilityStatus.textContent =
-      '⚪ أنت غير متاح حالياً';
-
-    availabilityStatus.style.color = '#667085';
-
-    availabilityButton.textContent =
-      'بدء استقبال الرحلات';
-  }
-
-} else {
-
-  status.textContent =
-    'حسابك في انتظار موافقة الإدارة.';
-
-  status.style.color = '#e67700';
-
-  document.getElementById('driverAvailabilityStatus')
-    .textContent = 'لن تتمكن من استقبال الرحلات قبل الاعتماد.';
-
-  const availabilityButton =
-    document.getElementById('driverAvailabilityButton');
-
-  availabilityButton.disabled = true;
-  availabilityButton.textContent = 'بانتظار اعتماد الحساب';
-}
-
-      driverStatus.textContent = 'حساب سائق معتمد.';
-      driverStatus.style.color = '#12b886';
-
-    } else {
-      driverStatus.textContent =
-        'حسابك كسائق في انتظار موافقة الإدارة.';
-
-      driverStatus.style.color = '#e67700';
-    }
+    driverStatus.textContent =
+      'حسابك كسائق، يمكنك متابعة حالة الاعتماد من لوحة السائق.';
   }
 
   accountForm.style.display = 'none';
