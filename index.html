@@ -358,6 +358,7 @@ footer {
 <div id="map"></div>
 </section>
 
+<
 <section id="driverHome" class="card" style="display:none;text-align:center;">
 
   <h2>🚕 مرحباً بك في لوحة السائق</h2>
@@ -379,7 +380,16 @@ footer {
     غير متاح حالياً
   </button>
 
+  <hr style="margin:25px 0;border:0;border-top:1px solid #ddd;">
+
+  <h3>🚖 الرحلات المتاحة</h3>
+
+  <div id="availableRidesList">
+    <p>الرحلات المتاحة ستظهر هنا.</p>
+  </div>
+
 </section>
+
 
   <section id="riderBookingCard" class="card">
 
@@ -1299,7 +1309,13 @@ async function refreshUserInterface() {
       if (availabilityButton) {
         availabilityButton.disabled = false;
       }
-
+      
+      if (driver.is_available) {
+  await loadAvailableRides();
+} else {
+  document.getElementById('availableRidesList').textContent =
+    'فعّل حالة التوافر لاستقبال الرحلات.';
+}
     } else {
 
       status.textContent = 'حسابك في انتظار موافقة الإدارة.';
@@ -1312,8 +1328,94 @@ async function refreshUserInterface() {
       if (availabilityButton) {
         availabilityButton.disabled = true;
       }
+      document.getElementById('availableRidesList').textContent =
+  'الرحلات غير متاحة قبل اعتماد الحساب.';
     }
   }
+}
+
+async function loadAvailableRides() {
+
+  const container = document.getElementById('availableRidesList');
+
+  container.textContent = 'جارٍ تحميل الرحلات...';
+
+  const { data: rides, error } = await supabaseClient
+    .from('rides')
+    .select(`
+      id,
+      pickup_address,
+      destination_address,
+      estimated_fare,
+      car_type,
+      created_at
+    `)
+    .eq('status', 'requested')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('LOAD RIDES ERROR:', error);
+    container.textContent = 'تعذر تحميل الرحلات المتاحة.';
+    return;
+  }
+
+  container.replaceChildren();
+
+  if (!rides || rides.length === 0) {
+    container.textContent = 'لا توجد رحلات متاحة حالياً.';
+    return;
+  }
+
+  rides.forEach(ride => {
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.cssText = 'margin:15px 0;text-align:right;';
+
+    const pickup = document.createElement('p');
+    pickup.textContent = '📍 الانطلاق: ' + ride.pickup_address;
+
+    const destination = document.createElement('p');
+    destination.textContent = '🏁 الوجهة: ' + ride.destination_address;
+
+    const fare = document.createElement('p');
+    fare.textContent = '💰 الأجرة التقديرية: ' + ride.estimated_fare;
+
+    const car = document.createElement('p');
+    car.textContent = '🚘 نوع السيارة: ' + (ride.car_type || 'غير محدد');
+
+    const button = document.createElement('button');
+    button.className = 'main-btn';
+    button.textContent = 'قبول الرحلة';
+
+    button.onclick = async () => {
+
+      if (!confirm('هل تريد قبول هذه الرحلة؟')) return;
+
+      button.disabled = true;
+      button.textContent = 'جارٍ قبول الرحلة...';
+
+      const { error: acceptError } = await supabaseClient
+        .rpc('accept_ride', {
+          p_ride_id: ride.id
+        });
+
+      if (acceptError) {
+        alert('تعذر قبول الرحلة: ' + acceptError.message);
+        button.disabled = false;
+        button.textContent = 'قبول الرحلة';
+        return;
+      }
+
+      alert('تم قبول الرحلة بنجاح.');
+
+      await refreshUserInterface();
+    };
+
+    card.append(pickup, destination, fare, car, button);
+    container.appendChild(card);
+
+  });
 }
 
 
