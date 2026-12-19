@@ -919,7 +919,22 @@ if (sessionError || !session) {
       return;
     }
 
-    alert('تم إرسال طلب رحلتك بنجاح! 🚕');
+    currentRideId = rideResult.id;
+
+document.getElementById('rideStatusCard').style.display = 'block';
+
+document.getElementById('rideStatusText').textContent =
+  'تم إرسال طلب رحلتك، جارٍ البحث عن سائق...';
+
+loadRideTracking();
+
+if (rideTrackingInterval) {
+  clearInterval(rideTrackingInterval);
+}
+
+rideTrackingInterval = setInterval(loadRideTracking, 5000);
+
+alert('تم إرسال طلب رحلتك بنجاح! 🚕');
 
 
   } catch (error) {
