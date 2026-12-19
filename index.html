@@ -1116,10 +1116,59 @@ async function showAccount() {
 
       driverStatus.style.color = '#e03131';
 
-    } else if (
-      driver.is_approved &&
-      driver.approval_status === 'approved'
-    ) {
+    
+} else if (
+  driver.is_approved &&
+  driver.approval_status === 'approved'
+) {
+
+  status.textContent = 'تم اعتماد حسابك بنجاح.';
+  status.style.color = '#12b886';
+
+  const availabilityStatus =
+    document.getElementById('driverAvailabilityStatus');
+
+  const availabilityButton =
+    document.getElementById('driverAvailabilityButton');
+
+  availabilityButton.disabled = false;
+
+  if (driver.is_available) {
+    availabilityStatus.textContent =
+      '🟢 أنت متاح لاستقبال الرحلات';
+
+    availabilityStatus.style.color = '#12b886';
+
+    availabilityButton.textContent =
+      'إيقاف استقبال الرحلات';
+
+  } else {
+    availabilityStatus.textContent =
+      '⚪ أنت غير متاح حالياً';
+
+    availabilityStatus.style.color = '#667085';
+
+    availabilityButton.textContent =
+      'بدء استقبال الرحلات';
+  }
+
+} else {
+
+  status.textContent =
+    'حسابك في انتظار موافقة الإدارة.';
+
+  status.style.color = '#e67700';
+
+  document.getElementById('driverAvailabilityStatus')
+    .textContent = 'لن تتمكن من استقبال الرحلات قبل الاعتماد.';
+
+  const availabilityButton =
+    document.getElementById('driverAvailabilityButton');
+
+  availabilityButton.disabled = true;
+  availabilityButton.textContent = 'بانتظار اعتماد الحساب';
+}
+
       driverStatus.textContent = 'حساب سائق معتمد.';
       driverStatus.style.color = '#12b886';
 
