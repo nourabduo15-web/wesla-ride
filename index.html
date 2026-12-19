@@ -882,18 +882,22 @@ if (sessionError || !session) {
     }
 
     // 7. تجهيز البيانات
-    const rideData = {
-      rider_id: session.user.id,
-      pickup_address: pickup,
-      destination_address: destination,
-      pickup_lat: pickupCoordinates.lat,
-      pickup_lng: pickupCoordinates.lng,
-      destination_lat: destinationCoordinates.lat,
-      destination_lng: destinationCoordinates.lng,
-      estimated_fare: Number(selectedPrice),
-      car_type: selectedCar,
-      status: 'requested'
-    };
+    // 7. تجهيز البيانات
+const rideId = crypto.randomUUID();
+
+const rideData = {
+  id: rideId,
+  rider_id: session.user.id,
+  pickup_address: pickup,
+  destination_address: destination,
+  pickup_lat: pickupCoordinates.lat,
+  pickup_lng: pickupCoordinates.lng,
+  destination_lat: destinationCoordinates.lat,
+  destination_lng: destinationCoordinates.lng,
+  estimated_fare: Number(selectedPrice),
+  car_type: selectedCar,
+  status: 'requested'
+};
 
     
     // 8. إنشاء الرحلة دون طلب قراءة السجل مباشرة
