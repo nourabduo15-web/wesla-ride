@@ -453,17 +453,47 @@ header {
   line-height: 1.9;
 }
 
+/* Available rides - Professional cards */
+
 #availableRidesList > .card {
-  background: #f9fbfd;
-  border: 1px solid var(--wesla-border);
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-right: 4px solid var(--wesla-green);
   border-radius: 16px;
-  padding: 17px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 5px 16px rgba(16, 24, 40, .06);
 }
 
 #availableRidesList p {
-  margin: 9px 0;
-  line-height: 1.9;
+  margin: 8px 0;
+  line-height: 1.8;
+  font-size: 14px;
+  color: #475467;
   overflow-wrap: anywhere;
+}
+
+#availableRidesList strong {
+  color: #101828;
+}
+
+#availableRidesList button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  #availableRidesList > .card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  #availableRidesList p {
+    font-size: 13px;
+  }
 }
 
 #rideStatusCard {
