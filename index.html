@@ -1618,17 +1618,13 @@ async function loadMyRides() {
   // عرض الرحلات في الصفحة الرئيسية أولاً
   const container = homeContainer || accountContainer;
 
-  if (container) {
-    container.style.display = 'block';
-    container.textContent = 'جارٍ تحميل رحلاتك...';
-  }
-
-  const container = accountContainer || homeContainer;
-
   if (!container) {
     console.error('لم يتم العثور على حاوية سجل الرحلات.');
     return;
   }
+
+  container.style.display = 'block';
+  container.textContent = 'جارٍ تحميل رحلاتك...';
 
   try {
     const {
@@ -1637,9 +1633,7 @@ async function loadMyRides() {
     } = await supabaseClient.auth.getSession();
 
     if (sessionError || !session) {
-      containers.forEach(item => {
-        item.textContent = 'يرجى تسجيل الدخول أولاً.';
-      });
+      container.textContent = 'يرجى تسجيل الدخول أولاً.';
       return;
     }
 
