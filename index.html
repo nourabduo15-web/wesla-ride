@@ -1490,6 +1490,13 @@ console.log('DRIVER CURRENT RIDE:', ride);
     وصلت إلى موقع الانطلاق
   </button>
 ` : ''}
+
+${ride.status === 'arrived' ? `
+  <button class="main-btn"
+    onclick="changeDriverRideStatus('${ride.id}', 'in_progress')">
+    بدء الرحلة
+  </button>
+` : ''}
       <p>📍 الانطلاق: ${ride.pickup_address}</p>
       <p>🏁 الوجهة: ${ride.destination_address}</p>
       <p>💰 الأجرة: ${ride.estimated_fare}</p>
