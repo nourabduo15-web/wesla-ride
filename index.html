@@ -281,7 +281,256 @@ footer {
   min-width: 130px;
   max-width: 220px;
 }
-  
+/* ===== WESLA PROFESSIONAL DESIGN ===== */
+
+:root {
+  --wesla-dark: #101828;
+  --wesla-green: #12b886;
+  --wesla-green-dark: #07966d;
+  --wesla-bg: #f4f7fb;
+  --wesla-text: #172033;
+  --wesla-muted: #667085;
+  --wesla-border: #e8edf3;
+}
+
+body {
+  background: var(--wesla-bg);
+  color: var(--wesla-text);
+  line-height: 1.8;
+}
+
+header {
+  min-height: 88px;
+  padding: 15px 22px;
+  background: linear-gradient(135deg, #101828, #1d3048);
+  box-shadow: 0 5px 22px rgba(16, 24, 40, .12);
+  position: relative;
+  z-index: 100;
+}
+
+.logo {
+  font-size: 30px;
+  letter-spacing: -.5px;
+}
+
+.logo small {
+  font-size: 10px;
+  opacity: .8;
+}
+
+.menu {
+  border-radius: 13px;
+  padding: 11px 17px;
+  font-weight: 700;
+  transition: .2s ease;
+}
+
+.menu:active,
+.main-btn:active {
+  transform: scale(.97);
+}
+
+.container {
+  max-width: 680px;
+  padding: 22px 17px;
+}
+
+.welcome {
+  margin: 18px 3px 25px;
+}
+
+.welcome h1 {
+  font-size: clamp(23px, 5vw, 29px);
+  line-height: 1.5;
+  color: var(--wesla-dark);
+}
+
+.welcome p {
+  margin-top: 5px;
+  font-size: 14px;
+  color: var(--wesla-muted);
+}
+
+.card {
+  padding: 21px;
+  border: 1px solid rgba(232, 237, 243, .9);
+  border-radius: 22px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 28px rgba(16, 24, 40, .055);
+}
+
+.section-title {
+  font-size: 19px;
+  color: var(--wesla-dark);
+  margin-bottom: 18px;
+}
+
+.location-input {
+  min-height: 53px;
+  border: 1px solid var(--wesla-border);
+  background: #f8fafc;
+  border-radius: 13px;
+  transition: .2s ease;
+}
+
+.location-input:focus {
+  background: white;
+  border-color: var(--wesla-green);
+  box-shadow: 0 0 0 3px rgba(18, 184, 134, .12);
+}
+
+.location-label {
+  font-weight: 700;
+  color: #475467;
+}
+
+#map {
+  height: 270px;
+  border: 1px solid var(--wesla-border);
+  box-shadow: 0 4px 15px rgba(16, 24, 40, .07);
+}
+
+.car {
+  border-radius: 16px;
+  padding: 16px 8px;
+  transition: .2s ease;
+}
+
+.car.active {
+  border-color: var(--wesla-green);
+  background: #edfcf6;
+  box-shadow: 0 0 0 3px rgba(18, 184, 134, .09);
+}
+
+.car strong {
+  margin-top: 5px;
+  color: var(--wesla-dark);
+}
+
+.price {
+  align-items: center;
+  color: var(--wesla-muted);
+  margin-top: 20px;
+}
+
+.price strong {
+  color: var(--wesla-green-dark);
+}
+
+.main-btn {
+  min-height: 55px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #12b886, #07966d);
+  box-shadow: 0 5px 14px rgba(18, 184, 134, .18);
+  transition: .2s ease;
+}
+
+.main-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+#driverHome {
+  text-align: right !important;
+  border-top: 4px solid var(--wesla-green);
+}
+
+#driverHome h2 {
+  font-size: 21px;
+  color: var(--wesla-dark);
+  line-height: 1.7;
+}
+
+#driverHome h3 {
+  color: var(--wesla-dark);
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+
+#driverHomeStatus,
+#driverAvailabilityStatus {
+  line-height: 1.9;
+}
+
+#availableRidesList > .card {
+  background: #f9fbfd;
+  border: 1px solid var(--wesla-border);
+  border-radius: 16px;
+  padding: 17px;
+}
+
+#availableRidesList p {
+  margin: 9px 0;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+#rideStatusCard {
+  border-radius: 16px !important;
+  line-height: 1.9;
+}
+
+.account-overlay {
+  backdrop-filter: blur(4px);
+}
+
+.account-box {
+  border-radius: 23px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.account-box h2 {
+  color: var(--wesla-dark);
+}
+
+.account-box input {
+  min-height: 49px;
+  background: #f8fafc;
+  border-color: var(--wesla-border);
+}
+
+.account-box button {
+  border-radius: 11px;
+  font-weight: 700;
+}
+
+.info {
+  color: var(--wesla-muted);
+  font-weight: 600;
+}
+
+footer {
+  background: #101828;
+  color: #cbd5e1;
+  margin-top: 20px;
+}
+
+@media (max-width: 480px) {
+  header {
+    min-height: 78px;
+    padding: 12px 17px;
+  }
+
+  .container {
+    padding: 17px 13px;
+  }
+
+  .card {
+    padding: 17px;
+    border-radius: 19px;
+  }
+
+  #map {
+    height: 245px;
+  }
+
+  .main-btn {
+    font-size: 15px;
+  }
+}  
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
