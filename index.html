@@ -2235,25 +2235,14 @@ if (statsStatus) {
     : 'تفعيل التوافر';
 }
       
-      if (driver.is_available) {
+      // تحميل الرحلات المتاحة
+await loadAvailableRides();
 
-  await loadAvailableRides();
+// تحميل الرحلة الحالية بشكل مستقل
+await loadDriverCurrentRide();
 
-} else {
-
-  await loadDriverCurrentRide();
-
-}
-
+// تحميل سجل الرحلات المكتملة
 await loadCompletedRides();
-
-if (!driver.is_available) {
-  const container = document.getElementById('availableRidesList');
-
-  if (!container.innerHTML.trim()) {
-    container.textContent = 'لا توجد رحلة حالية.';
-  }
-}
     } else {
 
       status.textContent = 'حسابك في انتظار موافقة الإدارة.';
