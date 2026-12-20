@@ -692,7 +692,40 @@ footer {
     disabled>
     غير متاح حالياً
   </button>
+<!-- Driver Statistics -->
 
+<div id="driverStatistics" style="
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin:22px 0;
+">
+
+  <div class="card" style="text-align:center;border-right:4px solid #12b886;">
+    <div style="font-size:25px;">💰</div>
+    <p style="color:#667085;">إجمالي الأرباح</p>
+    <h2 id="driverStatsEarnings" style="color:#12b886;">0 جنيه</h2>
+  </div>
+
+  <div class="card" style="text-align:center;border-right:4px solid #635bff;">
+    <div style="font-size:25px;">🚕</div>
+    <p style="color:#667085;">الرحلات المكتملة</p>
+    <h2 id="driverStatsCompleted">0</h2>
+  </div>
+
+  <div class="card" style="text-align:center;border-right:4px solid #f59e0b;">
+    <div style="font-size:25px;">🚖</div>
+    <p style="color:#667085;">الرحلات المتاحة</p>
+    <h2 id="driverStatsAvailable">0</h2>
+  </div>
+
+  <div class="card" style="text-align:center;border-right:4px solid #0d6efd;">
+    <div style="font-size:25px;">📡</div>
+    <p style="color:#667085;">حالة السائق</p>
+    <h2 id="driverStatsStatus" style="font-size:17px;">غير متاح</h2>
+  </div>
+
+</div>
   <hr style="margin:25px 0;border:0;border-top:1px solid #ddd;">
 
   <h3>🚖 الرحلات المتاحة</h3>
