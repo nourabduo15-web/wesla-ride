@@ -1799,7 +1799,55 @@ ${ride.status === 'in_progress' ? `
     </div>
   `;
 }
+async function loadCompletedRides() {
+  const container = document.getElementById('completedRidesList');
 
+  const {
+    data: { session }
+  } = await supabaseClient.auth.getSession();
+
+  if (!session) {
+    container.textContent = 'يرجى تسجيل الدخول.';
+    return;
+  }
+
+  const { data: rides, error } = await supabaseClient
+    .from('rides')
+    .select(`
+      id,
+      pickup_address,
+      destination_address,
+      estimated_fare,
+      car_type,
+      status,
+      created_at
+    `)
+    .eq('driver_id', session.user.id)
+    .eq('status', 'completed')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('COMPLETED RIDES ERROR:', error);
+    container.textContent = 'تعذر تحميل سجل الرحلات.';
+    return;
+  }
+
+  if (!rides || rides.length === 0) {
+    container.innerHTML = '<p>لا توجد رحلات مكتملة حتى الآن.</p>';
+    return;
+  }
+
+  container.innerHTML = rides.map(ride => `
+    <div class="card" style="margin:12px 0;text-align:right;">
+      <h3>✅ رحلة مكتملة</h3>
+      <p>📍 الانطلاق: ${ride.pickup_address}</p>
+      <p>🏁 الوجهة: ${ride.destination_address}</p>
+      <p>💰 الأجرة: ${ride.estimated_fare}</p>
+      <p>🚘 السيارة: ${ride.car_type || 'غير محدد'}</p>
+      <p>📅 التاريخ: ${new Date(ride.created_at).toLocaleDateString('ar-EG')}</p>
+    </div>
+  `).join('');
+}
 async function changeDriverRideStatus(rideId, newStatus) {
 
   try {
