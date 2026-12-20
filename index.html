@@ -967,6 +967,14 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 
   if (event === 'PASSWORD_RECOVERY') {
 
+    window.isPasswordRecovery = true;
+
+    document.getElementById('accountModal').style.display = 'flex';
+
+    document.getElementById('loggedInInfo').style.display = 'none';
+
+    document.getElementById('accountForm').style.display = 'block';
+
     document.getElementById('passwordRecoveryBox').style.display = 'block';
 
     document.getElementById('forgotPasswordBox').style.display = 'none';
@@ -980,7 +988,6 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 
     document.getElementById('accountMessage').textContent =
       'أدخل كلمة المرور الجديدة لحسابك.';
-
   }
 
 });
