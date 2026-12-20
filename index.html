@@ -656,6 +656,7 @@ footer {
   onkeydown="if(event.key === 'Enter') { event.preventDefault(); searchAddress('destination'); }"
 >
 
+
 <button
   type="button"
   class="menu"
@@ -664,6 +665,8 @@ footer {
   🔎 ابحث عن الوجهة
 </button>
 
+<button
+  type="button"
   class="menu"
   style="background:#101828;margin-bottom:14px"
   onclick="getMyLocation()">
@@ -671,6 +674,7 @@ footer {
 </button>
 
 <button
+  type="button"
   class="menu"
   style="background:#635bff;margin-bottom:10px"
   onclick="startPicking('pickup')">
@@ -678,6 +682,7 @@ footer {
 </button>
 
 <button
+  type="button"
   class="menu"
   style="background:#12b886;margin-bottom:14px"
   onclick="startPicking('destination')">
@@ -686,6 +691,7 @@ footer {
 
 <div id="map"></div>
 </section>
+
 
 
 <section id="driverHome" class="card" style="display:none;text-align:center;">
