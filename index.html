@@ -1392,17 +1392,6 @@ if (sessionError || !session) {
       return;
     }
 
-    const features = alexandriaBoundaryLayer.toGeoJSON().features;
-
-    function isInsideAlexandria(lat, lng) {
-      return features.some(feature =>
-        turf.booleanPointInPolygon(
-          turf.point([lng, lat]),
-          feature
-        )
-      );
-    }
-
     if (
       !isInsideAlexandria(pickupCoordinates.lat, pickupCoordinates.lng) ||
       !isInsideAlexandria(destinationCoordinates.lat, destinationCoordinates.lng)
