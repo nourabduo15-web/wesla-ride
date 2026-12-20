@@ -2352,7 +2352,28 @@ async function loadCompletedRides() {
 
   document.getElementById('driverStatsCompleted').textContent =
     rides.length.toLocaleString('ar-EG');
+// حساب متوسط تقييم السائق
+const { data: driverRatings, error: ratingsError } =
+  await supabaseClient
+    .from('ratings')
+    .select('driver_rating')
+    .eq('driver_id', session.user.id)
+    .not('driver_rating', 'is', null);
 
+if (ratingsError) {
+  console.error('DRIVER RATINGS ERROR:', ratingsError);
+} else {
+  const ratingsList = driverRatings || [];
+
+  const averageRating = ratingsList.length
+    ? ratingsList.reduce(
+        (total, item) => total + Number(item.driver_rating), 0
+      ) / ratingsList.length
+    : 0;
+
+  document.getElementById('driverStatsRating').textContent =
+    averageRating.toFixed(2) + ' / 5';
+}
   // عرض الرحلات حسب الفلتر المختار
   function filterCompletedRides(filter) {
     const now = new Date();
