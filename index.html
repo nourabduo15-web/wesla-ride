@@ -1530,7 +1530,15 @@ async function showAccount() {
 
   const { data: { session }, error } =
   await supabaseClient.auth.getSession();
-
+if (window.isPasswordRecovery) {
+  document.getElementById('loggedInInfo').style.display = 'none';
+  document.getElementById('accountForm').style.display = 'block';
+  document.getElementById('passwordRecoveryBox').style.display = 'block';
+  document.getElementById('forgotPasswordBox').style.display = 'none';
+  document.getElementById('accountPassword').style.display = 'none';
+  document.getElementById('accountSubmit').style.display = 'none';
+  return;
+}
 console.log('Current Email:', session?.user?.email);
 
 if (error || !session) {
