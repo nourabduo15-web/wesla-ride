@@ -1814,7 +1814,43 @@ if (ratingsError) {
   }
 }
 
+async function cancelMyRide(rideId) {
+  if (!confirm('هل تريد إلغاء هذه الرحلة؟')) return;
 
+  try {
+    const { data: { session }, error: sessionError } =
+      await supabase.auth.getSession();
+
+    if (sessionError || !session) {
+      alert('يجب تسجيل الدخول أولاً.');
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from('rides')
+      .update({ status: 'cancelled' })
+      .eq('id', rideId)
+      .eq('rider_id', session.user.id)
+      .eq('status', 'requested')
+      .select('id')
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      alert('تعذر إلغاء الرحلة. ربما قبلها السائق بالفعل.');
+      await loadMyRides();
+      return;
+    }
+
+    alert('تم إلغاء الرحلة بنجاح.');
+    await loadMyRides();
+
+  } catch (error) {
+    console.error('CANCEL RIDE ERROR:', error);
+    alert('حدث خطأ أثناء إلغاء الرحلة.');
+  }
+}
 function toggleRideDetails(rideId) {
   const details = document.getElementById('rideDetails_' + rideId);
 
