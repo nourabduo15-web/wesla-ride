@@ -1846,10 +1846,12 @@ async function cancelMyRide(rideId) {
     alert('تم إلغاء الرحلة بنجاح.');
     await loadMyRides();
 
-    } catch (error) {
+      } catch (error) {
     console.error('CANCEL RIDE ERROR:', error);
     alert('خطأ الإلغاء: ' + (error.message || JSON.stringify(error)));
   }
+}
+
 function toggleRideDetails(rideId) {
   const details = document.getElementById('rideDetails_' + rideId);
 
