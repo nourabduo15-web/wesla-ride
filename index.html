@@ -1513,6 +1513,7 @@ if (error || !session) {
 loadMyRides
 
 
+
 async function loadMyRides() {
   const container = document.getElementById('myRidesList');
 
@@ -1534,6 +1535,7 @@ async function loadMyRides() {
       .from('rides')
       .select(`
         id,
+        driver_id,
         pickup_address,
         destination_address,
         estimated_fare,
@@ -1550,6 +1552,19 @@ async function loadMyRides() {
       container.textContent = 'لا توجد رحلات سابقة حتى الآن.';
       return;
     }
+
+    // جلب تقييمات رحلات الراكب
+    const { data: ratings, error: ratingsError } =
+      await supabaseClient
+        .from('ratings')
+        .select('ride_id, service_rating, driver_rating, comment')
+        .eq('rider_id', session.user.id);
+
+    if (ratingsError) throw ratingsError;
+
+    const ratedRideIds = new Set(
+      (ratings || []).map(rating => rating.ride_id)
+    );
 
     const statusNames = {
       requested: 'جارٍ البحث عن سائق',
@@ -1606,6 +1621,40 @@ async function loadMyRides() {
                 : 'غير متوفر'
             }</p>
           </div>
+
+          ${
+            ride.status === 'completed'
+              ? ratedRideIds.has(ride.id)
+                ? `
+                  <p style="color:#12b886;font-weight:bold;">
+                    ⭐ تم تقييم الرحلة
+                  </p>
+                `
+                : `
+                  <button
+                    type="button"
+                    onclick="openRideRating('${ride.id}')"
+                    style="
+                      background:#12b886;
+                      color:white;
+                      border:none;
+                      padding:9px 16px;
+                      border-radius:8px;
+                      cursor:pointer;
+                      font-family:Cairo,sans-serif;
+                      margin-top:10px;
+                    "
+                  >
+                    ⭐ قيّم رحلتك
+                  </button>
+
+                  <div
+                    id="ratingForm_${ride.id}"
+                    style="display:none;margin-top:12px;"
+                  ></div>
+                `
+              : ''
+          }
         </div>
       `).join('')}
     `;
@@ -1615,6 +1664,7 @@ async function loadMyRides() {
     container.textContent = 'حدث خطأ أثناء تحميل سجل الرحلات.';
   }
 }
+
 
 function toggleRideDetails(rideId) {
   const details = document.getElementById('rideDetails_' + rideId);
