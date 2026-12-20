@@ -1484,6 +1484,12 @@ console.log('DRIVER CURRENT RIDE:', ride);
     <div class="card" style="margin:15px 0;text-align:right;">
       <h3>🚕 رحلتك الحالية</h3>
       <p>الحالة: ${statusNames[ride.status]}</p>
+      ${ride.status === 'accepted' ? `
+  <button class="main-btn"
+    onclick="changeDriverRideStatus('${ride.id}', 'arrived')">
+    وصلت إلى موقع الانطلاق
+  </button>
+` : ''}
       <p>📍 الانطلاق: ${ride.pickup_address}</p>
       <p>🏁 الوجهة: ${ride.destination_address}</p>
       <p>💰 الأجرة: ${ride.estimated_fare}</p>
