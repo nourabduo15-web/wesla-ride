@@ -594,7 +594,36 @@ footer {
   .main-btn {
     font-size: 15px;
   }
-}  
+} 
+  .location-suggestions {
+  display: none;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  margin-top: -8px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  position: relative;
+  z-index: 1000;
+}
+
+.location-suggestion-item {
+  padding: 12px;
+  cursor: pointer;
+  color: #171923;
+  font-size: 14px;
+  text-align: right;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.location-suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.location-suggestion-item:active {
+  background: #f0f0ff;
+}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
