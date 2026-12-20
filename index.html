@@ -1679,6 +1679,113 @@ function toggleRideDetails(rideId) {
     details.style.display === 'none' ? 'block' : 'none';
 }
 
+function openRideRating(rideId) {
+  const form = document.getElementById('ratingForm_' + rideId);
+
+  if (!form) return;
+
+  form.style.display = 'block';
+
+  form.innerHTML = `
+    <div style="
+      background:#f8f9fa;
+      border:1px solid #ddd;
+      border-radius:10px;
+      padding:15px;
+      margin-top:10px;
+    ">
+
+      <h4 style="margin-bottom:10px;">⭐ تقييم الخدمة</h4>
+
+      <div id="serviceStars_${rideId}" style="font-size:28px;">
+        ${[1,2,3,4,5].map(n => `
+          <span
+            onclick="selectRideRating('${rideId}','service',${n})"
+            style="cursor:pointer;color:#ccc;"
+          >★</span>
+        `).join('')}
+      </div>
+
+      <h4 style="margin:15px 0 10px;">🚕 تقييم السائق</h4>
+
+      <div id="driverStars_${rideId}" style="font-size:28px;">
+        ${[1,2,3,4,5].map(n => `
+          <span
+            onclick="selectRideRating('${rideId}','driver',${n})"
+            style="cursor:pointer;color:#ccc;"
+          >★</span>
+        `).join('')}
+      </div>
+
+      <textarea
+        id="rideComment_${rideId}"
+        placeholder="اكتب تعليقك (اختياري)"
+        style="
+          width:100%;
+          min-height:75px;
+          margin-top:15px;
+          padding:10px;
+          border:1px solid #ccc;
+          border-radius:8px;
+          font-family:Cairo,sans-serif;
+          box-sizing:border-box;
+        "
+      ></textarea>
+
+      <button
+        type="button"
+        onclick="submitRideRating('${rideId}')"
+        style="
+          background:#12b886;
+          color:white;
+          border:none;
+          padding:10px 18px;
+          border-radius:8px;
+          margin-top:12px;
+          cursor:pointer;
+          font-family:Cairo,sans-serif;
+        "
+      >
+        إرسال التقييم
+      </button>
+
+    </div>
+  `;
+
+  window.rideRatings = window.rideRatings || {};
+
+  window.rideRatings[rideId] = {
+    service: 0,
+    driver: 0
+  };
+}
+
+function selectRideRating(rideId, type, value) {
+  window.rideRatings = window.rideRatings || {};
+
+  if (!window.rideRatings[rideId]) {
+    window.rideRatings[rideId] = {
+      service: 0,
+      driver: 0
+    };
+  }
+
+  window.rideRatings[rideId][type] = value;
+
+  const elementId =
+    type === 'service'
+      ? 'serviceStars_'
+      : 'driverStars_';
+
+  const stars = document.querySelectorAll(
+    '#' + elementId + rideId + ' span'
+  );
+
+  stars.forEach((star, index) => {
+    star.style.color = index < value ? '#f5b301' : '#ccc';
+  });
+}
+
 async function logoutAccount() {
   const { error } = await supabaseClient.auth.signOut();
 
