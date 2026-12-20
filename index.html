@@ -1408,7 +1408,7 @@ async function searchAddress(type) {
 }
 
 let isRequestingRide = false;
-
+let rideTrackingInterval = null;
 async function requestRide() {
 
   // منع الضغط المتكرر
