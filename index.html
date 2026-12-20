@@ -1806,7 +1806,24 @@ function toggleRideDetails(rideId) {
   details.style.display =
     details.style.display === 'none' ? 'block' : 'none';
 }
+function toggleHomeMyRides() {
+  const list = document.getElementById('homeMyRidesList');
+  const arrow = document.getElementById('homeMyRidesArrow');
 
+  if (!list) return;
+
+  if (list.style.display === 'none' || !list.style.display) {
+    list.style.display = 'block';
+
+    if (arrow) arrow.textContent = '▲';
+
+    loadMyRides();
+  } else {
+    list.style.display = 'none';
+
+    if (arrow) arrow.textContent = '▼';
+  }
+}
 function openRideRating(rideId) {
   const form = document.getElementById('ratingForm_' + rideId);
 
