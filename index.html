@@ -1688,7 +1688,17 @@ async function refreshUserInterface() {
           ? 'التوافر: متاح لاستقبال الرحلات'
           : 'التوافر: غير متاح حالياً';
       }
+const statsStatus = document.getElementById('driverStatsStatus');
 
+if (statsStatus) {
+  statsStatus.textContent = driver.is_available
+    ? 'متاح'
+    : 'غير متاح';
+
+  statsStatus.style.color = driver.is_available
+    ? '#12b886'
+    : '#e03131';
+}
       if (availabilityButton) {
   availabilityButton.disabled = false;
 
