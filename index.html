@@ -495,7 +495,42 @@ header {
     font-size: 13px;
   }
 }
+/* Completed rides - Professional history */
 
+#completedRidesList > .card {
+  background: #ffffff;
+  border: 1px solid #e8edf3;
+  border-right: 4px solid #12b886;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 5px 16px rgba(16, 24, 40, .06);
+}
+
+#completedRidesList > .card h3 {
+  color: #12b886;
+  font-size: 17px;
+  margin-bottom: 14px;
+}
+
+#completedRidesList > .card p {
+  margin: 9px 0;
+  line-height: 1.8;
+  font-size: 14px;
+  color: #475467;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  #completedRidesList > .card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  #completedRidesList > .card p {
+    font-size: 13px;
+  }
+}
 #rideStatusCard {
   border-radius: 16px !important;
   line-height: 1.9;
