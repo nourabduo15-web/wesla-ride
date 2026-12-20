@@ -1613,14 +1613,14 @@ async function refreshUserInterface() {
 
 }
 
-await loadCompletedRides();;
+await loadCompletedRides();
 
+if (!driver.is_available) {
   const container = document.getElementById('availableRidesList');
 
   if (!container.innerHTML.trim()) {
     container.textContent = 'لا توجد رحلة حالية.';
   }
-
 }
     } else {
 
