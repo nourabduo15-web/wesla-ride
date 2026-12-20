@@ -1204,6 +1204,7 @@ async function getLocationAddress(lat, lng) {
 }
 
 map.on('click', async function(e) {
+  await boundaryReady;
   const lat = e.latlng.lat;
   const lng = e.latlng.lng;
 
