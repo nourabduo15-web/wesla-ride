@@ -1277,7 +1277,10 @@ if (!isInsideAlexandria(lat, lng)) {
 });
 
 
+
 async function searchAddress(type) {
+  await boundaryReady;
+
   const inputId = type === 'pickup' ? 'pickup' : 'destination';
   const address = document.getElementById(inputId).value.trim();
 
@@ -1308,6 +1311,12 @@ async function searchAddress(type) {
 
     const lat = Number(result.lat);
     const lng = Number(result.lon);
+
+    // التأكد أن الموقع داخل الإسكندرية
+    if (!isInsideAlexandria(lat, lng)) {
+      alert('عذراً، يمكنك اختيار المواقع داخل محافظة الإسكندرية فقط.');
+      return;
+    }
 
     const title = type === 'pickup' ? 'موقع الانطلاق' : 'الوجهة';
 
@@ -1346,10 +1355,6 @@ async function searchAddress(type) {
   }
 }
 
-let isRequestingRide = false;
-let currentRideId = null;
-let rideTrackingInterval = null;  
-let driverRideTrackingInterval = null;  
 async function requestRide() {
 
   // منع الضغط المتكرر
