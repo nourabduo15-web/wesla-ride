@@ -1144,7 +1144,10 @@ async function getMyLocation() {
     async position => {
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
-
+if (!isInsideAlexandria(lat, lng)) {
+  alert('موقعك الحالي خارج نطاق خدمة وِصلة في الإسكندرية.');
+  return;
+}
       map.setView([lat, lng], 16);
 
       if (pickupMarker) {
