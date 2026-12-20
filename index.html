@@ -1615,12 +1615,13 @@ async function loadMyRides() {
   const accountContainer = document.getElementById('myRidesList');
   const homeContainer = document.getElementById('homeMyRidesList');
 
-  const containers = [accountContainer, homeContainer].filter(Boolean);
+  // عرض الرحلات في الصفحة الرئيسية أولاً
+  const container = homeContainer || accountContainer;
 
-  containers.forEach(container => {
+  if (container) {
     container.style.display = 'block';
     container.textContent = 'جارٍ تحميل رحلاتك...';
-  });
+  }
 
   const container = accountContainer || homeContainer;
 
