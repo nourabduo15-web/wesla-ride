@@ -2091,6 +2091,9 @@ async function submitAccount() {
   await loadMyRides();
 }, 1200);
 
+    }
+  } catch (error) {
+
 
   } catch (error) {
     message.textContent = error.message || 'حدث خطأ، حاول مرة أخرى.';
