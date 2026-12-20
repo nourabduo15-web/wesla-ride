@@ -1616,9 +1616,15 @@ loadMyRides
 
 
 async function loadMyRides() {
-  const container = document.getElementById('myRidesList');
+  const accountContainer = document.getElementById('myRidesList');
+const homeContainer = document.getElementById('homeMyRidesList');
 
+const containers = [accountContainer, homeContainer].filter(Boolean);
+
+containers.forEach(container => {
   container.style.display = 'block';
+  container.textContent = 'جارٍ تحميل رحلاتك...';
+});
   container.textContent = 'جارٍ تحميل رحلاتك...';
 
   try {
