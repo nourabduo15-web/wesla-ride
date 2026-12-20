@@ -1513,6 +1513,118 @@ if (error || !session) {
 loadMyRides
 
 
+async function loadMyRides() {
+  const container = document.getElementById('myRidesList');
+
+  container.style.display = 'block';
+  container.textContent = 'جارٍ تحميل رحلاتك...';
+
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session) {
+      container.textContent = 'يرجى تسجيل الدخول أولاً.';
+      return;
+    }
+
+    const { data: rides, error } = await supabaseClient
+      .from('rides')
+      .select(`
+        id,
+        pickup_address,
+        destination_address,
+        estimated_fare,
+        car_type,
+        status,
+        created_at
+      `)
+      .eq('rider_id', session.user.id)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    if (!rides || rides.length === 0) {
+      container.textContent = 'لا توجد رحلات سابقة حتى الآن.';
+      return;
+    }
+
+    const statusNames = {
+      requested: 'جارٍ البحث عن سائق',
+      accepted: 'تم قبول الرحلة',
+      arrived: 'السائق وصل إلى موقع الانطلاق',
+      in_progress: 'الرحلة جارية الآن',
+      completed: 'مكتملة',
+      cancelled: 'ملغاة'
+    };
+
+    container.innerHTML = `
+      <h3>📋 سجل رحلاتك</h3>
+
+      ${rides.map(ride => `
+        <div style="
+          background:#fff;
+          border:1px solid #ddd;
+          border-radius:10px;
+          padding:12px;
+          margin:10px 0;
+          text-align:right;
+        ">
+          <strong>رحلة رقم #${ride.id.slice(0,8)}</strong>
+
+          <p>الحالة: ${statusNames[ride.status] || ride.status}</p>
+
+          <button
+            type="button"
+            onclick="toggleRideDetails('${ride.id}')"
+            style="
+              background:#635bff;
+              color:white;
+              border:none;
+              padding:9px 16px;
+              border-radius:8px;
+              cursor:pointer;
+              font-family:Cairo,sans-serif;
+            "
+          >
+            تفاصيل الرحلة
+          </button>
+
+          <div
+            id="rideDetails_${ride.id}"
+            style="display:none;margin-top:12px;"
+          >
+            <p>📍 الانطلاق: ${ride.pickup_address || ''}</p>
+            <p>🏁 الوجهة: ${ride.destination_address || ''}</p>
+            <p>💰 الأجرة: ${ride.estimated_fare} جنيه</p>
+            <p>🚘 السيارة: ${ride.car_type || ''}</p>
+            <p>📅 التاريخ: ${
+              ride.created_at
+                ? new Date(ride.created_at).toLocaleDateString('ar-EG')
+                : 'غير متوفر'
+            }</p>
+          </div>
+        </div>
+      `).join('')}
+    `;
+
+  } catch (error) {
+    console.error('LOAD MY RIDES ERROR:', error);
+    container.textContent = 'حدث خطأ أثناء تحميل سجل الرحلات.';
+  }
+}
+
+function toggleRideDetails(rideId) {
+  const details = document.getElementById('rideDetails_' + rideId);
+
+  if (!details) return;
+
+  details.style.display =
+    details.style.display === 'none' ? 'block' : 'none';
+}
+
 async function logoutAccount() {
   const { error } = await supabaseClient.auth.signOut();
 
