@@ -2207,7 +2207,10 @@ async function refreshUserInterface() {
     console.error('PROFILE ERROR:', error);
     return;
   }
-
+// تحميل سجل رحلات الراكب في الصفحة الرئيسية
+if (profile.role !== 'driver') {
+  await loadMyRides();
+}
   if (profile.role === 'driver') {
 
     driverHome.style.display = 'block';
