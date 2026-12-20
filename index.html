@@ -2947,9 +2947,12 @@ async function searchAddressSuggestions(type, address) {
       item.className = 'location-suggestion-item';
       item.textContent = result.display_name;
 
-      item.addEventListener('click', () => {
-        selectAddressSuggestion(type, result);
-      });
+      item.addEventListener('pointerdown', function(event) {
+  event.preventDefault();
+  event.stopPropagation();
+
+  selectAddressSuggestion(type, result);
+});
 
       suggestions.appendChild(item);
     });
