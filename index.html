@@ -1928,6 +1928,7 @@ ${ride.status === 'in_progress' ? `
     </div>
   `;
 }
+
 async function loadCompletedRides() {
   const container = document.getElementById('completedRidesList');
 
@@ -1965,31 +1966,76 @@ async function loadCompletedRides() {
     container.innerHTML = '<p>لا توجد رحلات مكتملة حتى الآن.</p>';
     return;
   }
-// حساب إجمالي الأرباح وعدد الرحلات المكتملة
-const totalEarnings = rides.reduce((total, ride) => {
-  return total + (Number(ride.estimated_fare) || 0);
-}, 0);
 
-document.getElementById('completedRidesTotal').textContent =
-  totalEarnings.toLocaleString('ar-EG') + ' جنيه';
+  // إجمالي الأرباح وعدد الرحلات لكل السجل
+  const totalEarnings = rides.reduce((total, ride) => {
+    return total + (Number(ride.estimated_fare) || 0);
+  }, 0);
 
-document.getElementById('completedRidesCount').textContent =
-  'عدد الرحلات: ' + rides.length;
+  document.getElementById('completedRidesTotal').textContent =
+    totalEarnings.toLocaleString('ar-EG') + ' جنيه';
+
+  document.getElementById('completedRidesCount').textContent =
+    'عدد الرحلات: ' + rides.length;
+
   document.getElementById('driverStatsEarnings').textContent =
-  totalEarnings.toLocaleString('ar-EG') + ' جنيه';
+    totalEarnings.toLocaleString('ar-EG') + ' جنيه';
 
-document.getElementById('driverStatsCompleted').textContent =
-  rides.length.toLocaleString('ar-EG');
-  container.innerHTML = rides.map(ride => `
-    <div class="card" style="margin:12px 0;text-align:right;">
-      <h3>✅ رحلة مكتملة رقم #${ride.id.slice(0, 8)}</h3>
-      <p>📍 الانطلاق: ${ride.pickup_address}</p>
-      <p>🏁 الوجهة: ${ride.destination_address}</p>
-      <p>💰 الأجرة: ${ride.estimated_fare}</p>
-      <p>🚘 السيارة: ${ride.car_type || 'غير محدد'}</p>
-      <p>📅 التاريخ: ${new Date(ride.created_at).toLocaleDateString('ar-EG')}</p>
-    </div>
-  `).join('');
+  document.getElementById('driverStatsCompleted').textContent =
+    rides.length.toLocaleString('ar-EG');
+
+  // عرض الرحلات حسب الفلتر المختار
+  function filterCompletedRides(filter) {
+    const now = new Date();
+
+    const filteredRides = rides.filter(ride => {
+      const rideDate = new Date(ride.created_at);
+
+      if (filter === 'today') {
+        return rideDate.toDateString() === now.toDateString();
+      }
+
+      if (filter === 'week') {
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(now.getDate() - 7);
+
+        return rideDate >= sevenDaysAgo && rideDate <= now;
+      }
+
+      return true;
+    });
+
+    if (filteredRides.length === 0) {
+      container.innerHTML = '<p>لا توجد رحلات في هذه الفترة.</p>';
+      return;
+    }
+
+    container.innerHTML = filteredRides.map(ride => `
+      <div class="card" style="margin:12px 0;text-align:right;">
+        <h3>✅ رحلة مكتملة رقم #${ride.id.slice(0, 8)}</h3>
+        <p>📍 الانطلاق: ${ride.pickup_address}</p>
+        <p>🏁 الوجهة: ${ride.destination_address}</p>
+        <p>💰 الأجرة: ${ride.estimated_fare}</p>
+        <p>🚘 السيارة: ${ride.car_type || 'غير محدد'}</p>
+        <p>📅 التاريخ: ${new Date(ride.created_at).toLocaleDateString('ar-EG')}</p>
+      </div>
+    `).join('');
+  }
+
+  // ربط الفلتر بالدالة
+  const filterSelect = document.getElementById('completedRidesFilter');
+
+  if (filterSelect) {
+    filterSelect.onchange = function () {
+      filterCompletedRides(this.value);
+    };
+
+    filterSelect.value = 'all';
+  }
+
+  filterCompletedRides('all');
+}
+
 }
 async function changeDriverRideStatus(rideId, newStatus) {
 
