@@ -1508,6 +1508,84 @@ async function showAccount() {
 }
 
 
+async function loadMyRides() {
+  const container = document.getElementById('myRidesList');
+
+  container.style.display = 'block';
+  container.textContent = 'جارٍ تحميل رحلاتك...';
+
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session) {
+      container.textContent = 'يرجى تسجيل الدخول أولاً.';
+      return;
+    }
+
+    const { data: rides, error } = await supabaseClient
+      .from('rides')
+      .select(`
+        id,
+        pickup_address,
+        destination_address,
+        estimated_fare,
+        car_type,
+        status,
+        created_at
+      `)
+      .eq('rider_id', session.user.id)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    if (!rides || rides.length === 0) {
+      container.textContent = 'لا توجد رحلات سابقة حتى الآن.';
+      return;
+    }
+
+    const statusNames = {
+      requested: 'جارٍ البحث عن سائق',
+      accepted: 'تم قبول الرحلة',
+      arrived: 'السائق وصل إلى موقع الانطلاق',
+      in_progress: 'الرحلة جارية الآن',
+      completed: 'مكتملة',
+      cancelled: 'ملغاة'
+    };
+
+    container.innerHTML = `
+      <h3>📋 سجل رحلاتك</h3>
+      ${rides.map(ride => `
+        <div style="
+          background:#fff;
+          border:1px solid #ddd;
+          border-radius:10px;
+          padding:12px;
+          margin:10px 0;
+        ">
+          <strong>رحلة رقم #${ride.id.slice(0,8)}</strong>
+          <p>📍 الانطلاق: ${ride.pickup_address || ''}</p>
+          <p>🏁 الوجهة: ${ride.destination_address || ''}</p>
+          <p>💰 الأجرة: ${ride.estimated_fare} جنيه</p>
+          <p>🚘 السيارة: ${ride.car_type || ''}</p>
+          <p>الحالة: ${statusNames[ride.status] || ride.status}</p>
+          <p>📅 التاريخ: ${
+            ride.created_at
+              ? new Date(ride.created_at).toLocaleDateString('ar-EG')
+              : 'غير متوفر'
+          }</p>
+        </div>
+      `).join('')}
+    `;
+
+  } catch (error) {
+    console.error('LOAD MY RIDES ERROR:', error);
+    container.textContent = 'حدث خطأ أثناء تحميل سجل الرحلات.';
+  }
+}
+
 
 async function logoutAccount() {
   const { error } = await supabaseClient.auth.signOut();
