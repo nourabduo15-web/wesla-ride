@@ -963,7 +963,27 @@ const supabaseClient = window.supabase.createClient(
   supabaseUrl,
   supabaseKey
 );
+supabaseClient.auth.onAuthStateChange((event, session) => {
 
+  if (event === 'PASSWORD_RECOVERY') {
+
+    document.getElementById('passwordRecoveryBox').style.display = 'block';
+
+    document.getElementById('forgotPasswordBox').style.display = 'none';
+
+    document.getElementById('accountPassword').style.display = 'none';
+
+    document.getElementById('accountSubmit').style.display = 'none';
+
+    document.getElementById('accountTitle').textContent =
+      'تعيين كلمة مرور جديدة';
+
+    document.getElementById('accountMessage').textContent =
+      'أدخل كلمة المرور الجديدة لحسابك.';
+
+  }
+
+});
 
 let selectedCar = 'اقتصادي';
 let selectedPrice = 40;
