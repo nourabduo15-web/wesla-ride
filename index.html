@@ -1554,17 +1554,21 @@ async function loadMyRides() {
     }
 
     // جلب تقييمات رحلات الراكب
-    const { data: ratings, error: ratingsError } =
-      await supabaseClient
-        .from('ratings')
-        .select('ride_id, service_rating, driver_rating, comment')
-        .eq('rider_id', session.user.id);
+    let ratedRideIds = new Set();
 
-    if (ratingsError) throw ratingsError;
+const { data: ratings, error: ratingsError } =
+  await supabaseClient
+    .from('ratings')
+    .select('ride_id')
+    .eq('rider_id', session.user.id);
 
-    const ratedRideIds = new Set(
-      (ratings || []).map(rating => rating.ride_id)
-    );
+if (ratingsError) {
+  console.error('LOAD RATINGS ERROR:', ratingsError);
+} else {
+  ratedRideIds = new Set(
+    (ratings || []).map(rating => rating.ride_id)
+  );
+}
 
     const statusNames = {
       requested: 'جارٍ البحث عن سائق',
