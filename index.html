@@ -912,11 +912,18 @@ footer {
       placeholder="البريد الإلكتروني">
 
     <input id="accountPassword" type="password"
-      placeholder="كلمة المرور">
+  placeholder="كلمة المرور">
 
-    <button type="button" onclick="submitAccount()" id="accountSubmit">
-      دخول
-    </button>
+<div id="forgotPasswordBox" style="text-align:left; margin:8px 0;">
+  <button type="button" onclick="resetPassword()"
+    style="background:none; border:none; color:#635bff; cursor:pointer;">
+    نسيت كلمة المرور؟
+  </button>
+</div>
+
+<button type="button" onclick="submitAccount()" id="accountSubmit">
+  دخول
+</button>
 
     <p id="accountMessage"></p>
      </div>
