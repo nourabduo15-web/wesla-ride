@@ -1134,6 +1134,7 @@ function isInsideAlexandria(lat, lng) {
 
 
 async function getMyLocation() {
+  await boundaryReady;
   if (!navigator.geolocation) {
     alert('المتصفح لا يدعم تحديد الموقع');
     return;
