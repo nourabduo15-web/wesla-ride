@@ -1470,16 +1470,17 @@ async function showAccount() {
   driverStatus.style.display = 'none';
 
   const { data: { session }, error } =
-  console.log('Current User ID:', session?.user?.id);
-console.log('Current Email:', session?.user?.email);  
-    await supabaseClient.auth.getSession();
+  await supabaseClient.auth.getSession();
 
-  if (error || !session) {
-    loggedInInfo.style.display = 'none';
-    accountForm.style.display = 'block';
-    setAccountMode('login');
-    return;
-  }
+console.log('Current User ID:', session?.user?.id);
+console.log('Current Email:', session?.user?.email);
+
+if (error || !session) {
+  loggedInInfo.style.display = 'none';
+  accountForm.style.display = 'block';
+  setAccountMode('login');
+  return;
+}
 
   const { data: profile, error: profileError } =
     await supabaseClient
