@@ -909,9 +909,9 @@ footer {
       placeholder="رقم الهاتف" style="display:none;">
 
     <input id="accountEmail" type="email"
-      placeholder="البريد الإلكتروني">
+  placeholder="البريد الإلكتروني">
 
-    <input id="accountPassword" type="password"
+<input id="accountPassword" type="password"
   placeholder="كلمة المرور">
 
 <div id="forgotPasswordBox" style="text-align:left; margin:8px 0;">
@@ -919,6 +919,27 @@ footer {
     style="background:none; border:none; color:#635bff; cursor:pointer;">
     نسيت كلمة المرور؟
   </button>
+</div>
+
+<!-- تعيين كلمة مرور جديدة -->
+<div id="passwordRecoveryBox"
+  style="display:none; margin:12px 0;">
+
+  <input
+    id="newAccountPassword"
+    type="password"
+    placeholder="أدخل كلمة المرور الجديدة"
+    style="width:100%;"
+  >
+
+  <button
+    type="button"
+    onclick="saveNewPassword()"
+    style="margin-top:10px; cursor:pointer;"
+  >
+    حفظ كلمة المرور الجديدة
+  </button>
+
 </div>
 
 <button type="button" onclick="submitAccount()" id="accountSubmit">
@@ -2033,7 +2054,38 @@ async function resetPassword() {
       error.message || 'تعذر إرسال رسالة الاستعادة.';
   }
 }
+async function saveNewPassword() {
+  const password = document.getElementById('newAccountPassword').value.trim();
+  const message = document.getElementById('accountMessage');
 
+  if (password.length < 6) {
+    message.style.color = '#e03131';
+    message.textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.';
+    return;
+  }
+
+  try {
+    message.style.color = '#74788b';
+    message.textContent = 'جارٍ تحديث كلمة المرور...';
+
+    const { error } = await supabaseClient.auth.updateUser({
+      password: password
+    });
+
+    if (error) throw error;
+
+    message.style.color = '#12b886';
+    message.textContent = 'تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.';
+
+    document.getElementById('newAccountPassword').value = '';
+    document.getElementById('passwordRecoveryBox').style.display = 'none';
+    document.getElementById('forgotPasswordBox').style.display = 'block';
+
+  } catch (error) {
+    message.style.color = '#e03131';
+    message.textContent = error.message || 'تعذر تحديث كلمة المرور.';
+  }
+}
 async function refreshUserInterface() {
 
   const driverHome = document.getElementById('driverHome');
