@@ -1476,7 +1476,41 @@ if (!alexandriaBoundaryLayer) {
       alert('حسابك غير مخصص لطلب الرحلات.');
       return;
     }
+// منع إنشاء رحلة جديدة إذا كان لدى الراكب طلب نشط
+const {
+  data: activeRide,
+  error: activeRideError
+} = await supabaseClient
+  .from('rides')
+  .select('id, status')
+  .eq('rider_id', session.user.id)
+  .in('status', ['requested', 'accepted', 'arrived', 'in_progress'])
+  .order('created_at', { ascending: false })
+  .limit(1)
+  .maybeSingle();
 
+if (activeRideError) {
+  console.error('CHECK ACTIVE RIDE ERROR:', activeRideError);
+  alert('تعذر التحقق من رحلتك الحالية. حاول مرة أخرى.');
+  return;
+}
+
+if (activeRide) {
+  currentRideId = activeRide.id;
+
+  document.getElementById('rideStatusCard').style.display = 'block';
+
+  await loadRideTracking();
+
+  if (rideTrackingInterval) {
+    clearInterval(rideTrackingInterval);
+  }
+
+  rideTrackingInterval = setInterval(loadRideTracking, 5000);
+
+  alert('لديك رحلة نشطة بالفعل. لا يمكنك طلب رحلة جديدة الآن.');
+  return;
+}
     // 6. التحقق من السعر والسيارة
     if (
       selectedPrice === null ||
