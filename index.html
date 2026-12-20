@@ -868,15 +868,40 @@ footer {
 
 <!-- قسم رحلاتي في الصفحة الرئيسية -->
 <div id="homeMyRidesSection"
-     style="margin-top:25px;padding:16px;background:#fff;
-     border:1px solid #e8edf3;border-radius:14px;
-     text-align:right;">
+     style="margin-top:18px;text-align:right;">
 
-  <h3 style="color:#171923;margin-bottom:12px;">
-    📋 رحلاتي
-  </h3>
+  <button type="button"
+          onclick="toggleHomeMyRides()"
+          style="
+            width:100%;
+            padding:12px 15px;
+            background:#fff;
+            color:#171923;
+            border:1px solid #e8edf3;
+            border-radius:12px;
+            font-family:Cairo,sans-serif;
+            font-size:15px;
+            font-weight:bold;
+            text-align:right;
+            cursor:pointer;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+          ">
+    <span>📋 رحلاتي</span>
+    <span id="homeMyRidesArrow">▼</span>
+  </button>
 
-  <div id="homeMyRidesList">
+  <div id="homeMyRidesList"
+       style="
+         display:none;
+         margin-top:10px;
+         padding:12px;
+         background:#fff;
+         border:1px solid #e8edf3;
+         border-radius:12px;
+         text-align:right;
+       ">
     <p style="color:#74788b;">
       سجّل الدخول لعرض رحلاتك.
     </p>
