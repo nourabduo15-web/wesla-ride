@@ -1814,18 +1814,22 @@ if (ratingsError) {
   }
 }
 
+
 async function cancelMyRide(rideId) {
   if (!confirm('هل تريد إلغاء هذه الرحلة؟')) return;
 
   try {
-    const { data: { session }, error: sessionError } =
-      await supabaseClient.auth.getSession();
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabaseClient.auth.getSession();
+
     if (sessionError || !session) {
       alert('يجب تسجيل الدخول أولاً.');
       return;
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
       .from('rides')
       .update({ status: 'cancelled' })
       .eq('id', rideId)
@@ -1845,11 +1849,12 @@ async function cancelMyRide(rideId) {
     alert('تم إلغاء الرحلة بنجاح.');
     await loadMyRides();
 
-      } catch (error) {
+  } catch (error) {
     console.error('CANCEL RIDE ERROR:', error);
     alert('خطأ الإلغاء: ' + (error.message || JSON.stringify(error)));
   }
 }
+
 
 function toggleRideDetails(rideId) {
   const details = document.getElementById('rideDetails_' + rideId);
