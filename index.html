@@ -870,11 +870,20 @@ footer {
   <h3>مرحبًا بك في وِصلة</h3>
 <p id="profileName"></p>
 <p id="profilePhone"></p>
+
 <p id="driverStatus" style="display:none;color:#e67700;font-weight:bold;"></p>
+
+<button type="button" onclick="loadMyRides()">
+  📋 رحلاتي
+</button>
+
+<div id="myRidesList" style="display:none;margin-top:15px;text-align:right;">
+</div>
 
 <button type="button" onclick="logoutAccount()">
   تسجيل الخروج
 </button>
+
 </div>
    <div id="accountForm"> 
     <div>
