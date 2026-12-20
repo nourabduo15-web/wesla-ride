@@ -623,6 +623,7 @@ footer {
   <section id="riderLocationsCard" class="card">
 
     
+
 <h2 class="section-title">إلى أين تريد الذهاب؟</h2>
 
 <label class="location-label">موقع الانطلاق</label>
@@ -630,25 +631,39 @@ footer {
   id="pickup"
   class="location-input"
   type="text"
-  placeholder="اضغط هنا لاختيار موقع الانطلاق"
+  placeholder="اكتب عنوان الانطلاق أو اسم المنطقة"
   autocomplete="off"
   name="ride_pickup"
-  onclick="startPicking('pickup')"
+  onkeydown="if(event.key === 'Enter') { event.preventDefault(); searchAddress('pickup'); }"
 >
+
+<button
+  type="button"
+  class="menu"
+  style="background:#635bff;margin-bottom:14px"
+  onclick="searchAddress('pickup')">
+  🔎 ابحث عن موقع الانطلاق
+</button>
 
 <label class="location-label">الوجهة</label>
 <input
   id="destination"
   class="location-input"
   type="text"
-  placeholder="اضغط هنا لاختيار الوجهة"
+  placeholder="اكتب عنوان الوجهة أو اسم المنطقة"
   autocomplete="off"
   name="ride_destination"
-  onclick="startPicking('destination')"
+  onkeydown="if(event.key === 'Enter') { event.preventDefault(); searchAddress('destination'); }"
 >
 
-
 <button
+  type="button"
+  class="menu"
+  style="background:#12b886;margin-bottom:14px"
+  onclick="searchAddress('destination')">
+  🔎 ابحث عن الوجهة
+</button>
+
   class="menu"
   style="background:#101828;margin-bottom:14px"
   onclick="getMyLocation()">
