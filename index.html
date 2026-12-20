@@ -2111,7 +2111,21 @@ async function saveNewPassword() {
 
     message.style.color = '#12b886';
     message.textContent = 'تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.';
+window.isPasswordRecovery = false;
 
+document.getElementById('accountTitle').textContent = 'تسجيل الدخول';
+
+document.getElementById('accountPassword').style.display = 'block';
+
+document.getElementById('accountSubmit').style.display = 'block';
+
+document.getElementById('forgotPasswordBox').style.display = 'block';
+
+document.getElementById('passwordRecoveryBox').style.display = 'none';
+
+document.getElementById('accountForm').style.display = 'block';
+
+document.getElementById('loggedInInfo').style.display = 'none';
     document.getElementById('newAccountPassword').value = '';
     document.getElementById('passwordRecoveryBox').style.display = 'none';
     document.getElementById('forgotPasswordBox').style.display = 'block';
