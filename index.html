@@ -1771,10 +1771,18 @@ async function loadAvailableRides() {
 
   container.replaceChildren();
 
-  if (!rides || rides.length === 0) {
-    container.textContent = 'لا توجد رحلات متاحة حالياً.';
-    return;
-  }
+// تحديث عدد الرحلات المتاحة في الإحصائيات
+const availableCount = document.getElementById('driverStatsAvailable');
+
+if (availableCount) {
+  availableCount.textContent = (rides ? rides.length : 0)
+    .toLocaleString('ar-EG');
+}
+
+if (!rides || rides.length === 0) {
+  container.textContent = 'لا توجد رحلات متاحة حالياً.';
+  return;
+}
 
   rides.forEach(ride => {
 
