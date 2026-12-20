@@ -765,7 +765,20 @@ footer {
     font-size:13px;
   ">عدد الرحلات: 0</p>
 </div>
+<div style="margin:15px 0;">
+  <label for="completedRidesFilter"
+         style="display:block;margin-bottom:8px;font-weight:700;color:#101828;">
+    🔎 تصفية الرحلات
+  </label>
 
+  <select id="completedRidesFilter"
+          onchange="filterCompletedRides(this.value)"
+          style="width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:10px;font-family:Cairo,sans-serif;">
+    <option value="all">جميع الرحلات</option>
+    <option value="today">رحلات اليوم</option>
+    <option value="week">آخر 7 أيام</option>
+  </select>
+</div>
 <div id="completedRidesList">
   <p>لا توجد رحلات مكتملة حتى الآن.</p>
 </div>
