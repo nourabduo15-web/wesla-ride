@@ -1089,7 +1089,7 @@ async function loadAlexandriaBoundary() {
   }
 }
 
-loadAlexandriaBoundary();
+const boundaryReady = loadAlexandriaBoundary();
 
 let pickupMarker = null;
 let destinationMarker = null;
@@ -1108,7 +1108,6 @@ function selectCar(button,name,price) {
   document.getElementById('price').textContent =
     price + ' جنيه';
 }
-
 
 
 
