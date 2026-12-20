@@ -1511,7 +1511,7 @@ async function loadRideTracking() {
   if (!currentRideId) return;
 
   try {
-    const { data, error } = await supabaseClient
+ const { data, error } = await supabaseClient
       .from('rides')
       .select('status, driver_id')
       .eq('id', currentRideId)
