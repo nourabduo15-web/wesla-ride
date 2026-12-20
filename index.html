@@ -1847,7 +1847,11 @@ async function submitRideRating(rideId) {
 
     delete window.rideRatings[rideId];
 
-    await loadMyRides();
+    try {
+  await loadMyRides();
+} catch (refreshError) {
+  console.error('REFRESH AFTER RATING ERROR:', refreshError);
+}
 
   } catch (error) {
     console.error('SUBMIT RATING ERROR:', error);
