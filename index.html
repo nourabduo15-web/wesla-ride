@@ -1999,6 +1999,41 @@ async function submitAccount() {
 }
  
 
+async function resetPassword() {
+  const message = document.getElementById('accountMessage');
+  const email = document.getElementById('accountEmail').value.trim();
+
+  message.style.color = '#e03131';
+
+  if (!email) {
+    message.textContent = 'أدخل بريدك الإلكتروني أولاً.';
+    document.getElementById('accountEmail').focus();
+    return;
+  }
+
+  message.textContent = 'جارٍ إرسال رابط الاستعادة...';
+
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo: window.location.origin
+      }
+    );
+
+    if (error) throw error;
+
+    message.style.color = '#12b886';
+    message.textContent =
+      'إذا كان البريد مسجلاً، ستصلك رسالة استعادة كلمة المرور.';
+
+  } catch (error) {
+    message.style.color = '#e03131';
+    message.textContent =
+      error.message || 'تعذر إرسال رسالة الاستعادة.';
+  }
+}
+
 async function refreshUserInterface() {
 
   const driverHome = document.getElementById('driverHome');
