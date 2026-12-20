@@ -1819,8 +1819,7 @@ async function cancelMyRide(rideId) {
 
   try {
     const { data: { session }, error: sessionError } =
-      await supabase.auth.getSession();
-
+      await supabaseClient.auth.getSession();
     if (sessionError || !session) {
       alert('يجب تسجيل الدخول أولاً.');
       return;
