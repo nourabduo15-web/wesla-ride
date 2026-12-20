@@ -2085,10 +2085,10 @@ async function submitAccount() {
       message.textContent = 'تم تسجيل الدخول بنجاح.';
 
       setTimeout(async () => {
-        closeAccount();
-        await refreshUserInterface();
-      }, 1200);
-    }
+  closeAccount();
+  await refreshUserInterface();
+  await loadMyRides();
+}, 1200);
 
 
   } catch (error) {
