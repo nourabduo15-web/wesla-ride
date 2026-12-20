@@ -1617,19 +1617,21 @@ loadMyRides
 
 async function loadMyRides() {
   const accountContainer = document.getElementById('myRidesList');
-const homeContainer = document.getElementById('homeMyRidesList');
+  const homeContainer = document.getElementById('homeMyRidesList');
 
-const accountContainer = document.getElementById('myRidesList');
-const homeContainer = document.getElementById('homeMyRidesList');
+  const containers = [accountContainer, homeContainer].filter(Boolean);
 
-const containers = [accountContainer, homeContainer].filter(Boolean);
+  containers.forEach(container => {
+    container.style.display = 'block';
+    container.textContent = 'جارٍ تحميل رحلاتك...';
+  });
 
-containers.forEach(container => {
-  container.style.display = 'block';
-  container.textContent = 'جارٍ تحميل رحلاتك...';
-});
+  const container = accountContainer || homeContainer;
 
-const container = accountContainer || homeContainer;
+  if (!container) {
+    console.error('لم يتم العثور على حاوية سجل الرحلات.');
+    return;
+  }
 
   try {
     const {
@@ -1638,7 +1640,9 @@ const container = accountContainer || homeContainer;
     } = await supabaseClient.auth.getSession();
 
     if (sessionError || !session) {
-      container.textContent = 'يرجى تسجيل الدخول أولاً.';
+      containers.forEach(item => {
+        item.textContent = 'يرجى تسجيل الدخول أولاً.';
+      });
       return;
     }
 
