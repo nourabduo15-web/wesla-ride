@@ -910,12 +910,10 @@ footer {
 
 <p id="driverStatus" style="display:none;color:#e67700;font-weight:bold;"></p>
 
-<button type="button" onclick="loadMyRides()">
+<button type="button"
+        onclick="loadMyRides(); closeAccount();">
   📋 رحلاتي
 </button>
-
-<div id="myRidesList" style="display:none;margin-top:15px;text-align:right;">
-</div>
 
 <button type="button" onclick="logoutAccount()">
   تسجيل الخروج
