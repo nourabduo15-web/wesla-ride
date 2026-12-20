@@ -1210,7 +1210,11 @@ map.on('click', async function(e) {
   }
 
   const selectedType = pickingLocation;
-
+// التأكد أن الموقع داخل حدود الإسكندرية
+if (!isInsideAlexandria(lat, lng)) {
+  alert('عذراً، يمكنك اختيار المواقع داخل محافظة الإسكندرية فقط.');
+  return;
+}
   // حفظ الإحداثيات فوراً
   if (selectedType === 'pickup') {
     pickupCoordinates = { lat, lng };
