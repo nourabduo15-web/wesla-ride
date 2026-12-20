@@ -1961,6 +1961,7 @@ async function submitAccount() {
       message.style.color = '#12b886';
       message.textContent =
         'تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.';
+    
     } else {
       const { data, error } =
         await supabaseClient.auth.signInWithPassword({
@@ -1970,25 +1971,16 @@ async function submitAccount() {
 
       if (error) throw error;
 
-      const savedPhone = data.user.user_metadata?.phone;
-
-      if (savedPhone) {
-        const { error: profileError } = await supabaseClient
-          .from('profiles')
-          .update({ phone: savedPhone })
-          .eq('id', data.user.id);
-
-        if (profileError) throw profileError;
-      }
-
       message.style.color = '#12b886';
       message.textContent = 'تم تسجيل الدخول بنجاح.';
-      
+
       setTimeout(async () => {
-  closeAccount();
-  await refreshUserInterface();
-}, 1200);
+        closeAccount();
+        await refreshUserInterface();
+      }, 1200);
     }
+
+
   } catch (error) {
     message.textContent = error.message || 'حدث خطأ، حاول مرة أخرى.';
   } finally {
