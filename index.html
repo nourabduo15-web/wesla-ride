@@ -1944,6 +1944,11 @@ document.getElementById('completedRidesTotal').textContent =
 
 document.getElementById('completedRidesCount').textContent =
   'عدد الرحلات: ' + rides.length;
+  document.getElementById('driverStatsEarnings').textContent =
+  totalEarnings.toLocaleString('ar-EG') + ' جنيه';
+
+document.getElementById('driverStatsCompleted').textContent =
+  rides.length.toLocaleString('ar-EG');
   container.innerHTML = rides.map(ride => `
     <div class="card" style="margin:12px 0;text-align:right;">
       <h3>✅ رحلة مكتملة رقم #${ride.id.slice(0, 8)}</h3>
