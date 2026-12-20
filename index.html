@@ -1611,6 +1611,10 @@ async function refreshUserInterface() {
 
   await loadDriverCurrentRide();
 
+}
+
+await loadCompletedRides();;
+
   const container = document.getElementById('availableRidesList');
 
   if (!container.innerHTML.trim()) {
