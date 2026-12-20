@@ -1497,6 +1497,13 @@ ${ride.status === 'arrived' ? `
     بدء الرحلة
   </button>
 ` : ''}
+
+${ride.status === 'in_progress' ? `
+  <button class="main-btn"
+    onclick="changeDriverRideStatus('${ride.id}', 'completed')">
+    إنهاء الرحلة
+  </button>
+` : ''}
       <p>📍 الانطلاق: ${ride.pickup_address}</p>
       <p>🏁 الوجهة: ${ride.destination_address}</p>
       <p>💰 الأجرة: ${ride.estimated_fare}</p>
