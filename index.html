@@ -1786,6 +1786,81 @@ function selectRideRating(rideId, type, value) {
   });
 }
 
+async function submitRideRating(rideId) {
+  const ratings = window.rideRatings?.[rideId];
+
+  if (!ratings || !ratings.service || !ratings.driver) {
+    alert('يرجى اختيار تقييم الخدمة وتقييم السائق أولاً.');
+    return;
+  }
+
+  const button = document.querySelector(
+    `#ratingForm_${rideId} button`
+  );
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'جارٍ إرسال التقييم...';
+  }
+
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session) {
+      throw new Error('يرجى تسجيل الدخول أولاً.');
+    }
+
+    const { data: ride, error: rideError } = await supabaseClient
+      .from('rides')
+      .select('id, rider_id, driver_id, status')
+      .eq('id', rideId)
+      .eq('rider_id', session.user.id)
+      .single();
+
+    if (rideError) throw rideError;
+
+    if (ride.status !== 'completed' || !ride.driver_id) {
+      throw new Error('لا يمكن تقييم هذه الرحلة.');
+    }
+
+    const comment =
+      document.getElementById('rideComment_' + rideId).value.trim();
+
+    const { error: insertError } = await supabaseClient
+      .from('ratings')
+      .insert({
+        ride_id: ride.id,
+        rider_id: session.user.id,
+        driver_id: ride.driver_id,
+        service_rating: ratings.service,
+        driver_rating: ratings.driver,
+        rating: ratings.driver,
+        comment: comment || null
+      });
+
+    if (insertError) throw insertError;
+
+    alert('تم إرسال تقييمك بنجاح، شكرًا لك ⭐');
+
+    delete window.rideRatings[rideId];
+
+    await loadMyRides();
+
+  } catch (error) {
+    console.error('SUBMIT RATING ERROR:', error);
+
+    alert('تعذر إرسال التقييم: ' + error.message);
+
+    if (button) {
+      button.disabled = false;
+      button.textContent = 'إرسال التقييم';
+    }
+  }
+}
+
 async function logoutAccount() {
   const { error } = await supabaseClient.auth.signOut();
 
