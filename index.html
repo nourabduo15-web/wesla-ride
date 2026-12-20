@@ -1388,10 +1388,12 @@ if (sessionError || !session) {
     }
 
     // 4. التحقق من حدود الإسكندرية
-    if (!alexandriaBoundaryLayer) {
-      alert('حدود الإسكندرية لم يتم تحميلها. حاول مرة أخرى.');
-      return;
-    }
+    await boundaryReady;
+
+if (!alexandriaBoundaryLayer) {
+  alert('حدود الإسكندرية لم يتم تحميلها. حاول مرة أخرى.');
+  return;
+}
 
     if (
       !isInsideAlexandria(pickupCoordinates.lat, pickupCoordinates.lng) ||
