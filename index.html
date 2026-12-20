@@ -1916,6 +1916,9 @@ function setAccountMode(mode) {
   document.getElementById('accountSubmit').textContent =
     isSignup ? 'إنشاء الحساب' : 'دخول';
 
+  document.getElementById('forgotPasswordBox').style.display =
+    isSignup ? 'none' : 'block';
+
   document.getElementById('accountMessage').textContent = '';
 
   window.accountMode = mode;
