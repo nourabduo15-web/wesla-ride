@@ -1631,8 +1631,14 @@ if (!pricing) {
   return;
 }
 
+const baseFare =
+  pricing.opening + (routeInfo.distanceKm * pricing.perKm);
+
+const longTripMultiplier =
+  routeInfo.distanceKm > 25 ? 1.15 : 1;
+
 const estimatedFare = Math.round(
-  pricing.opening + (routeInfo.distanceKm * pricing.perKm)
+  baseFare * longTripMultiplier
 );
 
 document.getElementById('previewPrice').textContent =
