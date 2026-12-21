@@ -1753,7 +1753,26 @@ const routeInfo = await getRoadRoute(
 
 console.log('مسافة الطريق:', routeInfo.distanceKm, 'كم');
 console.log('مدة الرحلة:', routeInfo.durationMinutes, 'دقيقة');
+// حساب الأجرة التقديرية حسب فئة السيارة والمسافة
+const carPricing = {
+  'اقتصادي': { opening: 12, perKm: 4.25 },
+  'مميز':    { opening: 16, perKm: 5 },
+  'عائلي':   { opening: 20, perKm: 5.75 },
+  'كبير':    { opening: 24, perKm: 6.50 }
+};
 
+const pricing = carPricing[selectedCar];
+
+if (!pricing) {
+  alert('فئة السيارة غير معروفة.');
+  return;
+}
+
+const estimatedFare = Math.round(
+  pricing.opening + (routeInfo.distanceKm * pricing.perKm)
+);
+
+console.log('الأجرة التقديرية:', estimatedFare, 'جنيه');
 // 7. تجهيز البيانات
 const rideId = crypto.randomUUID();
 const rideData = {
