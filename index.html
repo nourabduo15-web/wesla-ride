@@ -1859,6 +1859,12 @@ const rideData = {
     }
 
     // 9. بدء متابعة الرحلة
+    // إخفاء شاشة مراجعة تفاصيل الرحلة بعد نجاح الطلب
+const reviewCard = document.getElementById('ridePreview');
+
+if (reviewCard) {
+  reviewCard.style.display = 'none';
+}
     currentRideId = rideId;
 
     document.getElementById('rideStatusCard').style.display = 'block';
