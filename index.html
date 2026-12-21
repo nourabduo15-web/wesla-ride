@@ -1787,8 +1787,17 @@ if (!pricing) {
   return;
 }
 
+// حساب الأجرة الأساسية
+const baseFare =
+  pricing.opening + (routeInfo.distanceKm * pricing.perKm);
+
+// زيادة 15% إذا تجاوزت المسافة 25 كم
+const longTripMultiplier =
+  routeInfo.distanceKm > 25 ? 1.15 : 1;
+
+// حساب الأجرة النهائية
 const estimatedFare = Math.round(
-  pricing.opening + (routeInfo.distanceKm * pricing.perKm)
+  baseFare * longTripMultiplier
 );
 
 console.log('الأجرة التقديرية:', estimatedFare, 'جنيه');
