@@ -1599,14 +1599,17 @@ const rideData = {
 }
 
 
+
 async function loadRideTracking() {
   if (!currentRideId) return;
 
   try {
- const { data, error } = await supabaseClient
+    const rideId = currentRideId;
+
+    const { data, error } = await supabaseClient
       .from('rides')
       .select('status, driver_id')
-      .eq('id', currentRideId)
+      .eq('id', rideId)
       .single();
 
     if (error) throw error;
@@ -1620,12 +1623,14 @@ async function loadRideTracking() {
       cancelled: 'تم إلغاء الرحلة'
     };
 
-    document.getElementById('rideStatusCard').style.display = 'block';
-
-    document.getElementById('rideStatusText').textContent =
-      statusNames[data.status] || data.status;
-
+    const rideCard = document.getElementById('rideStatusCard');
+    const rideText = document.getElementById('rideStatusText');
     const contactBox = document.getElementById('rideContactDetails');
+
+    rideCard.style.display = 'block';
+
+    rideText.textContent =
+      statusNames[data.status] || data.status;
 
     if (
       data.driver_id &&
@@ -1633,7 +1638,7 @@ async function loadRideTracking() {
     ) {
       const { data: contact, error: contactError } =
         await supabaseClient.rpc('get_ride_contact_details', {
-          p_ride_id: currentRideId
+          p_ride_id: rideId
         });
 
       if (contactError) throw contactError;
@@ -1654,14 +1659,28 @@ async function loadRideTracking() {
     }
 
     if (['completed', 'cancelled'].includes(data.status)) {
-      clearInterval(rideTrackingInterval);
-      rideTrackingInterval = null;
+      if (rideTrackingInterval) {
+        clearInterval(rideTrackingInterval);
+        rideTrackingInterval = null;
+      }
+
+      // تحرير الرحلة الحالية حتى يستطيع العميل طلب رحلة جديدة
+      if (currentRideId === rideId) {
+        currentRideId = null;
+      }
+
+      // تحديث سجل الرحلات وإظهار نموذج الطلب
+      await loadMyRides();
+
+      document.getElementById('riderLocationsCard').style.display = 'block';
+      document.getElementById('riderBookingCard').style.display = 'block';
     }
 
   } catch (error) {
     console.error('RIDE TRACKING ERROR:', error);
   }
 }
+
 
 async function showAccount() {
   document.getElementById('accountModal').style.display = 'flex';
