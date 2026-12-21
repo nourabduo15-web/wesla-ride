@@ -2073,6 +2073,53 @@ async function showAccount() {
 }
 
 
+async function saveProfilePhone() {
+  const input = document.getElementById('profilePhoneInput');
+  const message = document.getElementById('phoneSaveMessage');
+  const phone = input.value.trim();
+
+  message.style.color = '#e03131';
+
+  if (!phone) {
+    message.textContent = 'من فضلك أدخل رقم الهاتف.';
+    return;
+  }
+
+  if (!/^[0-9+\s()-]{8,20}$/.test(phone)) {
+    message.textContent = 'رقم الهاتف غير صحيح.';
+    return;
+  }
+
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session) {
+      message.textContent = 'يجب تسجيل الدخول أولاً.';
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from('profiles')
+      .update({ phone: phone })
+      .eq('id', session.user.id);
+
+    if (error) throw error;
+
+    document.getElementById('profilePhone').textContent =
+      'الهاتف: ' + phone;
+
+    message.style.color = '#12b886';
+    message.textContent = 'تم حفظ رقم الهاتف بنجاح.';
+
+  } catch (error) {
+    console.error('SAVE PHONE ERROR:', error);
+    message.textContent = 'تعذر حفظ رقم الهاتف: ' + error.message;
+  }
+}
+
 
 
 async function loadMyRides() {
