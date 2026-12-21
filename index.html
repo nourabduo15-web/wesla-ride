@@ -1940,13 +1940,13 @@ async function loadRideTracking() {
 
 }
     if (
-      data.driver_id &&
-      ['accepted', 'arrived', 'in_progress', 'completed'].includes(data.status)
-    ) {
-      const { data: contact, error: contactError } =
-        await supabaseClient.rpc('get_ride_contact_details', {
-          p_ride_id: rideId
-        });
+  data.driver_id &&
+  ['accepted', 'arrived', 'in_progress'].includes(data.status)
+) {
+  const { data: contact, error: contactError } =
+    await supabaseClient.rpc('get_ride_contact_details', {
+      p_ride_id: rideId
+    });
 
       if (contactError) throw contactError;
 
