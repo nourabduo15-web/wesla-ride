@@ -1230,7 +1230,35 @@ function selectCar(button,name,price) {
     price + ' جنيه';
 }
 
+// حساب مسافة الطريق ومدة الرحلة باستخدام OSRM
+async function getRoadRoute(pickup, destination) {
+  const url =
+    `https://router.project-osrm.org/route/v1/driving/` +
+    `${pickup.lng},${pickup.lat};` +
+    `${destination.lng},${destination.lat}` +
+    `?overview=false`;
 
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error('تعذر الاتصال بخدمة حساب مسار الطريق.');
+  }
+
+  const result = await response.json();
+
+  if (
+    result.code !== 'Ok' ||
+    !result.routes ||
+    result.routes.length === 0
+  ) {
+    throw new Error('لم يتم العثور على مسار طريق مناسب.');
+  }
+
+  return {
+    distanceKm: result.routes[0].distance / 1000,
+    durationMinutes: result.routes[0].duration / 60
+  };
+}
 
 function startPicking(type) {
   pickingLocation = type;
