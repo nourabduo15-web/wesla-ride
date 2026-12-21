@@ -1727,15 +1727,26 @@ if (!alexandriaBoundaryLayer) {
       return;
     }
 
-    // 5. التحقق من حساب الراكب
-    const {
-      data: profile,
-      error: profileError
-    } = await supabaseClient
-      .from('profiles')
-      .select('role')
-      .eq('id', session.user.id)
-      .single();
+    // 5. التحقق من حساب الراكب ورقم الهاتف
+const {
+  data: profile,
+  error: profileError
+} = await supabaseClient
+  .from('profiles')
+  .select('role, phone')
+  .eq('id', session.user.id)
+  .single();
+
+if (profileError || !profile || profile.role !== 'rider') {
+  alert('حسابك غير مخصص لطلب الرحلات.');
+  return;
+}
+
+if (!profile.phone || !profile.phone.trim()) {
+  alert('من فضلك سجّل رقم هاتفك أولاً قبل طلب الرحلة.');
+  showAccount();
+  return;
+}
 
     if (profileError || !profile || profile.role !== 'rider') {
       alert('حسابك غير مخصص لطلب الرحلات.');
