@@ -1259,17 +1259,30 @@ let destinationMarker = null;
 let pickupCoordinates = null;
 let destinationCoordinates = null;
 let pickingLocation = null;
-function selectCar(button,name,price) {
+function selectCar(button, name, price) {
   document.querySelectorAll('.car').forEach(car => {
     car.classList.remove('active');
   });
 
   button.classList.add('active');
-  selectedCar = name;
-  selectedPrice = price;
 
+  selectedCar = name;
+
+  // أسعار فتح الأوردر وسعر الكيلومتر
+  const carPricing = {
+    'اقتصادي': { opening: 12, perKm: 4.25 },
+    'مميز':    { opening: 16, perKm: 5 },
+    'عائلي':   { opening: 20, perKm: 5.75 },
+    'كبير':    { opening: 24, perKm: 6.50 }
+  };
+
+  selectedPrice = carPricing[name]
+    ? carPricing[name].opening
+    : price;
+
+  // تحديث السعر التقديري
   document.getElementById('price').textContent =
-    price + ' جنيه';
+    'يُحسب حسب المسافة';
 }
 
 // حساب مسافة الطريق ومدة الرحلة باستخدام OSRM
