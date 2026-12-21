@@ -1616,8 +1616,27 @@ async function previewRide() {
     document.getElementById('previewDuration').textContent =
       Math.round(routeInfo.durationMinutes) + ' دقيقة';
 
-    document.getElementById('previewPrice').textContent =
-      selectedPrice + ' جنيه';
+    // حساب السعر التقديري حسب المسافة وفئة السيارة
+const carPricing = {
+  'اقتصادي': { opening: 12, perKm: 4.25 },
+  'مميز':    { opening: 16, perKm: 5 },
+  'عائلي':   { opening: 20, perKm: 5.75 },
+  'كبير':    { opening: 24, perKm: 6.50 }
+};
+
+const pricing = carPricing[selectedCar];
+
+if (!pricing) {
+  alert('فئة السيارة غير معروفة.');
+  return;
+}
+
+const estimatedFare = Math.round(
+  pricing.opening + (routeInfo.distanceKm * pricing.perKm)
+);
+
+document.getElementById('previewPrice').textContent =
+  estimatedFare + ' جنيه';
 
     document.getElementById('ridePreview').style.display = 'block';
 
