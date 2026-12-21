@@ -1291,13 +1291,16 @@ console.log('إحداثيات الوجهة:', destination);
 
   const result = await response.json();
 
-  if (
-    result.code !== 'Ok' ||
-    !result.routes ||
-    result.routes.length === 0
-  ) {
-    throw new Error('لم يتم العثور على مسار طريق مناسب.');
-  }
+console.log('مسار OSRM الكامل:', result.routes?.[0]);
+console.log('نقاط الطريق:', result.waypoints);
+
+if (
+  result.code !== 'Ok' ||
+  !result.routes ||
+  result.routes.length === 0
+) {
+  throw new Error('لم يتم العثور على مسار طريق مناسب.');
+}
 
   return {
     distanceKm: result.routes[0].distance / 1000,
