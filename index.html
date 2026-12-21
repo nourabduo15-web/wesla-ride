@@ -1632,6 +1632,40 @@ async function previewRide() {
   }
 
   try {
+   const { data: sessionData, error: sessionError } =
+  await supabaseClient.auth.getSession();
+
+if (sessionError || !sessionData.session) {
+  alert('من فضلك سجل الدخول أولاً.');
+  return;
+}
+
+const {
+  data: activeRide,
+  error: activeRideError
+} = await supabaseClient
+  .from('rides')
+  .select('id, status')
+  .eq('rider_id', sessionData.session.user.id)
+  .in('status', ['requested', 'accepted', 'arrived', 'in_progress'])
+  .order('created_at', { ascending: false })
+  .limit(1)
+  .maybeSingle();
+
+if (activeRideError) {
+  console.error('CHECK ACTIVE RIDE ERROR:', activeRideError);
+  alert('تعذر التحقق من رحلتك الحالية. حاول مرة أخرى.');
+  return;
+}
+
+if (activeRide) {
+  alert(
+    activeRide.status === 'requested'
+      ? 'لديك طلب رحلة قائم بالفعل، يمكنك متابعة الطلب الحالي أو إلغاؤه بنفسك.'
+      : 'لديك رحلة نشطة بالفعل، لا يمكن حساب رحلة جديدة قبل انتهائها أو إلغائها.'
+  );
+  return;
+} 
     await boundaryReady;
 
     if (!alexandriaBoundaryLayer) {
