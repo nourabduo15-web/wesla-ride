@@ -2924,7 +2924,17 @@ document.getElementById('loggedInInfo').style.display = 'none';
   }
 }
 async function refreshUserInterface() {
+  const welcomeScreen = document.getElementById('welcomeScreen');
 
+  if (welcomeScreen) {
+    welcomeScreen.style.position = 'fixed';
+    welcomeScreen.style.inset = '0';
+    welcomeScreen.style.width = '100%';
+    welcomeScreen.style.height = '100%';
+    welcomeScreen.style.overflowY = 'auto';
+    welcomeScreen.style.zIndex = '99999';
+    welcomeScreen.style.display = 'none';
+  }
   const driverHome = document.getElementById('driverHome');
   const riderLocations = document.getElementById('riderLocationsCard');
   const riderBooking = document.getElementById('riderBookingCard');
