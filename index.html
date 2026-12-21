@@ -2235,6 +2235,7 @@ if (ratingsError) {
 
 
 async function cancelMyRide(rideId) {
+async function cancelMyRide(rideId) {
   if (!confirm('هل تريد إلغاء هذه الرحلة؟')) return;
 
   try {
@@ -2249,47 +2250,37 @@ async function cancelMyRide(rideId) {
     }
 
     const { data, error } = await supabaseClient
-      .from('rides')
-      .update({
-        status: 'cancelled',
-        cancelled_by: session.user.id,
-        cancelled_at: new Date().toISOString(),
-        cancellation_reason: 'إلغاء بواسطة الراكب'
-      })
-      .eq('id', rideId)
-      .eq('rider_id', session.user.id)
-      .eq('status', 'requested')
-      .select('id')
-      .maybeSingle();
+      .rpc('cancel_ride', {
+        p_ride_id: rideId
+      });
 
     if (error) throw error;
 
-    if (!data) {
-      alert('تعذر إلغاء الرحلة. ربما قبلها السائق بالفعل.');
+    if (data !== true) {
+      alert('تعذر إلغاء الرحلة.');
       await loadMyRides();
       return;
     }
 
     alert('تم إلغاء الرحلة بنجاح.');
 
-if (rideTrackingInterval) {
-  clearInterval(rideTrackingInterval);
-  rideTrackingInterval = null;
-}
+    if (rideTrackingInterval) {
+      clearInterval(rideTrackingInterval);
+      rideTrackingInterval = null;
+    }
 
-currentRideId = null;
+    currentRideId = null;
 
-document.getElementById('rideStatusCard').style.display = 'none';
+    document.getElementById('rideStatusCard').style.display = 'none';
 
-await loadMyRides();
-await refreshUserInterface();
+    await loadMyRides();
+    await refreshUserInterface();
 
   } catch (error) {
     console.error('CANCEL RIDE ERROR:', error);
     alert('خطأ الإلغاء: ' + (error.message || JSON.stringify(error)));
   }
 }
-
 
 
 function toggleRideDetails(rideId) {
