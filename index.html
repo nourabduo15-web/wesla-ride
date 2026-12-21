@@ -2963,13 +2963,17 @@ async function refreshUserInterface() {
   }
 
   if (!session) {
+
+  if (appContent) {
+    appContent.style.display = 'none';
+  }
+
   if (!window.isPasswordRecovery && welcomeScreen) {
     welcomeScreen.style.display = 'block';
   }
 
   return;
 }
-
   const { data: profile, error } = await supabaseClient
   .from('profiles')
   .select('role')
