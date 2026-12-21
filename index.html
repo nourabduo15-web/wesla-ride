@@ -2740,7 +2740,33 @@ function setAccountMode(mode) {
 
   window.accountMode = mode;
 }
- 
+
+// أضف الدالة الجديدة هنا
+function startAccountSignup(type) {
+  if (type !== 'rider' && type !== 'driver') {
+    return;
+  }
+
+  window.accountType = type;
+
+  document.getElementById('accountModal').style.display = 'flex';
+
+  document.getElementById('loggedInInfo').style.display = 'none';
+  document.getElementById('accountForm').style.display = 'block';
+
+  setAccountMode('signup');
+
+  document.getElementById('accountTitle').textContent =
+    type === 'driver'
+      ? 'تقديم طلب تسجيل سائق'
+      : 'إنشاء حساب عميل';
+
+  document.getElementById('accountSubmit').textContent =
+    type === 'driver'
+      ? 'إرسال طلب التسجيل'
+      : 'إنشاء الحساب';
+}
+
 async function submitAccount() {
   const message = document.getElementById('accountMessage');
   const button = document.getElementById('accountSubmit');
