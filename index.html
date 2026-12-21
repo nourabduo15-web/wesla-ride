@@ -1757,14 +1757,7 @@ if (activeRide) {
 
   if (activeRide.status === 'requested') {
 
-    const cancelChoice = confirm(
-      'لديك رحلة نشطة بالفعل وجارٍ البحث عن سائق.\n\n' +
-      'اضغط موافق لإلغاء الرحلة الحالية، أو إلغاء للعودة دون إلغائها.'
-    );
-
-    if (cancelChoice) {
-      await cancelMyRide();
-    }
+    await cancelMyRide(activeRide.id);
 
   } else {
 
