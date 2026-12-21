@@ -1355,7 +1355,17 @@ if (
 }
 
 function startPicking(type) {
+  if (type !== 'pickup' && type !== 'destination') {
+    return;
+  }
+
   pickingLocation = type;
+
+  alert(
+    type === 'pickup'
+      ? 'اضغط على الخريطة لتحديد موقع الانطلاق.'
+      : 'اضغط على الخريطة لتحديد الوجهة.'
+  );
 }
 
 
