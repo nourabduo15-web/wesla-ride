@@ -1755,7 +1755,26 @@ if (activeRide) {
 
   rideTrackingInterval = setInterval(loadRideTracking, 5000);
 
-  alert('لديك رحلة نشطة بالفعل. لا يمكنك طلب رحلة جديدة الآن.');
+  if (activeRide.status === 'requested') {
+
+    const cancelChoice = confirm(
+      'لديك رحلة نشطة بالفعل وجارٍ البحث عن سائق.\n\n' +
+      'اضغط موافق لإلغاء الرحلة الحالية، أو إلغاء للعودة دون إلغائها.'
+    );
+
+    if (cancelChoice) {
+      await cancelMyRide();
+    }
+
+  } else {
+
+    alert(
+      'لديك رحلة نشطة بالفعل.\n' +
+      'لا يمكن طلب رحلة جديدة أثناء تنفيذ الرحلة الحالية.'
+    );
+
+  }
+
   return;
 }
     // 6. التحقق من السعر والسيارة
