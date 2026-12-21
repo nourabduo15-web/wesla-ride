@@ -1758,10 +1758,6 @@ if (!profile.phone || !profile.phone.trim()) {
   return;
 }
 
-    if (profileError || !profile || profile.role !== 'rider') {
-      alert('حسابك غير مخصص لطلب الرحلات.');
-      return;
-    }
 // منع إنشاء رحلة جديدة إذا كان لدى الراكب طلب نشط
 const {
   data: activeRide,
