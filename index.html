@@ -1548,6 +1548,70 @@ async function searchAddress(type) {
 
 let isRequestingRide = false;
 let rideTrackingInterval = null;
+
+async function previewRide() {
+
+  const pickup = document.getElementById('pickup').value.trim();
+  const destination = document.getElementById('destination').value.trim();
+
+  if (!pickup || !destination) {
+    alert('من فضلك أدخل موقع الانطلاق والوجهة.');
+    return;
+  }
+
+  if (!pickupCoordinates || !destinationCoordinates) {
+    alert('من فضلك حدد الانطلاق والوجهة من الخريطة أولاً.');
+    return;
+  }
+
+  if (!selectedCar || !selectedPrice) {
+    alert('من فضلك اختر نوع السيارة.');
+    return;
+  }
+
+  try {
+    await boundaryReady;
+
+    if (!alexandriaBoundaryLayer) {
+      alert('حدود الإسكندرية لم يتم تحميلها. حاول مرة أخرى.');
+      return;
+    }
+
+    if (
+      !isInsideAlexandria(pickupCoordinates.lat, pickupCoordinates.lng) ||
+      !isInsideAlexandria(destinationCoordinates.lat, destinationCoordinates.lng)
+    ) {
+      alert('خدمة وِصلة متاحة داخل محافظة الإسكندرية فقط.');
+      return;
+    }
+
+    const routeInfo = await getRoadRoute(
+      pickupCoordinates,
+      destinationCoordinates
+    );
+
+    document.getElementById('previewCar').textContent = selectedCar;
+    document.getElementById('previewDistance').textContent =
+      routeInfo.distanceKm.toFixed(2) + ' كم';
+
+    document.getElementById('previewDuration').textContent =
+      Math.round(routeInfo.durationMinutes) + ' دقيقة';
+
+    document.getElementById('previewPrice').textContent =
+      selectedPrice + ' جنيه';
+
+    document.getElementById('ridePreview').style.display = 'block';
+
+  } catch (error) {
+    console.error('PREVIEW RIDE ERROR:', error);
+    alert('تعذر حساب تكلفة الرحلة. حاول مرة أخرى.');
+  }
+}
+
+function cancelRidePreview() {
+  document.getElementById('ridePreview').style.display = 'none';
+}
+  
 async function requestRide() {
 
   // منع الضغط المتكرر
