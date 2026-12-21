@@ -1777,6 +1777,7 @@ if (activeRideError) {
   return;
 }
 
+
 if (activeRide) {
   currentRideId = activeRide.id;
 
@@ -1791,20 +1792,20 @@ if (activeRide) {
   rideTrackingInterval = setInterval(loadRideTracking, 5000);
 
   if (activeRide.status === 'requested') {
-
-    await cancelMyRide(activeRide.id);
-
+    alert(
+      'لديك طلب رحلة قائم بالفعل، جارٍ البحث عن سائق.\n' +
+      'يمكنك متابعة الطلب الحالي أو إلغاؤه بنفسك من زر الإلغاء.'
+    );
   } else {
-
     alert(
       'لديك رحلة نشطة بالفعل.\n' +
-      'لا يمكن طلب رحلة جديدة أثناء تنفيذ الرحلة الحالية.'
+      'لا يمكن طلب رحلة جديدة قبل انتهاء الرحلة الحالية أو إلغائها.'
     );
-
   }
 
   return;
 }
+
     // 6. التحقق من السعر والسيارة
     if (
       selectedPrice === null ||
