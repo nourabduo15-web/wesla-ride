@@ -624,6 +624,67 @@ footer {
 .location-suggestion-item:active {
   background: #f0f0ff;
 }
+ /* تصميم قسم تقييمات وِصلة */
+#publicDriverReviews {
+  background: #ffffff;
+  border: 1px solid #e9e7ff;
+  border-radius: 18px;
+  padding: 20px;
+  margin: 25px 0;
+  box-shadow: 0 5px 18px rgba(99, 91, 255, 0.07);
+}
+
+#publicDriverReviews h2 {
+  color: #635bff;
+  font-size: 23px;
+  margin-bottom: 20px;
+}
+
+#publicReviewsContent > div {
+  background: #fafaff;
+  border: 1px solid #eeeeff;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 15px;
+}
+
+#publicReviewsContent h3 {
+  color: #171923;
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+
+#publicReviewsContent h4 {
+  color: #635bff;
+  margin: 18px 0 10px;
+}
+
+#publicReviewsContent p {
+  color: #55566a;
+  line-height: 1.8;
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+}
+
+#publicReviewsContent h3 + p {
+  color: #d69e00;
+  font-weight: bold;
+}
+
+@media (max-width: 600px) {
+  #publicDriverReviews {
+    padding: 14px;
+    margin: 18px 0;
+  }
+
+  #publicReviewsContent > div {
+    padding: 12px;
+  }
+
+  #publicReviewsContent h3 {
+    font-size: 16px;
+  }
+} 
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
