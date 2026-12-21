@@ -952,14 +952,39 @@ footer {
 
     </div>
 
-    <div class="price">
-      <span>السعر التقديري المبدئي</span>
-      <strong id="price">40 جنيه</strong>
-    </div>
+    
+<div class="price">
+  <span>السعر التقديري المبدئي</span>
+  <strong id="price">40 جنيه</strong>
+</div>
 
-    <button class="main-btn" onclick="requestRide()">
-  اطلب وِصلة الآن
+<button type="button" class="main-btn" onclick="previewRide()">
+  احسب تكلفة الرحلة
 </button>
+
+<!-- تفاصيل الرحلة قبل التأكيد -->
+<div id="ridePreview" style="display:none; margin-top:20px; padding:18px; border:1px solid #ddd; border-radius:14px;">
+
+  <h3>مراجعة تفاصيل الرحلة</h3>
+
+  <p>🚗 نوع السيارة: <strong id="previewCar"></strong></p>
+
+  <p>📍 مسافة الطريق: <strong id="previewDistance"></strong></p>
+
+  <p>⏱️ مدة الرحلة: <strong id="previewDuration"></strong></p>
+
+  <p>💰 السعر التقديري: <strong id="previewPrice"></strong></p>
+
+  <button type="button" class="main-btn" onclick="requestRide()">
+    تأكيد وطلب الرحلة
+  </button>
+
+  <button type="button" class="main-btn" onclick="cancelRidePreview()">
+    إلغاء والعودة
+  </button>
+
+</div>
+
 
 <div id="rideStatusCard"
      style="display:none;margin-top:18px;padding:15px;
