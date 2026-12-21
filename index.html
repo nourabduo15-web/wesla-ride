@@ -2814,11 +2814,23 @@ async function submitAccount() {
 }
       });
 
-      if (error) throw error;
+     if (error) throw error;
 
-      message.style.color = '#12b886';
-      message.textContent =
-        'تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب، ثم سجّل الدخول.';
+if (data.session) {
+  message.style.color = '#12b886';
+  message.textContent = 'تم إنشاء الحساب بنجاح.';
+
+  setTimeout(async () => {
+    closeAccount();
+    await refreshUserInterface();
+    await loadMyRides();
+  }, 1200);
+
+} else {
+  message.style.color = '#e03131';
+  message.textContent =
+    'تم إنشاء الحساب، لكن لم يتم تسجيل الدخول تلقائيًا. حاول تسجيل الدخول.';
+}
     
     } else {
       const { data, error } =
