@@ -2967,6 +2967,8 @@ if (contactError) {
     <div class="card" style="margin:15px 0;text-align:right;">
       <h3>🚕 رحلتك الحالية</h3>
       <p>الحالة: ${statusNames[ride.status]}</p>
+      <p>👤 اسم الراكب: ${contact?.rider?.full_name || 'غير متوفر'}</p>
+<p>📞 هاتف الراكب: ${contact?.rider?.phone || 'غير متوفر'}</p>
       ${ride.status === 'accepted' ? `
   <button class="main-btn"
     onclick="changeDriverRideStatus('${ride.id}', 'arrived')">
