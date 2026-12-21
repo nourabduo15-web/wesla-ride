@@ -2956,7 +2956,13 @@ async function refreshUserInterface() {
     return;
   }
 
-  if (!session) return;
+  if (!session) {
+  if (!window.isPasswordRecovery && welcomeScreen) {
+    welcomeScreen.style.display = 'block';
+  }
+
+  return;
+}
 
   const { data: profile, error } = await supabaseClient
     .from('profiles')
