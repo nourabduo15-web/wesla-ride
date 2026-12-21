@@ -1620,21 +1620,14 @@ if (activeRide) {
       return;
     }
 
-    // اختبار مسافة الطريق ومدة الرحلة
+    // حساب مسافة الطريق ومدة الرحلة
 const routeInfo = await getRoadRoute(
   pickupCoordinates,
   destinationCoordinates
 );
 
-console.log('مسافة الطريق:', routeInfo.distanceKm.toFixed(2), 'كم');
-console.log('مدة الرحلة:', routeInfo.durationMinutes.toFixed(0), 'دقيقة');
-
-alert(
-  'مسافة الطريق: ' + routeInfo.distanceKm.toFixed(2) + ' كم\n' +
-  'مدة الرحلة: ' + routeInfo.durationMinutes.toFixed(0) + ' دقيقة'
-);
-
-return;
+console.log('مسافة الطريق:', routeInfo.distanceKm, 'كم');
+console.log('مدة الرحلة:', routeInfo.durationMinutes, 'دقيقة');
 
 // 7. تجهيز البيانات
 const rideId = crypto.randomUUID();
