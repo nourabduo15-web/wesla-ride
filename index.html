@@ -2142,6 +2142,7 @@ if (ratingsError) {
 }
 
 
+
 async function cancelMyRide(rideId) {
   if (!confirm('هل تريد إلغاء هذه الرحلة؟')) return;
 
@@ -2158,7 +2159,12 @@ async function cancelMyRide(rideId) {
 
     const { data, error } = await supabaseClient
       .from('rides')
-      .update({ status: 'cancelled' })
+      .update({
+        status: 'cancelled',
+        cancelled_by: session.user.id,
+        cancelled_at: new Date().toISOString(),
+        cancellation_reason: 'إلغاء بواسطة الراكب'
+      })
       .eq('id', rideId)
       .eq('rider_id', session.user.id)
       .eq('status', 'requested')
@@ -2181,6 +2187,7 @@ async function cancelMyRide(rideId) {
     alert('خطأ الإلغاء: ' + (error.message || JSON.stringify(error)));
   }
 }
+
 
 
 function toggleRideDetails(rideId) {
