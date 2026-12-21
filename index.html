@@ -706,9 +706,61 @@ footer {
 
 </head>
 
+
 <body>
 
+<!-- شاشة البداية واختيار نوع الحساب -->
+<section id="welcomeScreen" style="
+  display:none;
+  min-height:100vh;
+  padding:35px 20px;
+  box-sizing:border-box;
+  background:#f8fafc;
+  text-align:center;
+  direction:rtl;
+">
+
+  <div style="max-width:420px;margin:60px auto;">
+
+    <h1 style="color:#12b886;font-size:42px;">
+      وِصلة 🚕
+    </h1>
+
+    <h2 style="color:#101828;">
+      مشوارك يبدأ من هنا
+    </h2>
+
+    <p style="color:#667085;margin-bottom:30px;">
+      تنقل بسهولة وأمان داخل الإسكندرية
+    </p>
+
+    <button type="button"
+      class="main-btn"
+      onclick="startAccountSignup('rider')">
+      🚕 تسجيل عميل
+    </button>
+
+    <button type="button"
+      class="main-btn"
+      style="background:#101828;margin-top:12px;"
+      onclick="startAccountSignup('driver')">
+      🚖 تسجيل سائق
+    </button>
+
+    <p style="margin-top:25px;">
+      لديك حساب بالفعل؟
+      <button type="button"
+        onclick="showAccount()"
+        style="background:none;border:none;color:#635bff;font-weight:bold;">
+        تسجيل الدخول
+      </button>
+    </p>
+
+  </div>
+</section>
+
 <header>
+
   <div class="logo">
     وِصلة
     <small>WESLA</small>
