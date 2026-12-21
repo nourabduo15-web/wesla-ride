@@ -1095,6 +1095,24 @@ footer {
   <h3>مرحبًا بك في وِصلة</h3>
 <p id="profileName"></p>
 <p id="profilePhone"></p>
+  <div style="margin:12px 0;">
+  <input
+    id="profilePhoneInput"
+    type="tel"
+    placeholder="أدخل رقم هاتفك"
+    style="width:100%;padding:12px;"
+  >
+
+  <button
+    type="button"
+    onclick="saveProfilePhone()"
+    class="main-btn"
+  >
+    حفظ رقم الهاتف
+  </button>
+
+  <p id="phoneSaveMessage"></p>
+</div>
 
 <p id="driverStatus" style="display:none;color:#e67700;font-weight:bold;"></p>
 
