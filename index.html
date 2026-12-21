@@ -3090,7 +3090,82 @@ function selectAddressSuggestion(type, result) {
 setupAddressSuggestions('pickup');
 setupAddressSuggestions('destination');
 // تشغيل تحديث الواجهة
-refreshUserInterface();  
+refreshUserInterface(); 
+ // تحميل تقييمات وِصلة العامة
+async function loadPublicDriverReviews() {
+  const container = document.getElementById('publicReviewsContent');
+
+  if (!container) return;
+
+  container.textContent = 'جاري تحميل التقييمات...';
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      'get_public_driver_reviews'
+    );
+
+    if (error) throw error;
+
+    container.replaceChildren();
+
+    if (!data || data.length === 0) {
+      container.textContent = 'لا توجد تقييمات حتى الآن.';
+      return;
+    }
+
+    data.forEach(driver => {
+      const card = document.createElement('div');
+      card.style.cssText =
+        'border:1px solid #eee;border-radius:12px;padding:15px;margin:12px 0;';
+
+      const name = document.createElement('h3');
+      name.textContent = '🚕 السائق: ' + driver.driver_name;
+
+      const rating = document.createElement('p');
+      rating.textContent =
+        '⭐ متوسط تقييم السائق: ' +
+        Number(driver.average_rating).toFixed(1) + ' / 5';
+
+      const count = document.createElement('p');
+      count.textContent = 'عدد التقييمات: ' + driver.total_ratings;
+
+      const service = document.createElement('p');
+      service.textContent =
+        '⭐ متوسط تقييم الخدمة: ' +
+        Number(driver.average_service_rating).toFixed(1) + ' / 5';
+
+      const reviewsTitle = document.createElement('h4');
+      reviewsTitle.textContent = '💬 آراء الركاب';
+
+      card.append(name, rating, count, service, reviewsTitle);
+
+      (driver.reviews || []).forEach(review => {
+        const reviewBox = document.createElement('div');
+        reviewBox.style.cssText =
+          'background:#f8f9fa;padding:10px;border-radius:8px;margin:8px 0;';
+
+        const stars = document.createElement('p');
+        stars.textContent =
+          '⭐ تقييم السائق: ' + review.driver_rating +
+          ' | تقييم الخدمة: ' + review.service_rating;
+
+        const comment = document.createElement('p');
+        comment.textContent = review.comment || '';
+
+        reviewBox.append(stars, comment);
+        card.appendChild(reviewBox);
+      });
+
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error('خطأ تحميل التقييمات العامة:', error);
+    container.textContent = 'تعذر تحميل التقييمات حاليًا.';
+  }
+}
+
+loadPublicDriverReviews(); 
 </script>
 </body>
 </html>
