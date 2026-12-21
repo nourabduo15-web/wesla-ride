@@ -1989,6 +1989,7 @@ async function loadRideTracking() {
 }
 
 
+
 async function showAccount() {
   document.getElementById('accountModal').style.display = 'flex';
 
@@ -1998,25 +1999,27 @@ async function showAccount() {
 
   driverStatus.style.display = 'none';
 
-  const { data: { session }, error } =
-  await supabaseClient.auth.getSession();
-if (window.isPasswordRecovery) {
-  document.getElementById('loggedInInfo').style.display = 'none';
-  document.getElementById('accountForm').style.display = 'block';
-  document.getElementById('passwordRecoveryBox').style.display = 'block';
-  document.getElementById('forgotPasswordBox').style.display = 'none';
-  document.getElementById('accountPassword').style.display = 'none';
-  document.getElementById('accountSubmit').style.display = 'none';
-  return;
-}
-console.log('Current Email:', session?.user?.email);
+  const {
+    data: { session },
+    error
+  } = await supabaseClient.auth.getSession();
 
-if (error || !session) {
-  loggedInInfo.style.display = 'none';
-  accountForm.style.display = 'block';
-  setAccountMode('login');
-  return;
-}
+  if (window.isPasswordRecovery) {
+    loggedInInfo.style.display = 'none';
+    accountForm.style.display = 'block';
+    document.getElementById('passwordRecoveryBox').style.display = 'block';
+    document.getElementById('forgotPasswordBox').style.display = 'none';
+    document.getElementById('accountPassword').style.display = 'none';
+    document.getElementById('accountSubmit').style.display = 'none';
+    return;
+  }
+
+  if (error || !session) {
+    loggedInInfo.style.display = 'none';
+    accountForm.style.display = 'block';
+    setAccountMode('login');
+    return;
+  }
 
   const { data: profile, error: profileError } =
     await supabaseClient
@@ -2036,6 +2039,11 @@ if (error || !session) {
   document.getElementById('profilePhone').textContent =
     'الهاتف: ' + (profile.phone || 'غير مسجل');
 
+  const phoneInput = document.getElementById('profilePhoneInput');
+  if (phoneInput) {
+    phoneInput.value = profile.phone || '';
+  }
+
   if (profile.role === 'driver') {
     driverStatus.style.display = 'block';
     driverStatus.textContent =
@@ -2045,6 +2053,7 @@ if (error || !session) {
   accountForm.style.display = 'none';
   loggedInInfo.style.display = 'block';
 }
+
 
 
 
