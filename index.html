@@ -2776,11 +2776,12 @@ async function submitAccount() {
         email,
         password,
         options: {
-          data: {
-            full_name: name,
-            phone: phone
-          }
-        }
+  data: {
+    full_name: name,
+    phone: phone,
+    account_type: window.accountType === 'driver' ? 'driver' : 'rider'
+  }
+}
       });
 
       if (error) throw error;
