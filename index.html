@@ -1965,7 +1965,14 @@ async function loadRideTracking() {
     const rideCard = document.getElementById('rideStatusCard');
     const rideText = document.getElementById('rideStatusText');
     const contactBox = document.getElementById('rideContactDetails');
+const cancelBox = document.getElementById('riderCancelRideBox');
 
+if (cancelBox) {
+  cancelBox.style.display =
+    ['accepted', 'arrived'].includes(data.status)
+      ? 'block'
+      : 'none';
+}
     if (data.status === 'cancelled') {
 
   rideCard.style.display = 'none';
