@@ -3161,7 +3161,8 @@ async function loadPublicDriverReviews() {
 
   } catch (error) {
     console.error('خطأ تحميل التقييمات العامة:', error);
-    container.textContent = 'تعذر تحميل التقييمات حاليًا.';
+   container.textContent =
+  'خطأ: ' + (error.message || JSON.stringify(error));
   }
 }
 
