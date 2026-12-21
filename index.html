@@ -2258,7 +2258,18 @@ async function cancelMyRide(rideId) {
     }
 
     alert('تم إلغاء الرحلة بنجاح.');
-    await loadMyRides();
+
+if (rideTrackingInterval) {
+  clearInterval(rideTrackingInterval);
+  rideTrackingInterval = null;
+}
+
+currentRideId = null;
+
+document.getElementById('rideStatusCard').style.display = 'none';
+
+await loadMyRides();
+await refreshUserInterface();
 
   } catch (error) {
     console.error('CANCEL RIDE ERROR:', error);
