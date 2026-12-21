@@ -1921,11 +1921,18 @@ async function loadRideTracking() {
     const rideText = document.getElementById('rideStatusText');
     const contactBox = document.getElementById('rideContactDetails');
 
-    rideCard.style.display = 'block';
+    if (data.status === 'cancelled') {
 
-    rideText.textContent =
-      statusNames[data.status] || data.status;
+  rideCard.style.display = 'none';
 
+} else {
+
+  rideCard.style.display = 'block';
+
+  rideText.textContent =
+    statusNames[data.status] || data.status;
+
+}
     if (
       data.driver_id &&
       ['accepted', 'arrived', 'in_progress', 'completed'].includes(data.status)
