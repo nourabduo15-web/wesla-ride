@@ -1282,6 +1282,9 @@ async function getRoadRoute(pickup, destination) {
 
   const response = await fetch(url);
 
+console.log('إحداثيات الانطلاق:', pickup);
+console.log('إحداثيات الوجهة:', destination);
+
   if (!response.ok) {
     throw new Error('تعذر الاتصال بخدمة حساب مسار الطريق.');
   }
