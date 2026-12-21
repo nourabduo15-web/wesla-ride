@@ -2927,6 +2927,11 @@ document.getElementById('loggedInInfo').style.display = 'none';
 async function refreshUserInterface() {
   const welcomeScreen = document.getElementById('welcomeScreen');
 
+  const appContent = document.getElementById('appContent');
+
+  if (appContent) {
+    appContent.style.display = 'none';
+  }
   if (welcomeScreen) {
     welcomeScreen.style.position = 'fixed';
     welcomeScreen.style.inset = '0';
@@ -2966,18 +2971,27 @@ async function refreshUserInterface() {
 }
 
   const { data: profile, error } = await supabaseClient
-    .from('profiles')
-    .select('role')
-    .eq('id', session.user.id)
-    .single();
+  .from('profiles')
+  .select('role')
+  .eq('id', session.user.id)
+  .single();
 
-  if (error || !profile) {
-    console.error('PROFILE ERROR:', error);
-    return;
-  }// تحميل سجل رحلات الراكب في الصفحة الرئيسية
+if (error || !profile) {
+  console.error('PROFILE ERROR:', error);
+  return;
+}
+
+if (appContent) {
+  appContent.style.display = 'block';
+}
+
+if (welcomeScreen) {
+  welcomeScreen.style.display = 'none';
+}
+
+// تحميل سجل رحلات الراكب في الصفحة الرئيسية
 if (profile.role !== 'driver') {
   await loadMyRides();
-
   // استعادة الرحلة النشطة بعد تحديث الصفحة
   const { data: activeRide, error: activeRideError } =
     await supabaseClient
