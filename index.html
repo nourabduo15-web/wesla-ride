@@ -5427,7 +5427,17 @@ if (ratingsError) {
 
       document.getElementById('driverDebtBalance').textContent =
         formatMoney(debt.current_debt);
+      const debtWarning = document.getElementById('driverDebtWarning');
 
+      if (debtWarning) {
+        if (Number(debt.current_debt) >= 40) {
+          debtWarning.style.display = 'block';
+          debtWarning.textContent =
+            '⚠️ تنبيه: مديونيتك وصلت إلى 40 جنيهًا أو أكثر. يرجى السداد قبل بلوغ الحد الأقصى 50 جنيهًا.';
+        } else {
+          debtWarning.style.display = 'none';
+        }
+      }
       document.getElementById('driverDebtPending').textContent =
         'طلبات السداد قيد المراجعة: ' +
         formatMoney(debt.pending_payments);
