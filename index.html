@@ -4010,6 +4010,7 @@ async function issueAdminAccountEnforcement(userId) {
   await loadAdminEnforcementHistory();
 }
 
+
 // تحميل سجل العقوبات
 async function loadAdminEnforcementHistory() {
   const container = document.getElementById('adminEnforcementHistory');
@@ -4084,27 +4085,111 @@ async function loadAdminEnforcementHistory() {
   container.innerHTML = records.map(record => {
     const profile = profileMap.get(record.user_id) || {};
 
+    const isExpired =
+      record.status === 'active' &&
+      record.ends_at &&
+      new Date(record.ends_at) <= new Date();
+
+    const isLiftable =
+      record.status === 'active' &&
+      !isExpired;
+
+    const displayedStatus = isExpired
+      ? 'منتهية'
+      : (statusLabels[record.status] || record.status);
+
     return `
       <div class="card" style="margin:12px 0;padding:15px;text-align:right;">
         <h4>${adminEnforcementEscape(profile.full_name || 'اسم غير مسجل')}</h4>
+
         <p>الدور: ${profile.role === 'driver' ? 'سائق' : 'راكب'}</p>
-        <p>نوع الإجراء: ${adminEnforcementEscape(actionLabels[record.action_type] || record.action_type)}</p>
-        <p>الدرجة: ${adminEnforcementEscape(severityLabels[record.severity] || record.severity)}</p>
-        <p>السبب: ${adminEnforcementEscape(record.reason)}</p>
-        <p>الحالة: ${adminEnforcementEscape(
-  record.status === 'active' &&
-  record.ends_at &&
-  new Date(record.ends_at) <= new Date()
-    ? 'منتهية'
-    : (statusLabels[record.status] || record.status)
-)}</p>
-        <p>تاريخ البداية: ${adminEnforcementEscape(adminEnforcementDate(record.starts_at))}</p>
-        <p>تاريخ الانتهاء: ${adminEnforcementEscape(adminEnforcementDate(record.ends_at))}</p>
-        <p>تاريخ التسجيل: ${adminEnforcementEscape(adminEnforcementDate(record.created_at))}</p>
+
+        <p>نوع الإجراء:
+          ${adminEnforcementEscape(actionLabels[record.action_type] || record.action_type)}
+        </p>
+
+        <p>الدرجة:
+          ${adminEnforcementEscape(severityLabels[record.severity] || record.severity)}
+        </p>
+
+        <p>السبب:
+          ${adminEnforcementEscape(record.reason)}
+        </p>
+
+        <p>الحالة:
+          ${adminEnforcementEscape(displayedStatus)}
+        </p>
+
+        <p>تاريخ البداية:
+          ${adminEnforcementEscape(adminEnforcementDate(record.starts_at))}
+        </p>
+
+        <p>تاريخ الانتهاء:
+          ${adminEnforcementEscape(adminEnforcementDate(record.ends_at))}
+        </p>
+
+        <p>تاريخ التسجيل:
+          ${adminEnforcementEscape(adminEnforcementDate(record.created_at))}
+        </p>
+
+        ${
+          isLiftable
+            ? `
+              <button
+                type="button"
+                class="admin-lift-enforcement"
+                data-enforcement-id="${record.id}"
+                style="background:#12b886;color:white;margin-top:10px;">
+                رفع العقوبة
+              </button>
+            `
+            : ''
+        }
       </div>
     `;
   }).join('');
+
+  container.querySelectorAll('.admin-lift-enforcement')
+    .forEach(button => {
+      button.addEventListener('click', () => {
+        liftAdminAccountEnforcement(button.dataset.enforcementId);
+      });
+    });
 }
+
+// رفع العقوبة
+async function liftAdminAccountEnforcement(enforcementId) {
+  const reason = prompt('اكتب سبب رفع العقوبة:');
+
+  if (reason === null) return;
+
+  if (!reason.trim()) {
+    alert('يجب كتابة سبب رفع العقوبة.');
+    return;
+  }
+
+  if (!confirm('هل أنت متأكد من رفع هذه العقوبة؟')) return;
+
+  const { error } = await supabaseClient.rpc(
+    'lift_account_enforcement',
+    {
+      p_enforcement_id: enforcementId,
+      p_lift_reason: reason.trim()
+    }
+  );
+
+  if (error) {
+    console.error('LIFT ENFORCEMENT ERROR:', error);
+    alert('تعذر رفع العقوبة: ' + error.message);
+    return;
+  }
+
+  alert('تم رفع العقوبة بنجاح.');
+
+  await loadAdminEnforcementHistory();
+  await loadAdminEnforcementSection();
+}
+
 
 // تحميل اعتراضات المستخدمين
 async function loadAdminAppeals() {
