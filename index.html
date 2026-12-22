@@ -1055,37 +1055,65 @@ footer {
     </div>
   </div>
 
-  <!-- مراجعة الاعتراضات -->
-  <div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
-    <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminAppealsList')">
-      📨 اعتراضات المستخدمين
-      <span id="arrow_adminAppealsList">▼</span>
-    </h3>
+  <!-- طلبات تسجيل السائقين -->
+<div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
 
-    <div id="adminAppealsList" style="display:none;">
-      <p>سيتم تحميل الاعتراضات هنا.</p>
-    </div>
+  <h3 class="admin-section-toggle"
+      onclick="openAdminPage('adminDriverApplications')">
+    🚗 طلبات تسجيل السائقين
+    <span>←</span>
+  </h3>
+
+  <div id="adminDriverApplications" style="display:none;">
+    <p>جارٍ تحميل طلبات السائقين...</p>
   </div>
 
-</section>
+</div>
 
+<!-- إدارة المخالفات والعقوبات -->
+<div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
 
-<!-- صفحة داخلية لأقسام الإدارة -->
-<section id="adminInternalPage"
-         class="card"
-         style="display:none;text-align:right;">
+  <h3 class="admin-section-toggle"
+      onclick="openAdminPage('adminEnforcementSection')">
+    ⚖️ إدارة المخالفات والعقوبات
+    <span>←</span>
+  </h3>
 
-  <button type="button"
-          class="main-btn"
-          onclick="backToAdminDashboard()"
-          style="background:#101828;margin-bottom:20px;">
-    ⬅️ العودة إلى لوحة الإدارة
-  </button>
+  <div id="adminEnforcementSection" style="display:none;">
+    <p>سيتم تحميل بيانات العقوبات هنا.</p>
+  </div>
 
-  <h2 id="adminInternalPageTitle"
-      class="section-title"></h2>
+</div>
 
-  <div id="adminInternalPageContent"></div>
+<!-- سجل العقوبات -->
+<div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
+
+  <h3 class="admin-section-toggle"
+      onclick="openAdminPage('adminEnforcementHistory')">
+    📋 سجل العقوبات
+    <span>←</span>
+  </h3>
+
+  <div id="adminEnforcementHistory" style="display:none;">
+    <p>سيتم تحميل سجل العقوبات هنا.</p>
+  </div>
+
+</div>
+
+<!-- مراجعة الاعتراضات -->
+<div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
+
+  <h3 class="admin-section-toggle"
+      onclick="openAdminPage('adminAppealsList')">
+    📨 اعتراضات المستخدمين
+    <span>←</span>
+  </h3>
+
+  <div id="adminAppealsList" style="display:none;">
+    <p>سيتم تحميل الاعتراضات هنا.</p>
+  </div>
+
+</div>
 
 </section>
 
