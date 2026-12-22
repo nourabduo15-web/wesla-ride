@@ -4217,7 +4217,20 @@ function selectAddressSuggestion(type, result) {
 setupAddressSuggestions('pickup');
 setupAddressSuggestions('destination');
 // تشغيل تحديث الواجهة
-refreshUserInterface(); 
+try {
+  const result = refreshUserInterface();
+
+  Promise.resolve(result).catch(error => {
+    console.error('خطأ في تحديث الواجهة:', error);
+    document.getElementById('welcomeScreen').style.display = 'block';
+    alert('خطأ في تحديث الواجهة: ' + error.message);
+  });
+
+} catch (error) {
+  console.error('خطأ في تحديث الواجهة:', error);
+  document.getElementById('welcomeScreen').style.display = 'block';
+  alert('خطأ في تحديث الواجهة: ' + error.message);
+} 
  // تحميل تقييمات وِصلة العامة
 async function loadPublicDriverReviews() {
   const container = document.getElementById('publicReviewsContent');
