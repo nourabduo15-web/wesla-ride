@@ -992,75 +992,94 @@ footer {
   <h2 class="section-title">🛡️ لوحة إدارة وِصلة</h2>
   <p>مرحباً بك في لوحة الإدارة.</p>
 
-<!-- إحصائيات الرحلات والأرباح -->
-<div class="card" style="margin-top:20px;text-align:right;">
-  <h3>📊 إحصائيات الرحلات والأرباح</h3>
+  <!-- إحصائيات الرحلات والأرباح -->
+  <div class="card" style="margin-top:20px;text-align:right;">
+    <h3>📊 إحصائيات الرحلات والأرباح</h3>
 
-  <div id="adminRideStatistics">
-    <p>جارٍ تحميل الإحصائيات...</p>
+    <div id="adminRideStatistics">
+      <p>جارٍ تحميل الإحصائيات...</p>
+    </div>
   </div>
-</div>
 
+  <!-- سجل الرحلات -->
+  <div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
+    <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminRidesHistory')">
+      🚕 سجل رحلات وِصلة
+      <span id="arrow_adminRidesHistory">▼</span>
+    </h3>
 
-<!-- سجل الرحلات -->
-<div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
-  <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminRidesHistory')">
-    🚕 سجل رحلات وِصلة
-    <span id="arrow_adminRidesHistory">▼</span>
-  </h3>
-
-  <div id="adminRidesHistory" style="display:none;">
-    <p>جارٍ تحميل سجل الرحلات...</p>
+    <div id="adminRidesHistory" style="display:none;">
+      <p>جارٍ تحميل سجل الرحلات...</p>
+    </div>
   </div>
-</div>
 
-<!-- طلبات تسجيل السائقين -->
-<div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
-  <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminDriverApplications')">
-    🚗 طلبات تسجيل السائقين
-    <span id="arrow_adminDriverApplications">▼</span>
-  </h3>
+  <!-- طلبات تسجيل السائقين -->
+  <div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
+    <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminDriverApplications')">
+      🚗 طلبات تسجيل السائقين
+      <span id="arrow_adminDriverApplications">▼</span>
+    </h3>
 
-  <div id="adminDriverApplications" style="display:none;">
-    <p>جارٍ تحميل طلبات السائقين...</p>
+    <div id="adminDriverApplications" style="display:none;">
+      <p>جارٍ تحميل طلبات السائقين...</p>
+    </div>
   </div>
-</div>
 
-<!-- إدارة المخالفات والعقوبات -->
-<div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
-  <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminEnforcementSection')">
-    ⚖️ إدارة المخالفات والعقوبات
-    <span id="arrow_adminEnforcementSection">▼</span>
-  </h3>
+  <!-- إدارة المخالفات والعقوبات -->
+  <div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
+    <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminEnforcementSection')">
+      ⚖️ إدارة المخالفات والعقوبات
+      <span id="arrow_adminEnforcementSection">▼</span>
+    </h3>
 
-  <div id="adminEnforcementSection" style="display:none;">
-    <p>سيتم تحميل بيانات العقوبات هنا.</p>
+    <div id="adminEnforcementSection" style="display:none;">
+      <p>سيتم تحميل بيانات العقوبات هنا.</p>
+    </div>
   </div>
-</div>
 
-<!-- سجل العقوبات -->
-<div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
-  <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminEnforcementHistory')">
-    📋 سجل العقوبات
-    <span id="arrow_adminEnforcementHistory">▼</span>
-  </h3>
+  <!-- سجل العقوبات -->
+  <div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
+    <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminEnforcementHistory')">
+      📋 سجل العقوبات
+      <span id="arrow_adminEnforcementHistory">▼</span>
+    </h3>
 
-  <div id="adminEnforcementHistory" style="display:none;">
-    <p>سيتم تحميل سجل العقوبات هنا.</p>
+    <div id="adminEnforcementHistory" style="display:none;">
+      <p>سيتم تحميل سجل العقوبات هنا.</p>
+    </div>
   </div>
-</div>
 
-<!-- مراجعة الاعتراضات -->
-<div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
-  <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminAppealsList')">
-    📨 اعتراضات المستخدمين
-    <span id="arrow_adminAppealsList">▼</span>
-  </h3>
+  <!-- مراجعة الاعتراضات -->
+  <div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
+    <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminAppealsList')">
+      📨 اعتراضات المستخدمين
+      <span id="arrow_adminAppealsList">▼</span>
+    </h3>
 
-  <div id="adminAppealsList" style="display:none;">
-    <p>سيتم تحميل الاعتراضات هنا.</p>
+    <div id="adminAppealsList" style="display:none;">
+      <p>سيتم تحميل الاعتراضات هنا.</p>
+    </div>
   </div>
-</div>
+
+</section>
+
+
+<!-- صفحة داخلية لأقسام الإدارة -->
+<section id="adminInternalPage"
+         class="card"
+         style="display:none;text-align:right;">
+
+  <button type="button"
+          class="main-btn"
+          onclick="backToAdminDashboard()"
+          style="background:#101828;margin-bottom:20px;">
+    ⬅️ العودة إلى لوحة الإدارة
+  </button>
+
+  <h2 id="adminInternalPageTitle"
+      class="section-title"></h2>
+
+  <div id="adminInternalPageContent"></div>
 
 </section>
 
