@@ -3301,6 +3301,9 @@ if (welcomeScreen) {
 // عرض لوحة الإدارة
 if (profile.role === 'admin') {
   adminDashboard.style.display = 'block';
+
+  await loadAdminDriverApplications();
+
   return;
 }
 // تحميل سجل رحلات الراكب في الصفحة الرئيسية
