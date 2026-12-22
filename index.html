@@ -3396,9 +3396,14 @@ async function loadAdminRideStatistics() {
         '>': '&gt;',
         '"': '&quot;',
         "'": '&#39;'
-      })[char]);
+            })[char]);
 
-
+  } catch (error) {
+    console.error('ADMIN RIDE STATISTICS ERROR:', error);
+    statsContainer.textContent = 'تعذر تحميل الإحصائيات.';
+    historyContainer.textContent = 'تعذر تحميل سجل الرحلات.';
+  }
+}
 
 // اعتماد أو رفض طلب السائق
 async function reviewAdminDriverApplication(driverId, decision) {
