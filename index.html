@@ -5941,11 +5941,24 @@ async function openDriverDebtPayment() {
       'طلبات السداد قيد المراجعة: ' +
       formatMoney(updated.pending_payments);
 
-  } catch (error) {
+    } catch (error) {
     console.error('DRIVER DEBT PAYMENT ERROR:', error);
     alert('تعذر تقديم طلب السداد: ' + error.message);
+
   } finally {
-    if (button) button.disabled = false;
+    if (button) {
+      const { data, error } =
+        await supabaseClient.rpc('get_my_driver_debt');
+
+      if (error) {
+        console.error('DEBT REFRESH ERROR:', error);
+        button.disabled = true;
+      } else {
+        const currentDebt = Array.isArray(data) ? data[0] : data;
+        button.disabled =
+          Number(currentDebt?.current_debt || 0) <= 0;
+      }
+    }
   }
 }
 
