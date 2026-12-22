@@ -3398,6 +3398,128 @@ try {
         "'": '&#39;'
             })[char]);
 
+    // جلب آخر 50 رحلة لعرضها في لوحة الإدارة
+    try {
+      const { data: rides, error: ridesError } = await supabaseClient
+        .from('rides')
+        .select(`
+          id,
+          rider_id,
+          driver_id,
+          pickup_address,
+          destination_address,
+          estimated_fare,
+          final_fare,
+          status,
+          car_type,
+          created_at
+        `)
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (ridesError) throw ridesError;
+
+      // جلب أسماء أصحاب الرحلات والسائقين
+      const userIds = [...new Set(
+        (rides || []).flatMap(ride =>
+          [ride.rider_id, ride.driver_id].filter(Boolean)
+        )
+      )];
+
+      let profilesMap = {};
+
+      if (userIds.length > 0) {
+        const { data: profiles, error: profilesError } =
+          await supabaseClient
+            .from('profiles')
+            .select('id, full_name')
+            .in('id', userIds);
+
+        if (profilesError) throw profilesError;
+
+        profilesMap = Object.fromEntries(
+          (profiles || []).map(profile => [
+            profile.id,
+            profile.full_name
+          ])
+        );
+      }
+
+      if (!rides || rides.length === 0) {
+        historyContainer.textContent = 'لا توجد رحلات مسجلة حالياً.';
+      } else {
+        historyContainer.innerHTML = rides.map(ride => {
+          const fare = Number(
+            ride.final_fare ?? ride.estimated_fare ?? 0
+          );
+
+          const date = ride.created_at
+            ? new Date(ride.created_at).toLocaleString('ar-EG')
+            : 'غير متوفر';
+
+          return `
+            <div class="card" style="
+              margin-bottom:12px;
+              padding:15px;
+              text-align:right;
+              border-radius:12px;
+            ">
+              <h4>رحلة رقم: ${escapeHTML(ride.id.slice(0, 8))}</h4>
+
+              <p>
+                <strong>الراكب:</strong>
+                ${escapeHTML(profilesMap[ride.rider_id] || 'غير معروف')}
+              </p>
+
+              <p>
+                <strong>السائق:</strong>
+                ${escapeHTML(
+                  ride.driver_id
+                    ? profilesMap[ride.driver_id] || 'غير معروف'
+                    : 'لم يتم تعيين سائق'
+                )}
+              </p>
+
+              <p>
+                <strong>من:</strong>
+                ${escapeHTML(ride.pickup_address || 'غير محدد')}
+              </p>
+
+              <p>
+                <strong>إلى:</strong>
+                ${escapeHTML(ride.destination_address || 'غير محدد')}
+              </p>
+
+              <p>
+                <strong>نوع السيارة:</strong>
+                ${escapeHTML(ride.car_type || 'غير محدد')}
+              </p>
+
+              <p>
+                <strong>الحالة:</strong>
+                ${escapeHTML(statusLabels[ride.status] || ride.status)}
+              </p>
+
+              <p>
+                <strong>قيمة الرحلة:</strong>
+                ${escapeHTML(formatMoney(fare))}
+              </p>
+
+              <p>
+                <strong>التاريخ:</strong>
+                ${escapeHTML(date)}
+              </p>
+            </div>
+          `;
+        }).join('');
+      }
+
+    } catch (historyError) {
+      console.error('ADMIN RIDE HISTORY ERROR:', historyError);
+      historyContainer.textContent =
+        'تعذر تحميل سجل الرحلات: ' + historyError.message;
+    }
+
   } catch (error) {
     console.error('ADMIN RIDE STATISTICS ERROR:', error);
     statsContainer.textContent = 'تعذر تحميل الإحصائيات.';
