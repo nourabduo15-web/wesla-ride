@@ -1381,6 +1381,30 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 
 });
 
+function toggleAdminSection(sectionId) {
+  const section = document.getElementById(sectionId);
+  const arrow = document.getElementById('arrow_' + sectionId);
+
+  if (!section || !arrow) return;
+
+  const isClosed = section.style.display === 'none';
+
+  section.style.display = isClosed ? 'block' : 'none';
+  arrow.textContent = isClosed ? '▲' : '▼';
+}
+
+function toggleAdminSection(sectionId) {
+  const section = document.getElementById(sectionId);
+  const arrow = document.getElementById('arrow_' + sectionId);
+
+  if (!section || !arrow) return;
+
+  const isClosed = section.style.display === 'none';
+
+  section.style.display = isClosed ? 'block' : 'none';
+  arrow.textContent = isClosed ? '▲' : '▼';
+}
+  
 let selectedCar = 'اقتصادي';
 let selectedPrice = 40;
 
