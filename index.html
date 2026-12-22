@@ -1401,77 +1401,91 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 });
 
 
-// حالة الصفحة الداخلية
-window.adminPageState = null;
-
-// فتح صفحة القسم
 function toggleAdminSection(sectionId) {
   const section = document.getElementById(sectionId);
-  const dashboard = document.getElementById('adminDashboard');
-  const internalPage = document.getElementById('adminInternalPage');
-  const pageTitle = document.getElementById('adminInternalPageTitle');
-  const pageContent = document.getElementById('adminInternalPageContent');
+  const arrow = document.getElementById('arrow_' + sectionId);
 
-  if (!section || !dashboard || !internalPage || !pageTitle || !pageContent) {
-    console.error('ADMIN PAGE ELEMENT NOT FOUND:', sectionId);
-    return;
+  if (!section || !arrow) return;
+
+  const isClosed = section.style.display === 'none';
+
+  section.style.display = isClosed ? 'block' : 'none';
+  arrow.textContent = isClosed ? '▲' : '▼';
+}
+  
+let selectedCar = 'اقتصادي';
+let selectedPrice = 40;
+
+
+const map = L.map('map').setView([31.2001,29.9187],13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  attribution: '&copy; OpenStreetMap'
+}).addTo(map);
+
+// تحميل حدود محافظة الإسكندرية
+let alexandriaBoundaryLayer = null;
+
+async function loadAlexandriaBoundary() {
+  try {
+    const response = await fetch(
+      'https://raw.githubusercontent.com/nourabduo15-web/wesla-ride/main/data/alexandria_boundary.geojson'
+    );
+
+    if (!response.ok) {
+      throw new Error('تعذر تحميل ملف الحدود');
+    }
+
+    const boundaryData = await response.json();
+
+    alexandriaBoundaryLayer = L.geoJSON(boundaryData, {
+      style: {
+        color: '#12b886',
+        weight: 3,
+        opacity: 0.9,
+        fillColor: '#12b886',
+        fillOpacity: 0.08
+      }
+    }).addTo(map);
+
+    console.log('تم تحميل حدود الإسكندرية بنجاح');
+  } catch (error) {
+    console.error('خطأ في تحميل الحدود:', error);
   }
-
-  if (window.adminPageState) return;
-
-  const titles = {
-    adminRidesHistory: '🚕 سجل رحلات وِصلة',
-    adminDriverApplications: '🚗 طلبات تسجيل السائقين',
-    adminEnforcementSection: '⚖️ إدارة المخالفات والعقوبات',
-    adminEnforcementHistory: '📋 سجل العقوبات',
-    adminAppealsList: '📨 اعتراضات المستخدمين'
-  };
-
-  if (!titles[sectionId]) return;
-
-  window.adminPageState = {
-    section: section,
-    parent: section.parentNode,
-    nextSibling: section.nextSibling,
-    originalDisplay: section.style.display
-  };
-
-  pageTitle.textContent = titles[sectionId];
-  pageContent.replaceChildren(section);
-
-  section.style.display = 'block';
-  dashboard.style.display = 'none';
-  internalPage.style.display = 'block';
-
-  window.scrollTo(0, 0);
 }
 
-// العودة إلى لوحة الإدارة
-function backToAdminDashboard() {
-  const dashboard = document.getElementById('adminDashboard');
-  const internalPage = document.getElementById('adminInternalPage');
-  const pageContent = document.getElementById('adminInternalPageContent');
-  const state = window.adminPageState;
+const boundaryReady = loadAlexandriaBoundary();
 
-  if (!state || !dashboard || !internalPage || !pageContent) return;
+let pickupMarker = null;
+let destinationMarker = null;
+let pickupCoordinates = null;
+let destinationCoordinates = null;
+let pickingLocation = null;
+function selectCar(button, name, price) {
+  document.querySelectorAll('.car').forEach(car => {
+    car.classList.remove('active');
+  });
 
-  if (state.nextSibling &&
-      state.nextSibling.parentNode === state.parent) {
-    state.parent.insertBefore(state.section, state.nextSibling);
-  } else {
-    state.parent.appendChild(state.section);
-  }
+  button.classList.add('active');
 
-  state.section.style.display = state.originalDisplay;
+  selectedCar = name;
 
-  pageContent.replaceChildren();
-  internalPage.style.display = 'none';
-  dashboard.style.display = 'block';
+  // أسعار فتح الأوردر وسعر الكيلومتر
+  const carPricing = {
+    'اقتصادي': { opening: 12, perKm: 4.25 },
+    'مميز':    { opening: 16, perKm: 5 },
+    'عائلي':   { opening: 20, perKm: 5.75 },
+    'كبير':    { opening: 24, perKm: 6.50 }
+  };
 
-  window.adminPageState = null;
-  window.scrollTo(0, 0);
+  selectedPrice = carPricing[name]
+    ? carPricing[name].opening
+    : price;
+
+  // تحديث السعر التقديري
+  document.getElementById('price').textContent =
+    'يُحسب حسب المسافة';
 }
-
 
 // حساب مسافة الطريق ومدة الرحلة باستخدام OSRM
 async function getRoadRoute(pickup, destination) {
