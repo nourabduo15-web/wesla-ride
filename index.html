@@ -3576,58 +3576,200 @@ if (profile.role === 'rider') {
       driver.approval_status === 'approved'
     ) {
 
-      status.textContent = 'تم اعتماد حسابك بنجاح.';
-      status.style.color = '#12b886';
+async function refreshUserInterface() {
+  const welcomeScreen = document.getElementById('welcomeScreen');
+  const appContent = document.getElementById('appContent');
+
+  const driverHome = document.getElementById('driverHome');
+  const adminDashboard = document.getElementById('adminDashboard');
+  const publicDriverReviews = document.getElementById('publicDriverReviews');
+  const riderLocations = document.getElementById('riderLocationsCard');
+  const riderBooking = document.getElementById('riderBookingCard');
+
+  const status = document.getElementById('driverHomeStatus');
+  const availabilityStatus = document.getElementById('driverAvailabilityStatus');
+  const availabilityButton = document.getElementById('driverAvailabilityButton');
+
+  if (appContent) appContent.style.display = 'none';
+
+  if (welcomeScreen) {
+    welcomeScreen.style.position = 'fixed';
+    welcomeScreen.style.inset = '0';
+    welcomeScreen.style.width = '100%';
+    welcomeScreen.style.height = '100%';
+    welcomeScreen.style.overflowY = 'auto';
+    welcomeScreen.style.zIndex = '99999';
+    welcomeScreen.style.display = 'none';
+  }
+
+  if (driverHome) driverHome.style.display = 'none';
+  if (adminDashboard) adminDashboard.style.display = 'none';
+  if (riderLocations) riderLocations.style.display = 'block';
+  if (riderBooking) riderBooking.style.display = 'block';
+
+  const {
+    data: { session },
+    error: sessionError
+  } = await supabaseClient.auth.getSession();
+
+  if (sessionError) {
+    console.error('SESSION ERROR:', sessionError);
+    if (welcomeScreen) welcomeScreen.style.display = 'block';
+    return;
+  }
+
+  if (!session) {
+    if (appContent) appContent.style.display = 'none';
+
+    if (!window.isPasswordRecovery && welcomeScreen) {
+      welcomeScreen.style.display = 'block';
+    }
+    return;
+  }
+
+  const { data: profile, error } = await supabaseClient
+    .from('profiles')
+    .select('role')
+    .eq('id', session.user.id)
+    .single();
+
+  if (error || !profile) {
+    console.error('PROFILE ERROR:', error);
+    if (welcomeScreen) welcomeScreen.style.display = 'block';
+    return;
+  }
+
+  if (appContent) appContent.style.display = 'block';
+  if (welcomeScreen) welcomeScreen.style.display = 'none';
+
+  // لوحة الإدارة
+  if (profile.role === 'admin') {
+    if (riderLocations) riderLocations.style.display = 'none';
+    if (riderBooking) riderBooking.style.display = 'none';
+    if (publicDriverReviews) publicDriverReviews.style.display = 'none';
+    if (adminDashboard) adminDashboard.style.display = 'block';
+
+    await loadAdminDriverApplications();
+    return;
+  }
+
+  // واجهة الراكب
+  if (profile.role === 'rider') {
+    if (publicDriverReviews) publicDriverReviews.style.display = 'block';
+
+    await loadMyRides();
+
+    const { data: activeRide, error: activeRideError } =
+      await supabaseClient
+        .from('rides')
+        .select('id, status')
+        .eq('rider_id', session.user.id)
+        .in('status', ['requested', 'accepted', 'arrived', 'in_progress'])
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+    if (activeRideError) {
+      console.error('ACTIVE RIDE ERROR:', activeRideError);
+    } else if (activeRide) {
+      currentRideId = activeRide.id;
+
+      await loadRideTracking();
+
+      if (rideTrackingInterval) {
+        clearInterval(rideTrackingInterval);
+      }
+
+      rideTrackingInterval = setInterval(loadRideTracking, 5000);
+    }
+    return;
+  }
+
+  // واجهة السائق
+  if (profile.role === 'driver') {
+    if (driverHome) driverHome.style.display = 'block';
+    if (riderLocations) riderLocations.style.display = 'none';
+    if (riderBooking) riderBooking.style.display = 'none';
+    if (publicDriverReviews) publicDriverReviews.style.display = 'none';
+
+    if (status) status.textContent = 'جارٍ التحقق من حالة الحساب...';
+
+    const { data: driver, error: driverError } =
+      await supabaseClient
+        .from('drivers')
+        .select('is_approved, approval_status, is_available')
+        .eq('id', session.user.id)
+        .maybeSingle();
+
+    if (driverError || !driver) {
+      if (status) {
+        status.textContent = 'تعذر تحميل بيانات السائق.';
+        status.style.color = '#e03131';
+      }
+
+      if (availabilityStatus) {
+        availabilityStatus.textContent = 'تعذر تحميل حالة التوافر.';
+      }
+      return;
+    }
+
+    if (
+      driver.is_approved &&
+      driver.approval_status === 'approved'
+    ) {
+      if (status) {
+        status.textContent = 'تم اعتماد حسابك بنجاح.';
+        status.style.color = '#12b886';
+      }
 
       if (availabilityStatus) {
         availabilityStatus.textContent = driver.is_available
           ? 'التوافر: متاح لاستقبال الرحلات'
           : 'التوافر: غير متاح حالياً';
       }
-const statsStatus = document.getElementById('driverStatsStatus');
 
-if (statsStatus) {
-  statsStatus.textContent = driver.is_available
-    ? 'متاح'
-    : 'غير متاح';
+      const statsStatus = document.getElementById('driverStatsStatus');
 
-  statsStatus.style.color = driver.is_available
-    ? '#12b886'
-    : '#e03131';
-}
+      if (statsStatus) {
+        statsStatus.textContent = driver.is_available ? 'متاح' : 'غير متاح';
+        statsStatus.style.color = driver.is_available ? '#12b886' : '#e03131';
+      }
+
       if (availabilityButton) {
-  availabilityButton.disabled = false;
+        availabilityButton.disabled = false;
+        availabilityButton.textContent = driver.is_available
+          ? 'إيقاف التوافر'
+          : 'تفعيل التوافر';
+      }
 
-  availabilityButton.textContent = driver.is_available
-    ? 'إيقاف التوافر'
-    : 'تفعيل التوافر';
-}
-      
-      // تحميل الرحلات المتاحة
-await loadAvailableRides();
+      await loadAvailableRides();
+      await loadDriverCurrentRide();
+      await loadCompletedRides();
 
-// تحميل الرحلة الحالية بشكل مستقل
-await loadDriverCurrentRide();
-
-// تحميل سجل الرحلات المكتملة
-await loadCompletedRides();
     } else {
-
-      status.textContent = 'حسابك في انتظار موافقة الإدارة.';
-      status.style.color = '#e67700';
+      if (status) {
+        status.textContent = 'حسابك في انتظار موافقة الإدارة.';
+        status.style.color = '#e67700';
+      }
 
       if (availabilityStatus) {
         availabilityStatus.textContent = 'التوافر: غير متاح حتى اعتماد الحساب';
       }
 
-      if (availabilityButton) {
-        availabilityButton.disabled = true;
+      if (availabilityButton) availabilityButton.disabled = true;
+
+      const availableRidesList = document.getElementById('availableRidesList');
+      if (availableRidesList) {
+        availableRidesList.textContent =
+          'الرحلات غير متاحة قبل اعتماد الحساب.';
       }
-      document.getElementById('availableRidesList').textContent =
-  'الرحلات غير متاحة قبل اعتماد الحساب.';
     }
+    return;
   }
+
+  console.error('UNKNOWN PROFILE ROLE:', profile.role);
 }
+
 
 async function loadAvailableRides() {
 
