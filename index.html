@@ -2998,6 +2998,236 @@ document.getElementById('loggedInInfo').style.display = 'none';
     message.textContent = error.message || 'تعذر تحديث كلمة المرور.';
   }
 }
+
+// تحميل طلبات تسجيل السائقين في لوحة الإدارة
+async function loadAdminDriverApplications() {
+  const container = document.getElementById('adminDriverApplications');
+
+  if (!container) return;
+
+  container.textContent = 'جارٍ تحميل الطلبات...';
+
+  const { data: drivers, error: driversError } = await supabaseClient
+    .from('drivers')
+    .select(`
+      id,
+      car_type,
+      car_model,
+      car_color,
+      plate_number,
+      vehicle_type,
+      vehicle_year,
+      driver_license_expiry,
+      vehicle_license_expiry,
+      is_approved,
+      approval_status
+    `)
+    .eq('is_approved', false)
+    .eq('approval_status', 'pending')
+    .eq('is_available', false);
+
+  if (driversError) {
+    console.error('ADMIN DRIVERS ERROR:', driversError);
+    container.textContent = 'تعذر تحميل طلبات السائقين.';
+    return;
+  }
+
+  if (!drivers || drivers.length === 0) {
+    container.textContent = 'لا توجد طلبات سائقين معلّقة حالياً.';
+    return;
+  }
+
+  const driverIds = drivers.map(driver => driver.id);
+
+  const [
+    { data: profiles, error: profilesError },
+    { data: verifications, error: verificationsError }
+  ] = await Promise.all([
+    supabaseClient
+      .from('profiles')
+      .select('id, full_name, phone')
+      .in('id', driverIds),
+
+    supabaseClient
+      .from('identity_verifications')
+      .select(`
+        user_id,
+        verification_status,
+        face_verification_status,
+        national_id_front_file_path,
+        national_id_back_file_path,
+        driver_license_file_path,
+        vehicle_license_file_path,
+        vehicle_photo_file_paths,
+        created_at
+      `)
+      .eq('account_type', 'driver')
+      .in('user_id', driverIds)
+      .order('created_at', { ascending: false })
+  ]);
+
+  if (profilesError || verificationsError) {
+    console.error('ADMIN APPLICATION DETAILS ERROR:',
+      profilesError || verificationsError
+    );
+    container.textContent = 'تعذر تحميل تفاصيل طلبات السائقين.';
+    return;
+  }
+
+  const profileMap = new Map(
+    (profiles || []).map(profile => [profile.id, profile])
+  );
+
+  const verificationMap = new Map();
+
+  (verifications || []).forEach(item => {
+    if (!verificationMap.has(item.user_id)) {
+      verificationMap.set(item.user_id, item);
+    }
+  });
+
+  const escapeHTML = value => String(value ?? '')
+    .replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+
+  container.innerHTML = drivers.map(driver => {
+    const profile = profileMap.get(driver.id) || {};
+    const verification = verificationMap.get(driver.id) || {};
+
+    const documents = [
+      ['الهوية الأمامية', verification.national_id_front_file_path],
+      ['الهوية الخلفية', verification.national_id_back_file_path],
+      ['رخصة القيادة', verification.driver_license_file_path],
+      ['رخصة السيارة', verification.vehicle_license_file_path]
+    ];
+
+    const vehiclePhotos = Array.isArray(
+      verification.vehicle_photo_file_paths
+    ) ? verification.vehicle_photo_file_paths.length : 0;
+
+    return `
+      <div class="card"
+           style="margin:12px 0;padding:15px;text-align:right;">
+
+        <h3>${escapeHTML(profile.full_name || 'اسم غير مسجل')}</h3>
+
+        <p>📞 الهاتف: ${escapeHTML(profile.phone || 'غير مسجل')}</p>
+
+        <hr>
+
+        <p>نوع السيارة: ${escapeHTML(driver.car_type)}</p>
+        <p>الموديل: ${escapeHTML(driver.car_model)}</p>
+        <p>اللون: ${escapeHTML(driver.car_color)}</p>
+        <p>رقم اللوحة: ${escapeHTML(driver.plate_number)}</p>
+        <p>نوع المركبة: ${escapeHTML(driver.vehicle_type)}</p>
+        <p>سنة الصنع: ${escapeHTML(driver.vehicle_year)}</p>
+
+        <hr>
+
+        <h4>التحقق من الهوية</h4>
+
+        <p>حالة التحقق:
+          ${escapeHTML(verification.verification_status || 'لا يوجد')}
+        </p>
+
+        <p>التحقق من الوجه:
+          ${escapeHTML(verification.face_verification_status || 'لا يوجد')}
+        </p>
+
+        <h4>المستندات المرفوعة</h4>
+
+        ${documents.map(([label, path]) => `
+          <p>${label}: ${path ? 'مرفوع' : 'غير مرفوع'}</p>
+        `).join('')}
+
+        <p>صور السيارة: ${vehiclePhotos}</p>
+
+        <p>انتهاء رخصة القيادة:
+          ${escapeHTML(driver.driver_license_expiry)}
+        </p>
+
+        <p>انتهاء رخصة السيارة:
+          ${escapeHTML(driver.vehicle_license_expiry)}
+        </p>
+
+        <div style="display:flex;gap:10px;margin-top:15px;">
+
+          <button
+            type="button"
+            class="admin-approve-driver"
+            data-driver-id="${driver.id}"
+            style="background:#12b886;color:white;">
+            اعتماد الطلب
+          </button>
+
+          <button
+            type="button"
+            class="admin-reject-driver"
+            data-driver-id="${driver.id}"
+            style="background:#e03131;color:white;">
+            رفض الطلب
+          </button>
+
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.admin-approve-driver')
+    .forEach(button => {
+      button.addEventListener('click', () => {
+        reviewAdminDriverApplication(
+          button.dataset.driverId,
+          'approved'
+        );
+      });
+    });
+
+  container.querySelectorAll('.admin-reject-driver')
+    .forEach(button => {
+      button.addEventListener('click', () => {
+        reviewAdminDriverApplication(
+          button.dataset.driverId,
+          'rejected'
+        );
+      });
+    });
+}
+
+
+// اعتماد أو رفض طلب السائق
+async function reviewAdminDriverApplication(driverId, decision) {
+  const actionText = decision === 'approved' ? 'اعتماد' : 'رفض';
+
+  if (!confirm(`هل أنت متأكد من ${actionText} طلب السائق؟`)) {
+    return;
+  }
+
+  const { error } = await supabaseClient.rpc('review_driver', {
+    p_driver_id: driverId,
+    p_decision: decision
+  });
+
+  if (error) {
+    console.error('REVIEW DRIVER ERROR:', error);
+    alert('تعذر تنفيذ القرار: ' + error.message);
+    return;
+  }
+
+  alert(
+    decision === 'approved'
+      ? 'تم اعتماد السائق بنجاح.'
+      : 'تم رفض طلب السائق.'
+  );
+
+  await loadAdminDriverApplications();
+}
+  
 async function refreshUserInterface() {
   const welcomeScreen = document.getElementById('welcomeScreen');
 
