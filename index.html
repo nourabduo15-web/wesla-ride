@@ -3056,7 +3056,7 @@ if (welcomeScreen) {
 }
 
 // تحميل سجل رحلات الراكب في الصفحة الرئيسية
-if (profile.role !== 'driver') {
+if (profile.role === 'rider') {
   await loadMyRides();
   // استعادة الرحلة النشطة بعد تحديث الصفحة
   const { data: activeRide, error: activeRideError } =
