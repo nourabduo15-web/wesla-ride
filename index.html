@@ -862,7 +862,103 @@ header {
     height: 90px;
   }
 }
-  
+ 
+/* ===== WESLA HOME VISUAL FIX ===== */
+
+/* الترحيب */
+.welcome {
+  background: linear-gradient(120deg, #e3fff3, #ffffff);
+  border: 1px solid #d5f1e5;
+  border-radius: 24px;
+  padding: 23px 18px;
+  box-shadow: 0 5px 18px rgba(16,24,40,.04);
+}
+
+.welcome h1 {
+  color: #075c45;
+}
+
+.welcome p {
+  color: #667085;
+}
+
+/* بطاقة العناوين */
+#riderLocationsCard {
+  background: #fff;
+  border: 1px solid #e8edf3;
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: 0 7px 25px rgba(16,24,40,.06);
+}
+
+#riderLocationsCard .section-title {
+  color: #101828;
+  font-size: 21px;
+}
+
+/* حقول الانطلاق والوجهة */
+#riderLocationsCard .location-input {
+  width: 100%;
+  min-height: 58px;
+  border-radius: 17px;
+  background: #f5f7fa;
+  border: 1px solid #e5eaf0;
+  color: #101828;
+  padding: 14px 17px;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+#riderLocationsCard .location-input:focus {
+  border-color: #12b886;
+  background: #fff;
+}
+
+/* توحيد أزرار البحث وتحديد المواقع */
+#riderLocationsCard > button.menu {
+  display: block;
+  width: 100%;
+  min-height: 53px;
+  margin: 8px 0 12px !important;
+  padding: 12px 15px;
+  border: none;
+  border-radius: 17px;
+  background: linear-gradient(135deg,#12b886,#07966d) !important;
+  color: #fff !important;
+  font-family: 'Cairo',sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(18,184,134,.15);
+}
+
+/* تمييز زر تحديد الموقع الحالي */
+#riderLocationsCard > button.menu[onclick="getMyLocation()"] {
+  background: #101828 !important;
+  color: #fff !important;
+}
+
+/* الخريطة */
+#map {
+  height: 250px;
+  border-radius: 20px;
+  border: 1px solid #e5eaf0;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+/* الهاتف */
+@media(max-width:480px) {
+  #riderLocationsCard {
+    padding: 15px;
+    border-radius: 21px;
+  }
+
+  #riderLocationsCard > button.menu {
+    font-size: 13px;
+    min-height: 49px;
+  }
+}
+ 
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
