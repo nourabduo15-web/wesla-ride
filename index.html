@@ -2434,6 +2434,105 @@ async function showAccount() {
 }
 
 
+async function loadMyEnforcementHistory() {
+  const section = document.getElementById('myEnforcementSection');
+  const list = document.getElementById('myEnforcementList');
+
+  if (!section || !list) return;
+
+  list.replaceChildren();
+  section.style.display = 'block';
+
+  const { data, error } = await supabaseClient.rpc(
+    'get_my_enforcement_history'
+  );
+
+  if (error) {
+    list.textContent = 'تعذر تحميل التنبيهات حالياً.';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = 'لا توجد مخالفات أو عقوبات على حسابك حالياً.';
+    return;
+  }
+
+  const actionNames = {
+    warning: 'إنذار',
+    temporary_suspension: 'إيقاف مؤقت',
+    precautionary_suspension: 'إيقاف احترازي',
+    permanent_ban: 'حظر نهائي'
+  };
+
+  const severityNames = {
+    low: 'منخفضة',
+    medium: 'متوسطة',
+    high: 'عالية',
+    critical: 'حرجة'
+  };
+
+  const statusNames = {
+    active: 'سارية',
+    lifted: 'مرفوعة',
+    expired: 'منتهية'
+  };
+
+  function formatDate(value) {
+    if (!value) return 'غير محدد';
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+      ? 'غير محدد'
+      : date.toLocaleString('ar-EG');
+  }
+
+  data.forEach(item => {
+    const card = document.createElement('div');
+
+    card.style.cssText = `
+      background:#fff;
+      border:1px solid #ddd;
+      border-radius:8px;
+      padding:12px;
+      margin:10px 0;
+      line-height:1.9;
+    `;
+
+    const details = [
+      'نوع الإجراء: ' +
+        (actionNames[item.action_type] || item.action_type),
+
+      'الدرجة: ' +
+        (severityNames[item.severity] || item.severity),
+
+      'السبب: ' + (item.reason || 'غير محدد'),
+
+      'الحالة: ' +
+        (statusNames[item.status] || item.status),
+
+      'تاريخ البداية: ' + formatDate(item.starts_at),
+
+      'تاريخ الانتهاء: ' + formatDate(item.ends_at),
+
+      'تاريخ التسجيل: ' + formatDate(item.created_at)
+    ];
+
+    if (item.status === 'lifted' && item.lift_reason) {
+      details.push('سبب رفع العقوبة: ' + item.lift_reason);
+    }
+
+    details.forEach(detail => {
+      const line = document.createElement('p');
+      line.textContent = detail;
+      line.style.margin = '4px 0';
+      card.appendChild(line);
+    });
+
+    list.appendChild(card);
+  });
+}
+
 async function saveProfilePhone() {
   const input = document.getElementById('profilePhoneInput');
   const message = document.getElementById('phoneSaveMessage');
