@@ -3578,10 +3578,13 @@ if (profile.role === 'admin') {
 
   adminDashboard.style.display = 'block';
 
-  await loadAdminDriverApplications();
+// تحميل إحصائيات الرحلات والأرباح
+await loadAdminRideStatistics();
 
-  return;
-}
+// تحميل طلبات تسجيل السائقين
+await loadAdminDriverApplications();
+
+return;
 // تحميل سجل رحلات الراكب في الصفحة الرئيسية
 if (profile.role === 'rider') {
   await loadMyRides();
