@@ -3056,7 +3056,11 @@ if (appContent) {
 if (welcomeScreen) {
   welcomeScreen.style.display = 'none';
 }
-
+// عرض لوحة الإدارة
+if (profile.role === 'admin') {
+  adminDashboard.style.display = 'block';
+  return;
+}
 // تحميل سجل رحلات الراكب في الصفحة الرئيسية
 if (profile.role === 'rider') {
   await loadMyRides();
