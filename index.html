@@ -1410,13 +1410,54 @@ header {
     <h2 id="driverStatsAvailable">0</h2>
   </div>
 
-  <div class="card" style="text-align:center;border-right:4px solid #0d6efd;">
-    <div style="font-size:25px;">📡</div>
-    <p style="color:#667085;">حالة السائق</p>
-    <h2 id="driverStatsStatus" style="font-size:17px;">غير متاح</h2>
-  </div>
+  
+<div class="card" style="text-align:center;border-right:4px solid #0d6efd;">
+  <div style="font-size:25px;">📡</div>
+  <p style="color:#667085;">حالة السائق</p>
+  <h2 id="driverStatsStatus" style="font-size:17px;">غير متاح</h2>
+</div>
 
 </div>
+
+<!-- Driver Debt Section -->
+<div id="driverDebtSection" class="card" style="
+  margin:18px 0;
+  text-align:right;
+  border-right:4px solid #f59e0b;
+">
+  <h3 style="margin-bottom:15px;">💳 مديونية وِصلة</h3>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    <div>
+      <p style="color:#667085;">إجمالي العمولات</p>
+      <h3 id="driverDebtCommissions">0 جنيه</h3>
+    </div>
+
+    <div>
+      <p style="color:#667085;">إجمالي المدفوع</p>
+      <h3 id="driverDebtPaid">0 جنيه</h3>
+    </div>
+  </div>
+
+  <div style="background:#fff7e6;padding:15px;border-radius:12px;margin:15px 0;">
+    <p style="color:#667085;">المديونية الحالية</p>
+    <h2 id="driverDebtBalance" style="color:#d97706;">0 جنيه</h2>
+    <p style="font-size:13px;color:#667085;">الحد الأقصى المسموح: 300 جنيه</p>
+  </div>
+
+  <p id="driverDebtPending" style="color:#667085;">
+    طلبات السداد قيد المراجعة: 0 جنيه
+  </p>
+
+  <button
+    id="driverDebtPaymentButton"
+    class="main-btn"
+    onclick="openDriverDebtPayment()"
+    style="width:100%;margin-top:12px;">
+    تقديم طلب سداد
+  </button>
+</div>
+
   <hr style="margin:25px 0;border:0;border-top:1px solid #ddd;">
 
   <!-- الرحلة الحالية للسائق -->
