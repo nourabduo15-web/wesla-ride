@@ -3432,7 +3432,428 @@ async function reviewAdminDriverApplication(driverId, decision) {
 
   await loadAdminDriverApplications();
 }
-  
+ 
+// أدوات مساعدة لأقسام العقوبات والاعتراضات
+function adminEnforcementEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function adminEnforcementDate(value) {
+  if (!value) return 'غير محدد';
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime())
+    ? 'غير محدد'
+    : date.toLocaleString('ar-EG');
+}
+
+// تحميل المستخدمين المستهدفين بالعقوبات
+async function loadAdminEnforcementSection() {
+  const container = document.getElementById('adminEnforcementSection');
+  if (!container) return;
+
+  container.textContent = 'جارٍ تحميل الحسابات...';
+
+  const { data: profiles, error } = await supabaseClient
+    .from('profiles')
+    .select('id, full_name, phone, role')
+    .in('role', ['rider', 'driver'])
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('ADMIN ENFORCEMENT USERS ERROR:', error);
+    container.textContent = 'تعذر تحميل الحسابات.';
+    return;
+  }
+
+  if (!profiles || profiles.length === 0) {
+    container.textContent = 'لا توجد حسابات متاحة.';
+    return;
+  }
+
+  container.innerHTML = profiles.map(profile => `
+    <div class="card" style="margin:12px 0;padding:15px;text-align:right;">
+      <h4>${adminEnforcementEscape(profile.full_name || 'اسم غير مسجل')}</h4>
+      <p>الدور: ${profile.role === 'driver' ? 'سائق' : 'راكب'}</p>
+      <p>الهاتف: ${adminEnforcementEscape(profile.phone || 'غير مسجل')}</p>
+
+      <button
+        type="button"
+        class="admin-issue-enforcement"
+        data-user-id="${profile.id}"
+        style="background:#e67700;color:white;">
+        إصدار عقوبة
+      </button>
+    </div>
+  `).join('');
+
+  container.querySelectorAll('.admin-issue-enforcement')
+    .forEach(button => {
+      button.addEventListener('click', () => {
+        issueAdminAccountEnforcement(button.dataset.userId);
+      });
+    });
+}
+
+// إصدار عقوبة لحساب
+async function issueAdminAccountEnforcement(userId) {
+  const actionChoice = prompt(
+    'اختر نوع الإجراء:\n' +
+    '1 - إنذار\n' +
+    '2 - إيقاف مؤقت\n' +
+    '3 - إيقاف احترازي\n' +
+    '4 - حظر دائم'
+  );
+
+  if (actionChoice === null) return;
+
+  const actions = {
+    '1': 'warning',
+    '2': 'temporary_suspension',
+    '3': 'precautionary_suspension',
+    '4': 'permanent_ban'
+  };
+
+  const actionType = actions[actionChoice.trim()];
+
+  if (!actionType) {
+    alert('نوع الإجراء غير صحيح.');
+    return;
+  }
+
+  const severityChoice = prompt(
+    'اختر درجة المخالفة:\n' +
+    '1 - منخفضة\n' +
+    '2 - متوسطة\n' +
+    '3 - عالية\n' +
+    '4 - حرجة'
+  );
+
+  if (severityChoice === null) return;
+
+  const severities = {
+    '1': 'low',
+    '2': 'medium',
+    '3': 'high',
+    '4': 'critical'
+  };
+
+  const severity = severities[severityChoice.trim()];
+
+  if (!severity) {
+    alert('درجة المخالفة غير صحيحة.');
+    return;
+  }
+
+  const reason = prompt('اكتب سبب العقوبة:');
+
+  if (reason === null) return;
+
+  if (!reason.trim()) {
+    alert('يجب كتابة سبب العقوبة.');
+    return;
+  }
+
+  let endsAt = null;
+
+  if (
+    actionType === 'temporary_suspension' ||
+    actionType === 'precautionary_suspension'
+  ) {
+    const endInput = prompt(
+      'أدخل تاريخ ووقت انتهاء الإيقاف بصيغة:\n' +
+      '2027-01-15T18:00'
+    );
+
+    if (endInput === null) return;
+
+    const endDate = new Date(endInput);
+
+    if (
+      !endInput.trim() ||
+      Number.isNaN(endDate.getTime()) ||
+      endDate <= new Date()
+    ) {
+      alert('تاريخ الانتهاء غير صالح أو ليس في المستقبل.');
+      return;
+    }
+
+    endsAt = endDate.toISOString();
+  }
+
+  if (!confirm('هل أنت متأكد من إصدار هذه العقوبة؟')) return;
+
+  const { error } = await supabaseClient.rpc(
+    'issue_account_enforcement',
+    {
+      p_user_id: userId,
+      p_action_type: actionType,
+      p_severity: severity,
+      p_reason: reason.trim(),
+      p_evidence: [],
+      p_ends_at: endsAt
+    }
+  );
+
+  if (error) {
+    console.error('ISSUE ENFORCEMENT ERROR:', error);
+    alert('تعذر إصدار العقوبة: ' + error.message);
+    return;
+  }
+
+  alert('تم إصدار العقوبة بنجاح.');
+
+  await loadAdminEnforcementSection();
+  await loadAdminEnforcementHistory();
+}
+
+// تحميل سجل العقوبات
+async function loadAdminEnforcementHistory() {
+  const container = document.getElementById('adminEnforcementHistory');
+  if (!container) return;
+
+  container.textContent = 'جارٍ تحميل سجل العقوبات...';
+
+  const { data: records, error } = await supabaseClient
+    .from('account_enforcement')
+    .select(`
+      id,
+      user_id,
+      action_type,
+      severity,
+      reason,
+      starts_at,
+      ends_at,
+      status,
+      created_at
+    `)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('ADMIN ENFORCEMENT HISTORY ERROR:', error);
+    container.textContent = 'تعذر تحميل سجل العقوبات.';
+    return;
+  }
+
+  if (!records || records.length === 0) {
+    container.textContent = 'لا توجد عقوبات مسجلة حالياً.';
+    return;
+  }
+
+  const userIds = [...new Set(records.map(item => item.user_id))];
+
+  const { data: profiles, error: profilesError } = await supabaseClient
+    .from('profiles')
+    .select('id, full_name, phone, role')
+    .in('id', userIds);
+
+  if (profilesError) {
+    console.error('ENFORCEMENT PROFILES ERROR:', profilesError);
+    container.textContent = 'تعذر تحميل أسماء أصحاب العقوبات.';
+    return;
+  }
+
+  const profileMap = new Map(
+    (profiles || []).map(profile => [profile.id, profile])
+  );
+
+  const actionLabels = {
+    warning: 'إنذار',
+    temporary_suspension: 'إيقاف مؤقت',
+    precautionary_suspension: 'إيقاف احترازي',
+    permanent_ban: 'حظر دائم'
+  };
+
+  const severityLabels = {
+    low: 'منخفضة',
+    medium: 'متوسطة',
+    high: 'عالية',
+    critical: 'حرجة'
+  };
+
+  const statusLabels = {
+    active: 'سارية',
+    lifted: 'مرفوعة',
+    expired: 'منتهية',
+    cancelled: 'ملغاة'
+  };
+
+  container.innerHTML = records.map(record => {
+    const profile = profileMap.get(record.user_id) || {};
+
+    return `
+      <div class="card" style="margin:12px 0;padding:15px;text-align:right;">
+        <h4>${adminEnforcementEscape(profile.full_name || 'اسم غير مسجل')}</h4>
+        <p>الدور: ${profile.role === 'driver' ? 'سائق' : 'راكب'}</p>
+        <p>نوع الإجراء: ${adminEnforcementEscape(actionLabels[record.action_type] || record.action_type)}</p>
+        <p>الدرجة: ${adminEnforcementEscape(severityLabels[record.severity] || record.severity)}</p>
+        <p>السبب: ${adminEnforcementEscape(record.reason)}</p>
+        <p>الحالة: ${adminEnforcementEscape(statusLabels[record.status] || record.status)}</p>
+        <p>تاريخ البداية: ${adminEnforcementEscape(adminEnforcementDate(record.starts_at))}</p>
+        <p>تاريخ الانتهاء: ${adminEnforcementEscape(adminEnforcementDate(record.ends_at))}</p>
+        <p>تاريخ التسجيل: ${adminEnforcementEscape(adminEnforcementDate(record.created_at))}</p>
+      </div>
+    `;
+  }).join('');
+}
+
+// تحميل اعتراضات المستخدمين
+async function loadAdminAppeals() {
+  const container = document.getElementById('adminAppealsList');
+  if (!container) return;
+
+  container.textContent = 'جارٍ تحميل الاعتراضات...';
+
+  const { data: appeals, error } = await supabaseClient
+    .from('account_appeals')
+    .select(`
+      id,
+      enforcement_id,
+      user_id,
+      appeal_reason,
+      status,
+      admin_response,
+      created_at
+    `)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('ADMIN APPEALS ERROR:', error);
+    container.textContent = 'تعذر تحميل الاعتراضات.';
+    return;
+  }
+
+  if (!appeals || appeals.length === 0) {
+    container.textContent = 'لا توجد اعتراضات حالياً.';
+    return;
+  }
+
+  const userIds = [...new Set(appeals.map(item => item.user_id))];
+
+  const { data: profiles, error: profilesError } = await supabaseClient
+    .from('profiles')
+    .select('id, full_name, phone, role')
+    .in('id', userIds);
+
+  if (profilesError) {
+    console.error('APPEAL PROFILES ERROR:', profilesError);
+    container.textContent = 'تعذر تحميل بيانات أصحاب الاعتراضات.';
+    return;
+  }
+
+  const profileMap = new Map(
+    (profiles || []).map(profile => [profile.id, profile])
+  );
+
+  const appealStatusLabels = {
+    pending: 'بانتظار المراجعة',
+    accepted: 'مقبول',
+    rejected: 'مرفوض'
+  };
+
+  container.innerHTML = appeals.map(appeal => {
+    const profile = profileMap.get(appeal.user_id) || {};
+    const isPending = appeal.status === 'pending';
+
+    return `
+      <div class="card" style="margin:12px 0;padding:15px;text-align:right;">
+        <h4>${adminEnforcementEscape(profile.full_name || 'اسم غير مسجل')}</h4>
+        <p>الدور: ${profile.role === 'driver' ? 'سائق' : 'راكب'}</p>
+        <p>سبب الاعتراض: ${adminEnforcementEscape(appeal.appeal_reason)}</p>
+        <p>الحالة: ${adminEnforcementEscape(appealStatusLabels[appeal.status] || appeal.status)}</p>
+        <p>تاريخ التقديم: ${adminEnforcementEscape(adminEnforcementDate(appeal.created_at))}</p>
+
+        ${
+          appeal.admin_response
+            ? `<p>رد الإدارة: ${adminEnforcementEscape(appeal.admin_response)}</p>`
+            : ''
+        }
+
+        ${
+          isPending
+            ? `
+              <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+                <button
+                  type="button"
+                  class="admin-review-appeal"
+                  data-appeal-id="${appeal.id}"
+                  data-decision="accepted"
+                  style="background:#12b886;color:white;">
+                  قبول الاعتراض
+                </button>
+
+                <button
+                  type="button"
+                  class="admin-review-appeal"
+                  data-appeal-id="${appeal.id}"
+                  data-decision="rejected"
+                  style="background:#e03131;color:white;">
+                  رفض الاعتراض
+                </button>
+              </div>
+            `
+            : ''
+        }
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.admin-review-appeal')
+    .forEach(button => {
+      button.addEventListener('click', () => {
+        reviewAdminAccountAppeal(
+          button.dataset.appealId,
+          button.dataset.decision
+        );
+      });
+    });
+}
+
+// مراجعة اعتراض
+async function reviewAdminAccountAppeal(appealId, decision) {
+  const decisionText = decision === 'accepted'
+    ? 'قبول الاعتراض'
+    : 'رفض الاعتراض';
+
+  const response = prompt('اكتب رد الإدارة على الاعتراض:');
+
+  if (response === null) return;
+
+  if (!response.trim()) {
+    alert('يجب كتابة رد الإدارة.');
+    return;
+  }
+
+  if (!confirm(`هل أنت متأكد من ${decisionText}؟`)) return;
+
+  const { error } = await supabaseClient.rpc(
+    'review_account_appeal',
+    {
+      p_appeal_id: appealId,
+      p_decision: decision,
+      p_admin_response: response.trim()
+    }
+  );
+
+  if (error) {
+    console.error('REVIEW APPEAL ERROR:', error);
+    alert('تعذرت مراجعة الاعتراض: ' + error.message);
+    return;
+  }
+
+  alert('تمت مراجعة الاعتراض بنجاح.');
+
+  await loadAdminAppeals();
+  await loadAdminEnforcementHistory();
+}
+ 
 async function refreshUserInterface() {
   const welcomeScreen = document.getElementById('welcomeScreen');
   const appContent = document.getElementById('appContent');
