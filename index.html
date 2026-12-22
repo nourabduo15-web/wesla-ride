@@ -3929,8 +3929,14 @@ async function refreshUserInterface() {
 
     await loadAdminDriverApplications();
 await loadAdminRideStatistics();
+
+await Promise.all([
+  loadAdminEnforcementSection(),
+  loadAdminEnforcementHistory(),
+  loadAdminAppeals()
+]);
+
 return;
-}
   // واجهة الراكب
   if (profile.role === 'rider') {
     if (publicDriverReviews) publicDriverReviews.style.display = 'block';
