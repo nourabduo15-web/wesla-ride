@@ -3306,6 +3306,10 @@ if (profile.role === 'admin') {
   riderLocations.style.display = 'none';
   riderBooking.style.display = 'none';
 
+  if (publicDriverReviews) {
+    publicDriverReviews.style.display = 'none';
+  }
+
   adminDashboard.style.display = 'block';
 
   await loadAdminDriverApplications();
