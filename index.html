@@ -3507,9 +3507,9 @@ async function refreshUserInterface() {
     if (adminDashboard) adminDashboard.style.display = 'block';
 
     await loadAdminDriverApplications();
-    return;
-  }
-
+await loadAdminRideStatistics();
+return;
+}
   // واجهة الراكب
   if (profile.role === 'rider') {
     if (publicDriverReviews) publicDriverReviews.style.display = 'block';
