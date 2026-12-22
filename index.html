@@ -3248,7 +3248,17 @@ async function loadAdminRideStatistics() {
   const historyContainer = document.getElementById('adminRidesHistory');
 
   if (!statsContainer || !historyContainer) return;
+const { data: testSettings, error: testError } =
+  await supabaseClient
+    .from('app_settings')
+    .select('commission_rate, currency')
+    .limit(1)
+    .single();
 
+alert(JSON.stringify({
+  data: testSettings,
+  error: testError ? testError.message : null
+}));
 statsContainer.textContent = 'جارٍ تحميل الإحصائيات...';
 historyContainer.textContent = 'جارٍ تحميل الرحلات...';
 
