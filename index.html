@@ -1413,6 +1413,7 @@ let adminPageCurrentWrapper = null;
 let adminPageCurrentSection = null;
 let adminPageBackButton = null;
 
+
 function openAdminPage(sectionId) {
   const dashboard = document.getElementById('adminDashboard');
   const section = document.getElementById(sectionId);
@@ -1422,32 +1423,42 @@ function openAdminPage(sectionId) {
   const wrapper = section.closest('.admin-collapsible');
   if (!wrapper) return;
 
+  // إغلاق الصفحة الداخلية السابقة إن وجدت
   if (adminPageCurrentWrapper) {
     backToAdminDashboard();
   }
 
+  // حفظ حالة ظهور عناصر لوحة الإدارة
   adminPagePreviousDisplay = Array.from(dashboard.children).map(element => ({
-    element,
+    element: element,
     display: element.style.display
   }));
 
   adminPageCurrentWrapper = wrapper;
   adminPageCurrentSection = section;
 
-  dashboard.children.length &&
-    Array.from(dashboard.children).forEach(element => {
-      element.style.display = 'none';
-    });
+  // إخفاء جميع عناصر لوحة الإدارة
+  Array.from(dashboard.children).forEach(element => {
+    element.style.display = 'none';
+  });
 
+  // إظهار القسم المختار فقط
   wrapper.style.display = 'block';
   section.style.display = 'block';
 
+  // تنسيق صفحة القسم
+  wrapper.style.margin = '0';
+  wrapper.style.borderRadius = '16px';
+  wrapper.style.background = '#ffffff';
+  wrapper.style.padding = '18px';
+
+  // إنشاء زر الرجوع
   adminPageBackButton = document.createElement('button');
   adminPageBackButton.type = 'button';
   adminPageBackButton.className = 'main-btn';
   adminPageBackButton.textContent = '⬅️ العودة إلى لوحة الإدارة';
   adminPageBackButton.style.cssText =
-    'background:#101828;margin-bottom:20px;';
+    'background:#e9f7f1;color:#087f5b;border:1px solid #b7e4d2;margin-bottom:20px;padding:12px 18px;border-radius:10px;';
 
   adminPageBackButton.addEventListener('click', backToAdminDashboard);
 
