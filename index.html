@@ -1401,14 +1401,11 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 });
 
 
-function toggleAdminSection(sectionId) {
 // حالة الصفحة الداخلية
 window.adminPageState = null;
 
-
 // فتح صفحة القسم
 function toggleAdminSection(sectionId) {
-
   const section = document.getElementById(sectionId);
   const dashboard = document.getElementById('adminDashboard');
   const internalPage = document.getElementById('adminInternalPage');
@@ -1416,6 +1413,7 @@ function toggleAdminSection(sectionId) {
   const pageContent = document.getElementById('adminInternalPageContent');
 
   if (!section || !dashboard || !internalPage || !pageTitle || !pageContent) {
+    console.error('ADMIN PAGE ELEMENT NOT FOUND:', sectionId);
     return;
   }
 
@@ -1439,47 +1437,41 @@ function toggleAdminSection(sectionId) {
   };
 
   pageTitle.textContent = titles[sectionId];
-
-  pageContent.appendChild(section);
+  pageContent.replaceChildren(section);
 
   section.style.display = 'block';
-
   dashboard.style.display = 'none';
   internalPage.style.display = 'block';
 
   window.scrollTo(0, 0);
 }
 
-
 // العودة إلى لوحة الإدارة
 function backToAdminDashboard() {
-
   const dashboard = document.getElementById('adminDashboard');
   const internalPage = document.getElementById('adminInternalPage');
-
+  const pageContent = document.getElementById('adminInternalPageContent');
   const state = window.adminPageState;
 
-  if (!state || !dashboard || !internalPage) return;
+  if (!state || !dashboard || !internalPage || !pageContent) return;
 
   if (state.nextSibling &&
       state.nextSibling.parentNode === state.parent) {
-
     state.parent.insertBefore(state.section, state.nextSibling);
-
   } else {
-
     state.parent.appendChild(state.section);
   }
 
   state.section.style.display = state.originalDisplay;
 
+  pageContent.replaceChildren();
   internalPage.style.display = 'none';
   dashboard.style.display = 'block';
 
   window.adminPageState = null;
-
   window.scrollTo(0, 0);
 }
+
 
 // حساب مسافة الطريق ومدة الرحلة باستخدام OSRM
 async function getRoadRoute(pickup, destination) {
