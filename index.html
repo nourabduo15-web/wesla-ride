@@ -1465,17 +1465,32 @@ function openAdminPage(sectionId) {
   wrapper.insertBefore(adminPageBackButton, wrapper.firstChild);
 }
 
+
 function backToAdminDashboard() {
   if (!adminPageCurrentWrapper) return;
 
+  // إزالة زر الرجوع
   if (adminPageBackButton) {
     adminPageBackButton.remove();
   }
 
+  // إعادة تنسيق القسم إلى حالته الأصلية
+  adminPageCurrentWrapper.style.margin = '';
+  adminPageCurrentWrapper.style.borderRadius = '';
+  adminPageCurrentWrapper.style.background = '';
+  adminPageCurrentWrapper.style.padding = '';
+
+  // إخفاء محتوى القسم المفتوح
+  if (adminPageCurrentSection) {
+    adminPageCurrentSection.style.display = 'none';
+  }
+
+  // إعادة إظهار لوحة الإدارة كما كانت
   adminPagePreviousDisplay.forEach(item => {
     item.element.style.display = item.display;
   });
 
+  // تصفير بيانات الصفحة الداخلية
   adminPageCurrentWrapper = null;
   adminPageCurrentSection = null;
   adminPageBackButton = null;
