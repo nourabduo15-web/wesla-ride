@@ -3300,6 +3300,11 @@ if (welcomeScreen) {
 }
 // عرض لوحة الإدارة
 if (profile.role === 'admin') {
+
+  driverHome.style.display = 'none';
+  riderLocations.style.display = 'none';
+  riderBooking.style.display = 'none';
+
   adminDashboard.style.display = 'block';
 
   await loadAdminDriverApplications();
