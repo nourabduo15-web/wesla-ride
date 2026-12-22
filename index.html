@@ -1460,6 +1460,69 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
 // تحميل حدود محافظة الإسكندرية
 let alexandriaBoundaryLayer = null;
 
+let adminPagePreviousDisplay = [];
+let adminPageCurrentWrapper = null;
+let adminPageCurrentSection = null;
+let adminPageBackButton = null;
+
+function openAdminPage(sectionId) {
+  const dashboard = document.getElementById('adminDashboard');
+  const section = document.getElementById(sectionId);
+
+  if (!dashboard || !section) return;
+
+  const wrapper = section.closest('.admin-collapsible');
+  if (!wrapper) return;
+
+  if (adminPageCurrentWrapper) {
+    backToAdminDashboard();
+  }
+
+  adminPagePreviousDisplay = Array.from(dashboard.children).map(element => ({
+    element,
+    display: element.style.display
+  }));
+
+  adminPageCurrentWrapper = wrapper;
+  adminPageCurrentSection = section;
+
+  dashboard.children.length &&
+    Array.from(dashboard.children).forEach(element => {
+      element.style.display = 'none';
+    });
+
+  wrapper.style.display = 'block';
+  section.style.display = 'block';
+
+  adminPageBackButton = document.createElement('button');
+  adminPageBackButton.type = 'button';
+  adminPageBackButton.className = 'main-btn';
+  adminPageBackButton.textContent = '⬅️ العودة إلى لوحة الإدارة';
+  adminPageBackButton.style.cssText =
+    'background:#101828;margin-bottom:20px;';
+
+  adminPageBackButton.addEventListener('click', backToAdminDashboard);
+
+  wrapper.insertBefore(adminPageBackButton, wrapper.firstChild);
+}
+
+function backToAdminDashboard() {
+  if (!adminPageCurrentWrapper) return;
+
+  if (adminPageBackButton) {
+    adminPageBackButton.remove();
+  }
+
+  adminPagePreviousDisplay.forEach(item => {
+    item.element.style.display = item.display;
+  });
+
+  adminPageCurrentWrapper = null;
+  adminPageCurrentSection = null;
+  adminPageBackButton = null;
+  adminPagePreviousDisplay = [];
+}
+
 async function loadAlexandriaBoundary() {
   try {
     const response = await fetch(
