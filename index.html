@@ -2036,6 +2036,10 @@ function openAdminPage(sectionId) {
   adminPageBackButton.addEventListener('click', backToAdminDashboard);
 
   wrapper.insertBefore(adminPageBackButton, wrapper.firstChild);
+    // تحميل مديونية السائقين عند فتح القسم
+  if (sectionId === 'adminDriverDebtSection') {
+    loadAdminDriverDebtDetails();
+  }
 }
 
 
@@ -2069,7 +2073,131 @@ function backToAdminDashboard() {
   adminPageBackButton = null;
   adminPagePreviousDisplay = [];
 }
+// تحميل مديونية السائقين وطلبات السداد للإدارة
+async function loadAdminDriverDebtDetails() {
+  const container = document.getElementById('adminDriverDebtSection');
 
+  if (!container) return;
+
+  container.innerHTML = '<p>جارٍ تحميل بيانات المديونية...</p>';
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      'get_admin_driver_debt_details'
+    );
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      container.innerHTML = '<p>لا توجد بيانات للسائقين.</p>';
+      return;
+    }
+
+    const drivers = {};
+
+    data.forEach(item => {
+      if (!drivers[item.driver_id]) {
+        drivers[item.driver_id] = {
+          ...item,
+          payments: []
+        };
+      }
+
+      if (item.payment_id) {
+        drivers[item.driver_id].payments.push(item);
+      }
+    });
+
+    container.innerHTML = Object.values(drivers).map(driver => `
+      <div class="card" style="margin:15px 0;text-align:right;">
+        <h3>🚗 ${driver.driver_name || 'سائق بدون اسم'}</h3>
+
+        <p>📞 الهاتف: ${driver.driver_phone || 'غير مسجل'}</p>
+        <p>إجمالي العمولات: ${Number(driver.total_commissions).toFixed(2)} جنيه</p>
+        <p>إجمالي المدفوع: ${Number(driver.total_paid).toFixed(2)} جنيه</p>
+
+        <p style="color:#d97706;font-weight:bold;">
+          المديونية الحالية: ${Number(driver.current_debt).toFixed(2)} جنيه
+        </p>
+
+        <p>طلبات السداد المعلقة:
+          ${Number(driver.pending_payments).toFixed(2)} جنيه
+        </p>
+
+        <hr>
+
+        <h4>📨 طلبات السداد المعلقة</h4>
+
+        ${driver.payments.length ? driver.payments.map(payment => `
+          <div style="background:#f8fafc;padding:12px;border-radius:10px;margin:10px 0;">
+            <p>المبلغ: ${Number(payment.payment_amount).toFixed(2)} جنيه</p>
+            <p>الطريقة: ${payment.payment_method || 'غير محددة'}</p>
+            <p>المرجع: ${payment.payment_reference || 'لا يوجد'}</p>
+            <p>ملاحظة: ${payment.payment_note || 'لا توجد'}</p>
+            <p>التاريخ: ${new Date(payment.payment_created_at).toLocaleString('ar-EG')}</p>
+
+            <button class="main-btn"
+              onclick="reviewAdminDriverDebtPayment('${payment.payment_id}', true)">
+              اعتماد السداد
+            </button>
+
+            <button class="main-btn"
+              style="background:#dc2626;"
+              onclick="reviewAdminDriverDebtPayment('${payment.payment_id}', false)">
+              رفض الطلب
+            </button>
+          </div>
+        `).join('') : '<p>لا توجد طلبات سداد معلقة.</p>'}
+      </div>
+    `).join('');
+
+  } catch (error) {
+    console.error('ADMIN DRIVER DEBT ERROR:', error);
+    container.innerHTML =
+      '<p style="color:red;">تعذر تحميل بيانات المديونية: ' +
+      error.message + '</p>';
+  }
+}
+  // اعتماد أو رفض طلب سداد مديونية السائق
+async function reviewAdminDriverDebtPayment(paymentId, approve) {
+  const action = approve ? 'اعتماد' : 'رفض';
+
+  const note = prompt(
+    'اكتب سبب ' + action + ' طلب السداد:'
+  );
+
+  if (note === null) return;
+
+  if (!note.trim()) {
+    alert('يجب كتابة السبب.');
+    return;
+  }
+
+  if (!confirm('هل أنت متأكد من ' + action + ' طلب السداد؟')) {
+    return;
+  }
+
+  try {
+    const { error } = await supabaseClient.rpc(
+      'review_driver_debt_payment',
+      {
+        p_payment_id: paymentId,
+        p_approve: approve,
+        p_note: note.trim()
+      }
+    );
+
+    if (error) throw error;
+
+    alert('تم ' + action + ' طلب السداد بنجاح.');
+
+    await loadAdminDriverDebtDetails();
+
+  } catch (error) {
+    console.error('REVIEW DRIVER DEBT PAYMENT ERROR:', error);
+    alert('تعذر تنفيذ العملية: ' + error.message);
+  }
+}
 async function loadAlexandriaBoundary() {
   try {
     const response = await fetch(
