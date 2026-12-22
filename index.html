@@ -3398,73 +3398,7 @@ async function loadAdminRideStatistics() {
         "'": '&#39;'
       })[char]);
 
-    // عرض آخر 50 رحلة
-    const { data: rides, error: ridesError } =
-      await supabaseClient
-        .from('rides')
-        .select(`
-          id,
-          pickup_address,
-          destination_address,
-          estimated_fare,
-          final_fare,
-          status,
-          car_type,
-          created_at
-        `)
-        .order('created_at', { ascending: false })
-        .limit(50);
 
-    if (ridesError) throw ridesError;
-
-    if (!rides || rides.length === 0) {
-      historyContainer.textContent = 'لا توجد رحلات مسجلة حالياً.';
-      return;
-    }
-
-    historyContainer.innerHTML = rides.map(ride => {
-      const fare = Number(
-        ride.final_fare ?? ride.estimated_fare ?? 0
-      );
-
-      const date = ride.created_at
-        ? new Date(ride.created_at).toLocaleString('ar-EG')
-        : 'غير محدد';
-
-      return `
-        <div class="card"
-             style="margin:12px 0;padding:14px;text-align:right;">
-
-          <h4>🚕 رحلة ${escapeHTML(ride.id.slice(0, 8))}</h4>
-
-          <p>من: ${escapeHTML(ride.pickup_address)}</p>
-
-          <p>إلى: ${escapeHTML(ride.destination_address)}</p>
-
-          <p>نوع السيارة: ${escapeHTML(ride.car_type)}</p>
-
-          <p>الأجرة: ${formatMoney(fare)}</p>
-
-          <p>الحالة:
-            ${escapeHTML(statusLabels[ride.status] || ride.status)}
-          </p>
-
-          <p>التاريخ: ${escapeHTML(date)}</p>
-
-        </div>
-      `;
-    }).join('');
-
-  } catch (error) {
-    console.error('ADMIN RIDE STATISTICS ERROR:', error);
-
-    statsContainer.textContent =
-      'تعذر تحميل إحصائيات الرحلات.';
-
-    historyContainer.textContent =
-      'تعذر تحميل سجل الرحلات.';
-  }
-}
 
 // اعتماد أو رفض طلب السائق
 async function reviewAdminDriverApplication(driverId, decision) {
