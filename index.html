@@ -1002,28 +1002,34 @@ footer {
   </div>
 
   <!-- سجل الرحلات -->
-  <div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
-    <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminRidesHistory')">
-      🚕 سجل رحلات وِصلة
-      <span id="arrow_adminRidesHistory">▼</span>
-    </h3>
+<div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
 
-    <div id="adminRidesHistory" style="display:none;">
-      <p>جارٍ تحميل سجل الرحلات...</p>
-    </div>
+  <h3 class="admin-section-toggle"
+      onclick="openAdminPage('adminRidesHistory')">
+    🚕 سجل رحلات وِصلة
+    <span>←</span>
+  </h3>
+
+  <div id="adminRidesHistory" style="display:none;">
+    <p>جارٍ تحميل سجل الرحلات...</p>
   </div>
 
-  <!-- طلبات تسجيل السائقين -->
-  <div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
-    <h3 class="admin-section-toggle" onclick="toggleAdminSection('adminDriverApplications')">
-      🚗 طلبات تسجيل السائقين
-      <span id="arrow_adminDriverApplications">▼</span>
-    </h3>
+</div>
 
-    <div id="adminDriverApplications" style="display:none;">
-      <p>جارٍ تحميل طلبات السائقين...</p>
-    </div>
+<!-- طلبات تسجيل السائقين -->
+<div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
+
+  <h3 class="admin-section-toggle"
+      onclick="openAdminPage('adminDriverApplications')">
+    🚗 طلبات تسجيل السائقين
+    <span>←</span>
+  </h3>
+
+  <div id="adminDriverApplications" style="display:none;">
+    <p>جارٍ تحميل طلبات السائقين...</p>
   </div>
+
+</div>
 
   <!-- إدارة المخالفات والعقوبات -->
   <div class="card admin-collapsible" style="margin-top:20px;text-align:right;">
