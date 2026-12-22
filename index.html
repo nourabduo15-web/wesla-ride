@@ -2434,6 +2434,7 @@ async function showAccount() {
 }
 
 
+
 async function loadMyEnforcementHistory() {
   const section = document.getElementById('myEnforcementSection');
   const list = document.getElementById('myEnforcementList');
@@ -2453,7 +2454,7 @@ async function loadMyEnforcementHistory() {
   }
 
   if (!data || data.length === 0) {
-    list.textContent = 'لا توجد مخالفات أو عقوبات على حسابك حالياً.';
+    section.style.display = 'none';
     return;
   }
 
@@ -2487,7 +2488,7 @@ async function loadMyEnforcementHistory() {
       : date.toLocaleString('ar-EG');
   }
 
-  data.forEach(item => {
+  function createCard(item) {
     const card = document.createElement('div');
 
     card.style.cssText = `
@@ -2529,9 +2530,61 @@ async function loadMyEnforcementHistory() {
       card.appendChild(line);
     });
 
-    list.appendChild(card);
+    return card;
+  }
+
+  const activeRecords = data.filter(
+    item => item.status === 'active'
+  );
+
+  const oldRecords = data.filter(
+    item => item.status !== 'active'
+  );
+
+  // عرض العقوبات السارية فقط بالتفاصيل
+  activeRecords.forEach(item => {
+    list.appendChild(createCard(item));
   });
+
+  // سجل صغير للعقوبات السابقة
+  if (oldRecords.length > 0) {
+    const history = document.createElement('details');
+
+    history.style.cssText = `
+      margin-top:12px;
+      padding:10px;
+      background:#f8fafc;
+      border:1px solid #ddd;
+      border-radius:8px;
+    `;
+
+    const summary = document.createElement('summary');
+    summary.style.cssText = `
+      cursor:pointer;
+      font-weight:bold;
+      color:#475569;
+    `;
+
+    summary.textContent =
+      activeRecords.length > 0
+        ? '📋 عرض سجل العقوبات السابقة'
+        : '✓ لا توجد عقوبات سارية — عرض سجل العقوبات السابقة';
+
+    history.appendChild(summary);
+
+    oldRecords.forEach(item => {
+      history.appendChild(createCard(item));
+    });
+
+    list.appendChild(history);
+  }
+
+  // إخفاء القسم بالكامل إذا لم توجد عقوبات سارية أو سابقة
+  if (activeRecords.length === 0 && oldRecords.length === 0) {
+    section.style.display = 'none';
+  }
 }
+
 
 async function saveProfilePhone() {
   const input = document.getElementById('profilePhoneInput');
