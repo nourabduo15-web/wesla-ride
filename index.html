@@ -3398,127 +3398,159 @@ try {
         "'": '&#39;'
             })[char]);
 
-    // جلب آخر 50 رحلة لعرضها في لوحة الإدارة
-    try {
-      const { data: rides, error: ridesError } = await supabaseClient
-        .from('rides')
-        .select(`
-          id,
-          rider_id,
-          driver_id,
-          pickup_address,
-          destination_address,
-          estimated_fare,
-          final_fare,
-          status,
-          car_type,
-          created_at
-        `)
-        .order('created_at', { ascending: false })
-        .limit(50);
+    // جلب جميع الرحلات
+    const { data: rides, error: ridesError } = await supabaseClient
+      .from('rides')
+      .select(`
+        id, rider_id, driver_id,
+        pickup_address, destination_address,
+        estimated_fare, final_fare,
+        status, car_type, created_at
+      `)
+      .order('created_at', { ascending: false });
 
-      if (ridesError) throw ridesError;
+    if (ridesError) throw ridesError;
 
-      // جلب أسماء أصحاب الرحلات والسائقين
-      const userIds = [...new Set(
-        (rides || []).flatMap(ride =>
-          [ride.rider_id, ride.driver_id].filter(Boolean)
-        )
-      )];
+    const userIds = [...new Set(
+      (rides || []).flatMap(r =>
+        [r.rider_id, r.driver_id].filter(Boolean)
+      )
+    )];
 
-      let profilesMap = {};
+    let profilesMap = {};
 
-      if (userIds.length > 0) {
-        const { data: profiles, error: profilesError } =
-          await supabaseClient
-            .from('profiles')
-            .select('id, full_name')
-            .in('id', userIds);
+    if (userIds.length) {
+      const { data: profiles, error } = await supabaseClient
+        .from('profiles')
+        .select('id, full_name')
+        .in('id', userIds);
 
-        if (profilesError) throw profilesError;
+      if (error) throw error;
 
-        profilesMap = Object.fromEntries(
-          (profiles || []).map(profile => [
-            profile.id,
-            profile.full_name
-          ])
-        );
+      profilesMap = Object.fromEntries(
+        profiles.map(p => [p.id, p.full_name])
+      );
+    }
+
+    historyContainer.innerHTML = `
+      <div style="display:grid;gap:12px">
+        <input id="adminRideSearch"
+          placeholder="ابحث باسم الراكب أو السائق أو رقم الرحلة"
+          style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px">
+
+        <div id="adminRideFilters" style="display:flex;gap:7px;flex-wrap:wrap">
+          <button data-status="all">الكل</button>
+          <button data-status="completed">مكتملة</button>
+          <button data-status="cancelled">ملغاة</button>
+          <button data-status="active">نشطة</button>
+        </div>
+
+        <div id="adminRideResults"></div>
+        <p id="adminRideCount"></p>
+      </div>
+    `;
+
+    const search = document.getElementById('adminRideSearch');
+    const filters = document.getElementById('adminRideFilters');
+    const results = document.getElementById('adminRideResults');
+    const count = document.getElementById('adminRideCount');
+
+    let selectedStatus = 'all';
+
+    function renderRides() {
+      const query = search.value.trim().toLowerCase();
+
+      const filtered = (rides || []).filter(ride => {
+        const rider = profilesMap[ride.rider_id] || '';
+        const driver = profilesMap[ride.driver_id] || '';
+
+        const matchesStatus =
+          selectedStatus === 'all' ||
+          (selectedStatus === 'active'
+            ? ['requested','accepted','arrived','in_progress'].includes(ride.status)
+            : ride.status === selectedStatus);
+
+        const text = [
+          ride.id, rider, driver,
+          ride.pickup_address, ride.destination_address
+        ].join(' ').toLowerCase();
+
+        return matchesStatus && text.includes(query);
+      });
+
+      count.textContent = `عدد الرحلات: ${filtered.length}`;
+
+      if (!filtered.length) {
+        results.innerHTML = '<p>لا توجد رحلات مطابقة.</p>';
+        return;
       }
 
-      if (!rides || rides.length === 0) {
-        historyContainer.textContent = 'لا توجد رحلات مسجلة حالياً.';
-      } else {
-        historyContainer.innerHTML = rides.map(ride => {
-          const fare = Number(
-            ride.final_fare ?? ride.estimated_fare ?? 0
-          );
+      results.innerHTML = filtered.map(ride => {
+        const statusColors = {
+          completed: '#12b886',
+          cancelled: '#e03131',
+          requested: '#d97706',
+          accepted: '#2563eb',
+          arrived: '#2563eb',
+          in_progress: '#2563eb'
+        };
 
-          const date = ride.created_at
-            ? new Date(ride.created_at).toLocaleString('ar-EG')
-            : 'غير متوفر';
+        const fare = Number(ride.final_fare ?? ride.estimated_fare ?? 0);
 
-          return `
-            <div class="card" style="
-              margin-bottom:12px;
-              padding:15px;
-              text-align:right;
-              border-radius:12px;
-            ">
-              <h4>رحلة رقم: ${escapeHTML(ride.id.slice(0, 8))}</h4>
+        return `
+          <details style="border:1px solid #e4e7ec;border-radius:12px;padding:12px;margin-bottom:9px">
+            <summary style="cursor:pointer;list-style:none">
+              <div style="display:flex;justify-content:space-between;gap:8px">
+                <strong>#${escapeHTML(ride.id.slice(0,8))}</strong>
+                <strong style="color:${statusColors[ride.status] || '#667085'}">
+                  ${escapeHTML(statusLabels[ride.status] || ride.status)}
+                </strong>
+              </div>
 
-              <p>
-                <strong>الراكب:</strong>
-                ${escapeHTML(profilesMap[ride.rider_id] || 'غير معروف')}
-              </p>
-
-              <p>
-                <strong>السائق:</strong>
-                ${escapeHTML(
-                  ride.driver_id
-                    ? profilesMap[ride.driver_id] || 'غير معروف'
-                    : 'لم يتم تعيين سائق'
-                )}
-              </p>
-
-              <p>
-                <strong>من:</strong>
+              <p style="font-size:13px">
                 ${escapeHTML(ride.pickup_address || 'غير محدد')}
-              </p>
-
-              <p>
-                <strong>إلى:</strong>
+                ←
                 ${escapeHTML(ride.destination_address || 'غير محدد')}
               </p>
 
-              <p>
-                <strong>نوع السيارة:</strong>
-                ${escapeHTML(ride.car_type || 'غير محدد')}
-              </p>
+              <div style="display:flex;justify-content:space-between;font-size:13px">
+                <span>${escapeHTML(profilesMap[ride.rider_id] || 'غير معروف')}</span>
+                <strong>${escapeHTML(formatMoney(fare))}</strong>
+              </div>
+            </summary>
 
-              <p>
-                <strong>الحالة:</strong>
-                ${escapeHTML(statusLabels[ride.status] || ride.status)}
-              </p>
-
-              <p>
-                <strong>قيمة الرحلة:</strong>
-                ${escapeHTML(formatMoney(fare))}
-              </p>
-
-              <p>
-                <strong>التاريخ:</strong>
-                ${escapeHTML(date)}
-              </p>
-            </div>
-          `;
-        }).join('');
-      }
-
-    } catch (historyError) {
-      console.error('ADMIN RIDE HISTORY ERROR:', historyError);
-      historyContainer.textContent =
-        'تعذر تحميل سجل الرحلات: ' + historyError.message;
+            <hr>
+            <p>الراكب: ${escapeHTML(profilesMap[ride.rider_id] || 'غير معروف')}</p>
+            <p>السائق: ${escapeHTML(profilesMap[ride.driver_id] || 'لم يتم تعيين سائق')}</p>
+            <p>نوع السيارة: ${escapeHTML(ride.car_type || 'غير محدد')}</p>
+            <p>التاريخ: ${escapeHTML(ride.created_at ? new Date(ride.created_at).toLocaleString('ar-EG') : 'غير متوفر')}</p>
+            <p>رقم الرحلة: ${escapeHTML(ride.id)}</p>
+          </details>
+        `;
+      }).join('');
     }
+
+    search.addEventListener('input', renderRides);
+
+    filters.addEventListener('click', event => {
+      const button = event.target.closest('button[data-status]');
+      if (!button) return;
+
+      selectedStatus = button.dataset.status;
+
+      filters.querySelectorAll('button').forEach(btn => {
+        btn.style.background = btn === button ? '#12b886' : '#f2f4f7';
+        btn.style.color = btn === button ? '#fff' : '#344054';
+        btn.style.border = 'none';
+        btn.style.padding = '9px 13px';
+        btn.style.borderRadius = '8px';
+      });
+
+      renderRides();
+    });
+
+    filters.querySelector('[data-status="all"]').click();
+
 
   } catch (error) {
     console.error('ADMIN RIDE STATISTICS ERROR:', error);
