@@ -3255,8 +3255,16 @@ async function loadAdminRideStatistics() {
   try {
 
     const { data: adminCheck, error: adminCheckError } =
-      await supabaseClient.rpc('is_admin');
+  await supabaseClient.rpc('is_admin');
 
+statsContainer.textContent =
+  'اختبار المدير: ' +
+  JSON.stringify({
+    result: adminCheck,
+    error: adminCheckError?.message || null
+  });
+
+return;
     console.log('ADMIN CHECK:', adminCheck);
     console.log('ADMIN CHECK ERROR:', adminCheckError);
 statsContainer.innerHTML = `
