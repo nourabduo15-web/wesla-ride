@@ -992,6 +992,132 @@ header {
   }
 }
 
+/* ===== WESLA LOCATION CARD - FINAL DESIGN ===== */
+
+#riderLocationsCard {
+  direction: rtl;
+  text-align: right;
+  background: #fff;
+  border: 1px solid #e8edf2;
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: 0 8px 26px rgba(16,24,40,.055);
+}
+
+#riderLocationsCard .section-title {
+  color: #101828;
+  font-size: 21px;
+  font-weight: 800;
+  margin-bottom: 20px;
+}
+
+#riderLocationsCard .location-label {
+  display: block;
+  color: #344054;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 12px 3px 8px;
+}
+
+#riderLocationsCard .location-input {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 13px 16px;
+  border: 1px solid #e4e9ef;
+  border-radius: 15px;
+  background: #f7f9fb;
+  color: #101828;
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  transition: .2s ease;
+}
+
+#riderLocationsCard .location-input:focus {
+  outline: none;
+  background: #fff;
+  border-color: #12b886;
+  box-shadow: 0 0 0 3px rgba(18,184,134,.10);
+}
+
+/* أزرار البطاقة */
+#riderLocationsCard > button.menu {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  min-height: 49px;
+  box-sizing: border-box;
+  margin: 9px 0 12px !important;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 15px;
+  color: #fff !important;
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+  box-shadow: 0 4px 12px rgba(16,24,40,.10);
+}
+
+/* البحث عن الانطلاق والوجهة */
+#riderLocationsCard > button.menu[onclick*="searchAddress"] {
+  background: linear-gradient(135deg,#12b886,#087f5b) !important;
+}
+
+/* تحديد الموقع الحالي */
+#riderLocationsCard > button.menu[onclick*="getMyLocation"] {
+  background: #101828 !important;
+}
+
+/* اختيار النقاط من الخريطة */
+#riderLocationsCard > button.menu[onclick*="startPicking"] {
+  background: #eefaf5 !important;
+  color: #087f5b !important;
+  border: 1px solid #ccefe0;
+  box-shadow: none;
+}
+
+/* تأثير الضغط */
+#riderLocationsCard > button.menu:active {
+  transform: scale(.98);
+}
+
+/* الخريطة */
+#riderLocationsCard #map {
+  display: block;
+  width: 100%;
+  height: 260px;
+  margin-top: 14px;
+  border: 1px solid #e5ebf0;
+  border-radius: 19px;
+  overflow: hidden;
+}
+
+/* الهاتف */
+@media(max-width:480px) {
+  #riderLocationsCard {
+    padding: 15px;
+    border-radius: 21px;
+  }
+
+  #riderLocationsCard .section-title {
+    font-size: 19px;
+  }
+
+  #riderLocationsCard > button.menu {
+    min-height: 48px;
+    font-size: 13px;
+  }
+
+  #riderLocationsCard #map {
+    height: 235px;
+  }
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
