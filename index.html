@@ -3982,7 +3982,13 @@ async function loadAdminEnforcementHistory() {
         <p>نوع الإجراء: ${adminEnforcementEscape(actionLabels[record.action_type] || record.action_type)}</p>
         <p>الدرجة: ${adminEnforcementEscape(severityLabels[record.severity] || record.severity)}</p>
         <p>السبب: ${adminEnforcementEscape(record.reason)}</p>
-        <p>الحالة: ${adminEnforcementEscape(statusLabels[record.status] || record.status)}</p>
+        <p>الحالة: ${adminEnforcementEscape(
+  record.status === 'active' &&
+  record.ends_at &&
+  new Date(record.ends_at) <= new Date()
+    ? 'منتهية'
+    : (statusLabels[record.status] || record.status)
+)}</p>
         <p>تاريخ البداية: ${adminEnforcementEscape(adminEnforcementDate(record.starts_at))}</p>
         <p>تاريخ الانتهاء: ${adminEnforcementEscape(adminEnforcementDate(record.ends_at))}</p>
         <p>تاريخ التسجيل: ${adminEnforcementEscape(adminEnforcementDate(record.created_at))}</p>
