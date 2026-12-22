@@ -2426,7 +2426,10 @@ async function showAccount() {
       'حسابك كسائق، يمكنك متابعة حالة الاعتماد من لوحة السائق.';
   }
 
-  accountForm.style.display = 'none';
+    accountForm.style.display = 'none';
+
+  await loadMyEnforcementHistory();
+
   loggedInInfo.style.display = 'block';
 }
 
