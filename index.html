@@ -959,6 +959,39 @@ header {
   }
 }
  
+/* ===== FIX LOCATION BUTTONS LAYOUT ===== */
+
+#riderLocationsCard > button.menu {
+  display: inline-flex !important;
+  width: auto !important;
+  max-width: 100%;
+  min-height: 48px;
+  margin: 7px 3px !important;
+  padding: 11px 15px;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+  vertical-align: middle;
+  font-size: 13px;
+  border-radius: 15px;
+}
+
+#riderLocationsCard {
+  text-align: right;
+}
+
+#riderLocationsCard #map {
+  width: 100%;
+  margin-top: 12px;
+}
+
+@media(max-width:480px) {
+  #riderLocationsCard > button.menu {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+}
+
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
