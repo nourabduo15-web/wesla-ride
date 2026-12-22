@@ -3249,35 +3249,11 @@ async function loadAdminRideStatistics() {
 
   if (!statsContainer || !historyContainer) return;
 
-  statsContainer.textContent = 'جارٍ تحميل الإحصائيات...';
-  historyContainer.textContent = 'جارٍ تحميل الرحلات...';
+statsContainer.textContent = 'جارٍ تحميل الإحصائيات...';
+historyContainer.textContent = 'جارٍ تحميل الرحلات...';
 
-  try {
+try {
 
-    const { data: adminCheck, error: adminCheckError } =
-  await supabaseClient.rpc('is_admin');
-
-statsContainer.textContent =
-  'اختبار المدير: ' +
-  JSON.stringify({
-    result: adminCheck,
-    error: adminCheckError?.message || null
-  });
-
-return;
-    console.log('ADMIN CHECK:', adminCheck);
-    console.log('ADMIN CHECK ERROR:', adminCheckError);
-statsContainer.innerHTML = `
-  <div class="card" style="padding:15px;direction:rtl;">
-    <h3>اختبار صلاحيات المدير</h3>
-    <p>نتيجة الصلاحية: ${adminCheck === true ? 'مدير' : 'ليس مديراً'}</p>
-    <p>تفاصيل الخطأ: ${
-      adminCheckError
-        ? String(adminCheckError.message)
-        : 'لا يوجد خطأ'
-    }</p>
-  </div>
-`;
     // قراءة نسبة العمولة والعملة
     const { data: settings, error: settingsError } =
       await supabaseClient
