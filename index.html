@@ -3242,6 +3242,230 @@ async function loadAdminDriverApplications() {
 }
 
 
+// تحميل إحصائيات الرحلات والأرباح وسجل الرحلات
+async function loadAdminRideStatistics() {
+  const statsContainer = document.getElementById('adminRideStatistics');
+  const historyContainer = document.getElementById('adminRidesHistory');
+
+  if (!statsContainer || !historyContainer) return;
+
+  statsContainer.textContent = 'جارٍ تحميل الإحصائيات...';
+  historyContainer.textContent = 'جارٍ تحميل الرحلات...';
+
+  try {
+    // قراءة نسبة العمولة والعملة
+    const { data: settings, error: settingsError } =
+      await supabaseClient
+        .from('app_settings')
+        .select('commission_rate, currency')
+        .limit(1)
+        .single();
+
+    if (settingsError) throw settingsError;
+
+    const commissionRate = Number(settings.commission_rate || 0);
+    const currency = settings.currency || 'EGP';
+
+    // حساب عدد الرحلات حسب الحالة
+    const getCount = async status => {
+      const { count, error } = await supabaseClient
+        .from('rides')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', status);
+
+      if (error) throw error;
+      return count || 0;
+    };
+
+    const [
+      totalResult,
+      requested,
+      accepted,
+      arrived,
+      inProgress,
+      completed,
+      cancelled
+    ] = await Promise.all([
+      supabaseClient
+        .from('rides')
+        .select('id', { count: 'exact', head: true }),
+      getCount('requested'),
+      getCount('accepted'),
+      getCount('arrived'),
+      getCount('in_progress'),
+      getCount('completed'),
+      getCount('cancelled')
+    ]);
+
+    if (totalResult.error) throw totalResult.error;
+
+    const total = totalResult.count || 0;
+    const active = requested + accepted + arrived + inProgress;
+
+    // جلب جميع الرحلات المكتملة لحساب القيمة والعمولة
+    let completedRides = [];
+    let offset = 0;
+    const pageSize = 1000;
+
+    while (true) {
+      const { data, error } = await supabaseClient
+        .from('rides')
+        .select('id, final_fare, estimated_fare')
+        .eq('status', 'completed')
+        .range(offset, offset + pageSize - 1);
+
+      if (error) throw error;
+
+      completedRides.push(...(data || []));
+
+      if (!data || data.length < pageSize) break;
+
+      offset += pageSize;
+    }
+
+    const totalFare = completedRides.reduce((sum, ride) => {
+      const fare = Number(
+        ride.final_fare ?? ride.estimated_fare ?? 0
+      );
+
+      return sum + (Number.isFinite(fare) ? fare : 0);
+    }, 0);
+
+    const commission = totalFare * commissionRate / 100;
+
+    const formatMoney = value =>
+      `${value.toLocaleString('ar-EG', {
+        maximumFractionDigits: 2
+      })} ${currency}`;
+
+    // عرض الإحصائيات
+    statsContainer.innerHTML = `
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
+        gap:10px;
+      ">
+
+        <div class="card">
+          <h4>إجمالي الرحلات</h4>
+          <h2>${total}</h2>
+        </div>
+
+        <div class="card">
+          <h4>الرحلات المكتملة</h4>
+          <h2>${completed}</h2>
+        </div>
+
+        <div class="card">
+          <h4>الرحلات النشطة</h4>
+          <h2>${active}</h2>
+        </div>
+
+        <div class="card">
+          <h4>الرحلات الملغاة</h4>
+          <h2>${cancelled}</h2>
+        </div>
+
+        <div class="card">
+          <h4>قيمة الرحلات المكتملة</h4>
+          <h2>${formatMoney(totalFare)}</h2>
+        </div>
+
+        <div class="card">
+          <h4>عمولة وِصلة (${commissionRate}%)</h4>
+          <h2>${formatMoney(commission)}</h2>
+        </div>
+
+      </div>
+    `;
+
+    // حالات الرحلات
+    const statusLabels = {
+      requested: 'جارٍ البحث عن سائق',
+      accepted: 'تم قبول الرحلة',
+      arrived: 'السائق وصل',
+      in_progress: 'الرحلة جارية',
+      completed: 'مكتملة',
+      cancelled: 'ملغاة'
+    };
+
+    const escapeHTML = value => String(value ?? '')
+      .replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
+
+    // عرض آخر 50 رحلة
+    const { data: rides, error: ridesError } =
+      await supabaseClient
+        .from('rides')
+        .select(`
+          id,
+          pickup_address,
+          destination_address,
+          estimated_fare,
+          final_fare,
+          status,
+          car_type,
+          created_at
+        `)
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+    if (ridesError) throw ridesError;
+
+    if (!rides || rides.length === 0) {
+      historyContainer.textContent = 'لا توجد رحلات مسجلة حالياً.';
+      return;
+    }
+
+    historyContainer.innerHTML = rides.map(ride => {
+      const fare = Number(
+        ride.final_fare ?? ride.estimated_fare ?? 0
+      );
+
+      const date = ride.created_at
+        ? new Date(ride.created_at).toLocaleString('ar-EG')
+        : 'غير محدد';
+
+      return `
+        <div class="card"
+             style="margin:12px 0;padding:14px;text-align:right;">
+
+          <h4>🚕 رحلة ${escapeHTML(ride.id.slice(0, 8))}</h4>
+
+          <p>من: ${escapeHTML(ride.pickup_address)}</p>
+
+          <p>إلى: ${escapeHTML(ride.destination_address)}</p>
+
+          <p>نوع السيارة: ${escapeHTML(ride.car_type)}</p>
+
+          <p>الأجرة: ${formatMoney(fare)}</p>
+
+          <p>الحالة:
+            ${escapeHTML(statusLabels[ride.status] || ride.status)}
+          </p>
+
+          <p>التاريخ: ${escapeHTML(date)}</p>
+
+        </div>
+      `;
+    }).join('');
+
+  } catch (error) {
+    console.error('ADMIN RIDE STATISTICS ERROR:', error);
+
+    statsContainer.textContent =
+      'تعذر تحميل إحصائيات الرحلات.';
+
+    historyContainer.textContent =
+      'تعذر تحميل سجل الرحلات.';
+  }
+}
+
 // اعتماد أو رفض طلب السائق
 async function reviewAdminDriverApplication(driverId, decision) {
   const actionText = decision === 'approved' ? 'اعتماد' : 'رفض';
