@@ -1697,6 +1697,24 @@ if (sessionError || !sessionData.session) {
 }
 
 const {
+  data: isRestricted,
+  error: restrictionError
+} = await supabaseClient.rpc('is_account_restricted', {
+  p_user_id: sessionData.session.user.id
+});
+
+if (restrictionError) {
+  console.error('ACCOUNT RESTRICTION CHECK ERROR:', restrictionError);
+  alert('تعذر التحقق من حالة حسابك. حاول مرة أخرى.');
+  return;
+}
+
+if (isRestricted) {
+  alert('حسابك موقوف حاليًا، ولا يمكنك طلب رحلة جديدة.');
+  return;
+}
+
+const {
   data: activeRide,
   error: activeRideError
 } = await supabaseClient
