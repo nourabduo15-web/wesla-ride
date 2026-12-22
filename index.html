@@ -5400,6 +5400,44 @@ if (ratingsError) {
   document.getElementById('driverStatsRating').textContent =
     averageRating.toFixed(2) + ' / 5';
 }
+  
+  // تحميل كشف مديونية السائق
+  const { data: debtData, error: debtError } =
+    await supabaseClient.rpc('get_my_driver_debt');
+
+  if (debtError) {
+    console.error('DRIVER DEBT ERROR:', debtError);
+  } else {
+    const debt = Array.isArray(debtData) ? debtData[0] : debtData;
+
+    if (debt) {
+      const formatMoney = value =>
+        Number(value || 0).toLocaleString('ar-EG') + ' جنيه';
+
+      document.getElementById('driverDebtCommissions').textContent =
+        formatMoney(debt.total_commissions);
+
+      document.getElementById('driverDebtPaid').textContent =
+        formatMoney(debt.total_paid);
+
+      document.getElementById('driverDebtBalance').textContent =
+        formatMoney(debt.current_debt);
+
+      document.getElementById('driverDebtPending').textContent =
+        'طلبات السداد قيد المراجعة: ' +
+        formatMoney(debt.pending_payments);
+
+      const paymentButton =
+        document.getElementById('driverDebtPaymentButton');
+
+      if (paymentButton) {
+        paymentButton.disabled = Number(debt.current_debt) <= 0;
+        paymentButton.style.opacity =
+          paymentButton.disabled ? '0.5' : '1';
+      }
+    }
+  }
+
   // عرض الرحلات حسب الفلتر المختار
   function filterCompletedRides(filter) {
     const now = new Date();
