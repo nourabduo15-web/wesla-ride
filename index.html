@@ -4457,5 +4457,17 @@ loadPublicDriverReviews();
   refreshUserInterface: typeof refreshUserInterface
 }); 
 </script>
+  <script>
+document.addEventListener('DOMContentLoaded', function () {
+  const welcome = document.getElementById('welcomeScreen');
+
+  if (welcome) {
+    welcome.style.setProperty('display', 'block', 'important');
+    welcome.style.setProperty('z-index', '999999', 'important');
+  } else {
+    alert('لم يتم العثور على welcomeScreen');
+  }
+});
+</script>
 </body>
 </html>
