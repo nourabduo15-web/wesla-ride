@@ -5859,22 +5859,106 @@ async function loadPublicDriverReviews() {
   }
 }
 
-loadPublicDriverReviews(); 
- console.log('WESLA BUTTON CHECK:', {
+
+
+async function openDriverDebtPayment() {
+  const button = document.getElementById('driverDebtPaymentButton');
+
+  try {
+    const { data: debtData, error: debtError } =
+      await supabaseClient.rpc('get_my_driver_debt');
+
+    if (debtError) throw debtError;
+
+    const debt = Array.isArray(debtData) ? debtData[0] : debtData;
+    const balance = Number(debt?.current_debt || 0);
+
+    if (balance <= 0) {
+      alert('ليس عليك أي مديونية حالياً.');
+      return;
+    }
+
+    const amountInput = prompt(
+      `مديونيتك الحالية ${balance} جنيه.\nأدخل مبلغ السداد:`
+    );
+
+    if (amountInput === null) return;
+
+    const amount = Number(amountInput);
+
+    if (!Number.isFinite(amount) || amount <= 0 || amount > balance) {
+      alert('أدخل مبلغاً صحيحاً لا يتجاوز مديونيتك الحالية.');
+      return;
+    }
+
+    const method = prompt(
+      'أدخل وسيلة السداد (InstaPay / تحويل بنكي / نقداً):'
+    );
+
+    if (!method || !method.trim()) return;
+
+    const reference = prompt('أدخل رقم العملية أو المرجع (اختياري):');
+    const note = prompt('ملاحظات إضافية (اختياري):');
+
+    if (button) button.disabled = true;
+
+    const { error } = await supabaseClient.rpc(
+      'submit_driver_debt_payment',
+      {
+        p_amount: amount,
+        p_payment_method: method.trim(),
+        p_payment_reference: reference || null,
+        p_note: note || null
+      }
+    );
+
+    if (error) throw error;
+
+    alert('تم تقديم طلب السداد بنجاح، وهو الآن قيد مراجعة الإدارة.');
+
+    const { data: updatedDebt, error: updatedError } =
+      await supabaseClient.rpc('get_my_driver_debt');
+
+    if (updatedError) throw updatedError;
+
+    const updated = Array.isArray(updatedDebt)
+      ? updatedDebt[0]
+      : updatedDebt;
+
+    const formatMoney = value =>
+      Number(value || 0).toLocaleString('ar-EG') + ' جنيه';
+
+    document.getElementById('driverDebtCommissions').textContent =
+      formatMoney(updated.total_commissions);
+
+    document.getElementById('driverDebtPaid').textContent =
+      formatMoney(updated.total_paid);
+
+    document.getElementById('driverDebtBalance').textContent =
+      formatMoney(updated.current_debt);
+
+    document.getElementById('driverDebtPending').textContent =
+      'طلبات السداد قيد المراجعة: ' +
+      formatMoney(updated.pending_payments);
+
+  } catch (error) {
+    console.error('DRIVER DEBT PAYMENT ERROR:', error);
+    alert('تعذر تقديم طلب السداد: ' + error.message);
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+loadPublicDriverReviews();
+
+console.log('WESLA BUTTON CHECK:', {
   startAccountSignup: typeof startAccountSignup,
   showAccount: typeof showAccount,
   submitAccount: typeof submitAccount,
   closeAccount: typeof closeAccount,
   refreshUserInterface: typeof refreshUserInterface
-}); 
-loadPublicDriverReviews(); 
- console.log('WESLA BUTTON CHECK:', {
-  startAccountSignup: typeof startAccountSignup,
-  showAccount: typeof showAccount,
-  submitAccount: typeof submitAccount,
-  closeAccount: typeof closeAccount,
-  refreshUserInterface: typeof refreshUserInterface
-}); 
+});
+
 </script>
 </body>
 </html>
