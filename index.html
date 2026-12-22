@@ -3259,7 +3259,17 @@ async function loadAdminRideStatistics() {
 
     console.log('ADMIN CHECK:', adminCheck);
     console.log('ADMIN CHECK ERROR:', adminCheckError);
-
+statsContainer.innerHTML = `
+  <div class="card" style="padding:15px;direction:rtl;">
+    <h3>اختبار صلاحيات المدير</h3>
+    <p>نتيجة الصلاحية: ${adminCheck === true ? 'مدير' : 'ليس مديراً'}</p>
+    <p>تفاصيل الخطأ: ${
+      adminCheckError
+        ? String(adminCheckError.message)
+        : 'لا يوجد خطأ'
+    }</p>
+  </div>
+`;
     // قراءة نسبة العمولة والعملة
     const { data: settings, error: settingsError } =
       await supabaseClient
