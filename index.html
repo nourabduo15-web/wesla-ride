@@ -2305,6 +2305,9 @@ function backToAdminDashboard() {
   adminPageCurrentSection = null;
   adminPageBackButton = null;
   adminPagePreviousDisplay = [];
+
+  // تحديث العدادات
+  updateAdminRegistrationCounts();
 }
 // تحميل مديونية السائقين وطلبات السداد للإدارة
 async function loadAdminDriverDebtDetails() {
