@@ -5058,6 +5058,39 @@ async function loadAdminRiderVerifications() {
       createFileHTML(item.face_photo_file_path, 'صورة الوجه')
     ]);
 
+    const canReview = [
+      'pending',
+      'under_review',
+      'resubmission_required'
+    ].includes(item.verification_status);
+
+    const reviewButtons = canReview ? `
+      <hr>
+      <h4>قرار مراجعة التوثيق</h4>
+
+      <div style="display:grid;gap:8px;">
+        <button
+          onclick="reviewAdminRiderIdentity('${escapeHTML(item.user_id)}','approved')"
+          style="background:#12b886;color:white;padding:11px;border:0;border-radius:9px;">
+          اعتماد التوثيق
+        </button>
+
+        <button
+          onclick="reviewAdminRiderIdentity('${escapeHTML(item.user_id)}','resubmission_required')"
+          style="background:#d97706;color:white;padding:11px;border:0;border-radius:9px;">
+          طلب إعادة رفع المستندات
+        </button>
+
+        <button
+          onclick="reviewAdminRiderIdentity('${escapeHTML(item.user_id)}','rejected')"
+          style="background:#e03131;color:white;padding:11px;border:0;border-radius:9px;">
+          رفض التوثيق
+        </button>
+      </div>
+    ` : `
+      <p>تمت مراجعة هذا الطلب، ولا توجد إجراءات متاحة حالياً.</p>
+    `;
+
     return `
       <div class="card"
            style="margin:12px 0;padding:15px;text-align:right;">
@@ -5076,12 +5109,70 @@ async function loadAdminRiderVerifications() {
         <hr>
         <h4>مستندات العميل</h4>
         ${documents.join('')}
+
+        ${reviewButtons}
       </div>
     `;
   }));
 
   container.innerHTML = cards.join('');
 }
+
+
+// تنفيذ قرار المدير بشأن توثيق العميل
+async function reviewAdminRiderIdentity(userId, decision) {
+  const actions = {
+    approved: 'اعتماد',
+    rejected: 'رفض',
+    resubmission_required: 'طلب إعادة رفع المستندات'
+  };
+
+  const action = actions[decision];
+
+  if (!action) {
+    alert('قرار المراجعة غير صحيح.');
+    return;
+  }
+
+  let reason = null;
+
+  if (decision !== 'approved') {
+    reason = prompt('اكتب سبب ' + action + ':');
+
+    if (reason === null) return;
+
+    if (!reason.trim()) {
+      alert('يجب كتابة السبب.');
+      return;
+    }
+  }
+
+  if (!confirm('هل أنت متأكد من ' + action + ' توثيق العميل؟')) {
+    return;
+  }
+
+  try {
+    const { error } = await supabaseClient.rpc(
+      'review_rider_identity',
+      {
+        p_user_id: userId,
+        p_decision: decision,
+        p_reason: reason
+      }
+    );
+
+    if (error) throw error;
+
+    alert('تم ' + action + ' طلب التوثيق بنجاح.');
+
+    await loadAdminRiderVerifications();
+
+  } catch (error) {
+    console.error('REVIEW RIDER IDENTITY ERROR:', error);
+    alert('تعذر تنفيذ القرار: ' + error.message);
+  }
+}
+
 
 
 // تحميل إحصائيات الرحلات والأرباح وسجل الرحلات
