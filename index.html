@@ -1878,42 +1878,68 @@ header {
 <div id="identityVerificationSection"
      style="margin:15px 0;padding:15px;border:1px solid #ddd;border-radius:12px;">
 
-  <h3>🪪 توثيق الهوية</h3>
 
-  <p id="identityVerificationStatus">
-    جاري تحميل حالة التوثيق...
-  </p>
+<h3>🪪 توثيق الهوية</h3>
 
-  <div id="identityVerificationForm">
-
-    <label>📸 توثيق الوجه بالكاميرا</label>
-
-<div id="faceLivenessBox">
-  <video id="faceCamera"
-         autoplay
-         playsinline
-         muted
-         style="width:100%;max-width:400px;border-radius:12px;display:none;">
-  </video>
-
-  <p id="faceLivenessInstruction">
-  اضغط لبدء فحص الوجه
+<p id="identityVerificationStatus">
+  جاري تحميل حالة التوثيق...
 </p>
 
-<p id="faceLivenessProgress">
-  لم يبدأ الفحص بعد
-</p>
+<div id="identityVerificationForm">
 
-<div id="faceLivenessResult"
-     style="font-weight:bold;margin:10px 0;">
-  جاري فحص مكتبة تحليل الوجه...
+  <label>📸 توثيق الوجه بالكاميرا</label>
+
+  <div id="faceLivenessBox">
+
+    <video id="faceCamera"
+           autoplay
+           playsinline
+           muted
+           style="width:100%;max-width:400px;border-radius:12px;display:none;">
+    </video>
+
+    <div style="background:#f0fdf4;border:1px solid #12b886;border-radius:12px;padding:14px;margin:12px 0;">
+
+      <p style="font-weight:bold;color:#087f5b;margin:0 0 10px;">
+        📋 تعليمات فحص الوجه
+      </p>
+
+      <p style="margin:0 0 8px;">
+        اتبع التعليمات التالية لإتمام فحص الوجه:
+      </p>
+
+      <ol style="padding-right:22px;line-height:2;margin:0;">
+        <li>انظر مباشرة إلى الكاميرا.</li>
+        <li>أدر رأسك ببطء إلى اليمين.</li>
+        <li>أدر رأسك ببطء إلى اليسار.</li>
+        <li>أعد رأسك إلى الوضع الطبيعي.</li>
+        <li>انتظر ظهور نتيجة الفحص.</li>
+      </ol>
+
+    </div>
+
+    <p id="faceLivenessInstruction">
+      اضغط على الزر لبدء فحص الوجه.
+    </p>
+
+    <p id="faceLivenessProgress">
+      لم يبدأ الفحص بعد.
+    </p>
+
+    <div id="faceLivenessResult"
+         style="font-weight:bold;margin:10px 0;">
+      جاري فحص مكتبة تحليل الوجه...
+    </div>
+
+    <button type="button"
+            onclick="startFaceLiveness()">
+      تشغيل الكاميرا وبدء الفحص
+    </button>
+
+  </div>
+
 </div>
 
-  <button type="button"
-          onclick="startFaceLiveness()">
-    تشغيل الكاميرا وبدء الفحص
-  </button>
-</div>
 
     <label>صورة الهوية - الوجه الأمامي</label>
     <input type="file" id="nationalIdFront"
