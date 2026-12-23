@@ -3666,8 +3666,8 @@ if (!facePhoto) {
         throw new Error('نوع الحساب لا يتطابق مع طلب التوثيق السابق.');
       }
 
-      if (
-        !['pending', 'resubmission_required'].includes(
+            if (
+        !['pending', 'resubmission_required', 'rejected'].includes(
           existing.verification_status
         )
       ) {
@@ -3675,7 +3675,6 @@ if (!facePhoto) {
           'لا يمكن تعديل الطلب في حالته الحالية. يرجى مراجعة الإدارة.'
         );
       }
-    }
 
     setStatus('جارٍ رفع المستندات بشكل آمن...');
 
