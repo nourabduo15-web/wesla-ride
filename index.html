@@ -3130,37 +3130,46 @@ async function showAccount() {
   }
 
   const { data: profile, error: profileError } =
-    await supabaseClient
-      .from('profiles')
-      .select('full_name, phone, role')
-      .eq('id', session.user.id)
-      .single();
+  await supabaseClient
+    .from('profiles')
+    .select('full_name, phone, role')
+    .eq('id', session.user.id)
+    .single();
 
-  if (profileError) {
-    alert('تعذر تحميل بيانات الحساب.');
-    return;
-  }
+if (profileError) {
+  alert('تعذر تحميل بيانات الحساب.');
+  return;
+}
 
-  document.getElementById('profileName').textContent =
-    'الاسم: ' + (profile.full_name || 'غير محدد');
-document
-  document.getElementById('profilePhone').textContent =
-    'الهاتف: ' + (profile.phone || 'غير مسجل');
+document.getElementById('profileName').textContent =
+  'الاسم: ' + (profile.full_name || 'غير محدد');
 
-  const phoneInput = document.getElementById('profilePhoneInput');
-  if (phoneInput) {
-    phoneInput.value = profile.phone || '';
-  }
+document.getElementById('profilePhone').textContent =
+  'الهاتف: ' + (profile.phone || 'غير مسجل');
 
-  if (profile.role === 'driver') {
-    driverStatus.style.display = 'block';
-    driverStatus.textContent =
-      'حسابك كسائق، يمكنك متابعة حالة الاعتماد من لوحة السائق.';
-  }
+const phoneInput = document.getElementById('profilePhoneInput');
+if (phoneInput) {
+  phoneInput.value = profile.phone || '';
+}
 
-    accountForm.style.display = 'none';
+const identitySection = document.getElementById('identityVerificationSection');
 
-  await loadMyEnforcementHistory();
+if (identitySection) {
+  identitySection.style.display =
+    profile.role === 'admin' ? 'none' : '';
+}
+
+console.log('ACCOUNT ROLE:', profile.role);
+
+if (profile.role === 'driver') {
+  driverStatus.style.display = 'block';
+  driverStatus.textContent =
+    'حسابك كسائق، يمكنك متابعة حالة الاعتماد من لوحة السائق.';
+}
+
+accountForm.style.display = 'none';
+
+await loadMyEnforcementHistory();
 
   loggedInInfo.style.display = 'block';
 }
