@@ -3941,6 +3941,12 @@ async function submitRideRating(rideId) {
 
 
 async function submitIdentityDocuments() {
+
+// ==========================================
+// 1. توثيق هوية العميل والسائق
+// ==========================================
+
+async function submitIdentityDocuments() {
   const button = document.querySelector(
     '#identityVerificationForm button'
   );
@@ -3952,7 +3958,7 @@ async function submitIdentityDocuments() {
   let buttonDisabled = false;
 
   try {
-    // 1. التحقق من جلسة المستخدم
+    // التحقق من جلسة المستخدم
     const {
       data: { session },
       error: sessionError
@@ -3964,7 +3970,7 @@ async function submitIdentityDocuments() {
 
     const userId = session.user.id;
 
-    // 2. تحديد نوع الحساب من قاعدة البيانات
+    // تحديد نوع الحساب
     const { data: profile, error: profileError } =
       await supabaseClient
         .from('profiles')
@@ -3977,15 +3983,13 @@ async function submitIdentityDocuments() {
     }
 
     if (!['rider', 'driver'].includes(profile.role)) {
-      throw new Error(
-        'هذا الحساب غير مسموح له بإرسال مستندات التوثيق.'
-      );
+      throw new Error('هذا الحساب غير مسموح له بإرسال المستندات.');
     }
 
     const accountType = profile.role;
     const isDriver = accountType === 'driver';
 
-    // 3. قراءة الصور المطلوبة
+    // قراءة الصور
     const getFile = id =>
       document.getElementById(id)?.files?.[0] || null;
 
@@ -4002,7 +4006,7 @@ async function submitIdentityDocuments() {
       files.vehicleBack = getFile('vehicleLicenseBack');
     }
 
-    // 4. قراءة تواريخ انتهاء الرخص
+    // قراءة تواريخ الرخص
     const driverExpiry = isDriver
       ? document.getElementById('driverLicenseExpiry')?.value
       : null;
@@ -4011,18 +4015,19 @@ async function submitIdentityDocuments() {
       ? document.getElementById('vehicleLicenseExpiry')?.value
       : null;
 
-    // 5. التحقق من اكتمال الصور
+    // التحقق من الصور المطلوبة
     if (Object.values(files).some(file => !file)) {
       alert('يرجى اختيار جميع الصور المطلوبة.');
       return;
     }
 
+    // التحقق من تواريخ الرخص
     if (isDriver && (!driverExpiry || !vehicleExpiry)) {
       alert('يرجى إدخال تاريخ انتهاء الرخصتين.');
       return;
     }
 
-    // 6. التحقق من صلاحية تواريخ الرخص
+    // منع الرخص منتهية الصلاحية
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -4036,7 +4041,7 @@ async function submitIdentityDocuments() {
       }
     }
 
-    // 7. التحقق من نوع الصور وحجمها
+    // التحقق من نوع الصور وحجمها
     for (const file of Object.values(files)) {
       if (!['image/jpeg', 'image/png'].includes(file.type)) {
         alert('يجب أن تكون الصور بصيغة JPG أو PNG فقط.');
@@ -4049,7 +4054,7 @@ async function submitIdentityDocuments() {
       }
     }
 
-    // 8. تعطيل الزر أثناء الإرسال
+    // تعطيل الزر
     if (button) {
       button.disabled = true;
       button.textContent = 'جارٍ رفع المستندات...';
@@ -4060,7 +4065,7 @@ async function submitIdentityDocuments() {
       status.textContent = 'جارٍ رفع المستندات...';
     }
 
-    // 9. رفع الملفات إلى Storage
+    // رفع ملف واحد
     async function uploadDocument(file, documentType) {
       const extension =
         file.type === 'image/jpeg' ? 'jpg' : 'png';
@@ -4068,7 +4073,8 @@ async function submitIdentityDocuments() {
       const uniqueId =
         crypto.randomUUID
           ? crypto.randomUUID()
-          : Date.now() + '-' + Math.random().toString(36).slice(2);
+          : Date.now() + '-' +
+            Math.random().toString(36).slice(2);
 
       const path =
         `${userId}/${documentType}-${uniqueId}.${extension}`;
@@ -4087,13 +4093,14 @@ async function submitIdentityDocuments() {
       return path;
     }
 
+    // رفع جميع الملفات
     const paths = {};
 
     for (const [key, file] of Object.entries(files)) {
       paths[key] = await uploadDocument(file, key);
     }
 
-    // 10. حفظ بيانات التوثيق في قاعدة البيانات
+    // حفظ بيانات التوثيق
     if (status) {
       status.textContent = 'جارٍ حفظ بيانات التوثيق...';
     }
@@ -4119,7 +4126,7 @@ async function submitIdentityDocuments() {
       throw submitError;
     }
 
-    // 11. نجاح الإرسال
+    // نجاح الإرسال
     if (status) {
       status.textContent =
         'تم إرسال مستنداتك بنجاح، وهي الآن في انتظار المراجعة.';
@@ -4150,181 +4157,10 @@ async function submitIdentityDocuments() {
 }
 
 
-    async function uploadDocument(file, documentType) {
-      const extension =
-        file.type === 'image/jpeg'
-          ? 'jpg'
-          : file.type.split('/')[1];
+// ==========================================
+// 2. تسجيل الخروج
+// ==========================================
 
-      const path =
-        `${userId}/${documentType}-${crypto.randomUUID()}.${extension}`;
-
-      const { error } = await supabaseClient.storage
-        .from('identity-documents')
-        .upload(path, file, {
-          contentType: file.type,
-          upsert: false
-        });
-
-      if (error) throw error;
-
-      return path;
-    }
-
-    const paths = {};
-
-    for (const [key, file] of Object.entries(files)) {
-      paths[key] = await uploadDocument(file, key);
-    }
-
-    if (status) {
-      status.textContent = 'جارٍ حفظ بيانات التوثيق...';
-
-    return path;
-  }
-
-  const paths = {};
-
-  for (const [key, file] of Object.entries(files)) {
-    paths[key] = await uploadDocument(file, key);
-  }
-
-  if (status) {
-    status.textContent = 'جارٍ حفظ بيانات التوثيق...';
-  }
-
-  const { error: submitError } = await supabaseClient.rpc(
-    'submit_identity_documents',
-    {
-      p_account_type: accountType,
-      p_face_photo: paths.face,
-      p_national_front: paths.nationalFront,
-      p_national_back: paths.nationalBack,
-      p_driver_front: paths.driverFront || null,
-      p_driver_back: paths.driverBack || null,
-      p_driver_expiry: driverExpiry || null,
-      p_vehicle_front: paths.vehicleFront || null,
-      p_vehicle_back: paths.vehicleBack || null,
-      p_vehicle_expiry: vehicleExpiry || null
-    }
-  );
-
-
-    full_name: name,
-    phone: phone,
-    account_type: window.accountType === 'driver' ? 'driver' : 'rider'
-  }
-}
-      });
-
-     if (error) throw error;
-
-if (data.session) {
-  message.style.color = '#12b886';
-  message.textContent = 'تم إنشاء الحساب بنجاح.';
-
-  setTimeout(async () => {
-    closeAccount();
-    await refreshUserInterface();
-    await loadMyRides();
-  }, 1200);
-
-} else {
-  message.style.color = '#e03131';
-  message.textContent =
-    'تم إنشاء الحساب، لكن لم يتم تسجيل الدخول تلقائيًا. حاول تسجيل الدخول.';
-}
-    
-    } else {
-
-    // 9. رفع الملفات إلى Storage
-    async function uploadDocument(file, documentType) {
-      const extension =
-        file.type === 'image/jpeg' ? 'jpg' : 'png';
-
-      const uniqueId =
-        crypto.randomUUID
-          ? crypto.randomUUID()
-          : Date.now() + '-' +
-            Math.random().toString(36).slice(2);
-
-      const path =
-        `${userId}/${documentType}-${uniqueId}.${extension}`;
-
-      const { error } = await supabaseClient.storage
-        .from('identity-documents')
-        .upload(path, file, {
-          contentType: file.type,
-          upsert: false
-        });
-
-      if (error) throw error;
-
-      return path;
-    }
-
-    const paths = {};
-
-    for (const [key, file] of Object.entries(files)) {
-      paths[key] = await uploadDocument(file, key);
-    }
-
-    // 10. حفظ بيانات التوثيق في قاعدة البيانات
-    if (status) {
-      status.textContent = 'جارٍ حفظ بيانات التوثيق...';
-    }
-
-    const { error: submitError } =
-      await supabaseClient.rpc(
-        'submit_identity_documents',
-        {
-          p_account_type: accountType,
-          p_face_photo: paths.face,
-          p_national_front: paths.nationalFront,
-          p_national_back: paths.nationalBack,
-          p_driver_front: paths.driverFront || null,
-          p_driver_back: paths.driverBack || null,
-          p_driver_expiry: driverExpiry || null,
-          p_vehicle_front: paths.vehicleFront || null,
-          p_vehicle_back: paths.vehicleBack || null,
-          p_vehicle_expiry: vehicleExpiry || null
-        }
-      );
-
-    if (submitError) throw submitError;
-
-    // 11. نجاح الإرسال
-    if (status) {
-      status.textContent =
-        'تم إرسال مستنداتك بنجاح، وهي الآن في انتظار المراجعة.';
-    }
-
-    document.getElementById(
-      'identityVerificationForm'
-    ).reset();
-
-    alert('تم إرسال مستندات التوثيق بنجاح.');
-
-  } catch (error) {
-    console.error('IDENTITY UPLOAD ERROR:', error);
-
-    alert('تعذر إرسال المستندات: ' + error.message);
-
-    if (status) {
-      status.textContent =
-        'تعذر إرسال المستندات. يرجى المحاولة مرة أخرى.';
-    }
-
-  } finally {
-    if (buttonDisabled && button) {
-      button.disabled = false;
-      button.textContent = 'إرسال مستندات التوثيق';
-    }
-  }
-}
-
-
-// تسجيل الخروج
 async function logoutAccount() {
   const { error } = await supabaseClient.auth.signOut();
 
@@ -4348,13 +4184,19 @@ async function logoutAccount() {
 }
 
 
-// إغلاق الحساب
+// ==========================================
+// 3. إغلاق الحساب
+// ==========================================
+
 function closeAccount() {
   document.getElementById('accountModal').style.display = 'none';
 }
 
 
-// تغيير وضع الحساب
+// ==========================================
+// 4. تغيير وضع الحساب
+// ==========================================
+
 function setAccountMode(mode) {
   const isSignup = mode === 'signup';
 
@@ -4379,7 +4221,10 @@ function setAccountMode(mode) {
 }
 
 
-// بدء التسجيل
+// ==========================================
+// 5. بدء التسجيل
+// ==========================================
+
 function startAccountSignup(type) {
   if (type !== 'rider' && type !== 'driver') {
     return;
@@ -4406,7 +4251,10 @@ function startAccountSignup(type) {
 }
 
 
-// إنشاء الحساب وتسجيل الدخول
+// ==========================================
+// 6. إنشاء الحساب وتسجيل الدخول
+// ==========================================
+
 async function submitAccount() {
   const message = document.getElementById('accountMessage');
   const button = document.getElementById('accountSubmit');
@@ -4485,7 +4333,7 @@ async function submitAccount() {
 
     } else {
 
-      const { data, error } =
+      const { error } =
         await supabaseClient.auth.signInWithPassword({
           email,
           password
@@ -4512,6 +4360,86 @@ async function submitAccount() {
   }
 }
 
+
+// ==========================================
+// 7. استعادة كلمة المرور
+// ==========================================
+
+async function resetPassword() {
+  const message = document.getElementById('accountMessage');
+
+  const email =
+    document.getElementById('accountEmail').value.trim();
+
+  message.style.color = '#e03131';
+
+  if (!email) {
+    message.textContent =
+      'أدخل بريدك الإلكتروني أولاً.';
+
+    document.getElementById('accountEmail').focus();
+    return;
+  }
+
+  message.textContent = 'جارٍ إرسال رابط الاستعادة...';
+
+  try {
+    const { error } =
+      await supabaseClient.auth.resetPasswordForEmail(
+        email,
+        {
+          redirectTo: window.location.origin
+        }
+      );
+
+    if (error) throw error;
+
+    message.style.color = '#12b886';
+
+    message.textContent =
+      'إذا كان البريد مسجلاً، ستصلك رسالة استعادة كلمة المرور.';
+
+  } catch (error) {
+    message.style.color = '#e03131';
+
+    message.textContent =
+      error.message || 'تعذر إرسال رسالة الاستعادة.';
+  }
+}
+
+
+
+// تسجيل الخروج
+async function logoutAccount() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert('تعذر تسجيل الخروج: ' + error.message);
+    return;
+  }
+
+  document.getElementById('loggedInInfo').style.display = 'none';
+
+  await refreshUserInterface();
+
+  document.getElementById('accountForm').style.display = 'block';
+
+  document.getElementById('accountEmail').value = '';
+  document.getElementById('accountPassword').value = '';
+
+  setAccountMode('login');
+
+  alert('تم تسجيل الخروج بنجاح.');
+}
+
+
+// إغلاق الحساب
+function closeAccount() {
+  document.getElementById('accountModal').style.display = 'none';
+}
+
+
+// تغيير وضع الحسا
 
 // استعادة كلمة المرور
 async function resetPassword() {
