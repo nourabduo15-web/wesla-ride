@@ -6470,7 +6470,9 @@ if (guideCircle) {
         }
 
         const points = detection.faceLandmarks[0];
-
+const nose = points[1];
+const leftEye = points[33];
+const rightEye = points[263];
 // تحديث لون دائرة توجيه الوجه
 const circle = document.getElementById('faceGuideCircle');
 
