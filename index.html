@@ -6474,38 +6474,39 @@ if (guideCircle) {
 // تحديث لون دائرة توجيه الوجه
 const circle = document.getElementById('faceGuideCircle');
 
+const minX = Math.min(...points.map(p => p.x));
+const maxX = Math.max(...points.map(p => p.x));
+const minY = Math.min(...points.map(p => p.y));
+const maxY = Math.max(...points.map(p => p.y));
+
+const centerX = (minX + maxX) / 2;
+const centerY = (minY + maxY) / 2;
+
+const faceWidth = maxX - minX;
+const faceHeight = maxY - minY;
+
+const insideGuide =
+  centerX > 0.35 &&
+  centerX < 0.65 &&
+  centerY > 0.30 &&
+  centerY < 0.70 &&
+  faceWidth < 0.50 &&
+  faceHeight < 0.65;
+
 if (circle) {
-  const minX = Math.min(...points.map(p => p.x));
-  const maxX = Math.max(...points.map(p => p.x));
-  const minY = Math.min(...points.map(p => p.y));
-  const maxY = Math.max(...points.map(p => p.y));
-
-  const centerX = (minX + maxX) / 2;
-  const centerY = (minY + maxY) / 2;
-
-  const faceWidth = maxX - minX;
-  const faceHeight = maxY - minY;
-
-  const insideGuide =
-    centerX > 0.35 &&
-    centerX < 0.65 &&
-    centerY > 0.30 &&
-    centerY < 0.70 &&
-    faceWidth < 0.50 &&
-    faceHeight < 0.65;
-
   circle.style.borderColor =
     insideGuide ? '#12b886' : '#e03131';
 }
 
-// قياس موضع الأنف بالنسبة إلى العينين
-const nose = points[1];
-const leftEye = points[33];
-const rightEye = points[263];
+// منع متابعة الفحص خارج نطاق التوجيه
+if (!insideGuide) {
+  instruction.textContent =
+    'حرّك وجهك إلى منتصف الدائرة وأظهر وجهك بالكامل.';
 
-const eyeWidth = Math.abs(rightEye.x - leftEye.x);
+  progress.textContent =
+    'ضع وجهك داخل الدائرة للمتابعة.';
 
-if (eyeWidth < 0.01) {
+  stableFrames = 0;
   faceAnimationId = requestAnimationFrame(detectFace);
   return;
 }
@@ -6514,7 +6515,7 @@ if (eyeWidth < 0.01) {
           (nose.x - leftEye.x) /
           (rightEye.x - leftEye.x);
 
-        if (phase === 'neutral') {
+        if (phase === '٧') {
           neutralSamples.push(ratio);
 
           if (neutralSamples.length >= 20) {
