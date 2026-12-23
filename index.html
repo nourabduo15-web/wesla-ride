@@ -6276,12 +6276,22 @@ async function startFaceLiveness() {
   }
 }
 loadPublicDriverReviews();
-console.log('MEDIAPIPE CHECK:', {
+const mpCheck = {
   vision: typeof window.vision,
   Vision: typeof window.Vision,
   FilesetResolver: typeof window.FilesetResolver,
   FaceLandmarker: typeof window.FaceLandmarker
-});
+};
+
+const mpResult = document.getElementById('faceLivenessResult');
+
+if (mpResult) {
+  mpResult.textContent =
+    'فحص المكتبة: ' +
+    Object.entries(mpCheck)
+      .map(([name, value]) => name + ': ' + value)
+      .join(' | ');
+}
 console.log('WESLA BUTTON CHECK:', {
   startAccountSignup: typeof startAccountSignup,
   showAccount: typeof showAccount,
