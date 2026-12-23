@@ -6580,9 +6580,13 @@ if (eyeWidth < 0.01) {
         }
 
         result.textContent =
-          'تم اكتشاف الوجه وتحليل ' +
-          points.length +
-          ' نقطة.';
+  'عدد النقاط: ' + points.length +
+  ' | مركز الوجه X: ' +
+  ((Math.min(...points.map(p => p.x)) +
+    Math.max(...points.map(p => p.x))) / 2).toFixed(2) +
+  ' | مركز الوجه Y: ' +
+  ((Math.min(...points.map(p => p.y)) +
+    Math.max(...points.map(p => p.y))) / 2).toFixed(2);
 
         faceAnimationId = requestAnimationFrame(detectFace);
 
