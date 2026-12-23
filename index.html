@@ -3266,7 +3266,71 @@ if (cancelBox) {
   }
 }
 
+async function loadIdentityVerificationStatus() {
+  const statusElement = document.getElementById(
+    'identityVerificationStatus'
+  );
 
+  if (!statusElement) return;
+
+  statusElement.textContent = 'جاري تحميل حالة التوثيق...';
+
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session) {
+      statusElement.textContent = 'يرجى تسجيل الدخول.';
+      return;
+    }
+
+    const { data, error } = await supabaseClient
+      .from('identity_verifications')
+      .select(`
+        verification_status,
+        face_verification_status,
+        rejection_reason
+      `)
+      .eq('user_id', session.user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      statusElement.textContent =
+        'لم يتم إرسال طلب توثيق الهوية بعد.';
+      return;
+    }
+
+    const messages = {
+      pending: '⏳ تم استلام مستنداتك، وطلبك قيد المراجعة.',
+      under_review: '🔎 مستنداتك قيد الفحص والمراجعة.',
+      resubmission_required: '⚠️ يرجى إعادة إرسال المستندات المطلوبة.',
+      approved: '✅ تم اعتماد توثيق هويتك بنجاح.',
+      rejected: '❌ لم تتم الموافقة على طلب التوثيق.'
+    };
+
+    statusElement.textContent =
+      messages[data.verification_status] ||
+      'حالة التوثيق غير معروفة.';
+
+    if (
+      data.verification_status === 'rejected' &&
+      data.rejection_reason
+    ) {
+      statusElement.textContent +=
+        ' السبب: ' + data.rejection_reason;
+    }
+
+  } catch (error) {
+    console.error('IDENTITY STATUS ERROR:', error);
+
+    statusElement.textContent =
+      'تعذر تحميل حالة التوثيق. حاول مرة أخرى.';
+  }
+}
 
 async function showAccount() {
   document.getElementById('accountModal').style.display = 'flex';
