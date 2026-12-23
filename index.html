@@ -6180,7 +6180,19 @@ async function refreshUserInterface() {
 
 // تحديث عدادات التسجيل عند فتح لوحة المدير
 await updateAdminRegistrationCounts();
+// منع تشغيل أكثر من مؤقت
+if (adminNotificationsInterval) {
+  clearInterval(adminNotificationsInterval);
+}
 
+// تحديث العدادات كل 30 ثانية
+adminNotificationsInterval = setInterval(() => {
+  const dashboard = document.getElementById('adminDashboard');
+
+  if (dashboard && dashboard.style.display !== 'none') {
+    updateAdminRegistrationCounts();
+  }
+}, 30000);
 await loadAdminDriverApplications();
 
 await Promise.all([
