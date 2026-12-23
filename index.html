@@ -6486,7 +6486,11 @@ const centerY = (minY + maxY) / 2;
 
 const faceWidth = maxX - minX;
 const faceHeight = maxY - minY;
-
+result.textContent =
+  'عرض الوجه: ' + faceWidth.toFixed(2) +
+  ' | ارتفاع الوجه: ' + faceHeight.toFixed(2) +
+  ' | المركز X: ' + centerX.toFixed(2) +
+  ' | المركز Y: ' + centerY.toFixed(2);
 const insideGuide =
   centerX > 0.35 &&
   centerX < 0.65 &&
