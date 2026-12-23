@@ -3499,8 +3499,13 @@ async function submitIdentityDocuments() {
     const getFile = id =>
       document.getElementById(id)?.files?.[0] || null;
 
-    const nationalFront = getFile('nationalIdFront');
-    const nationalBack = getFile('nationalIdBack');
+    const facePhoto = getFile('facePhoto');
+const nationalFront = getFile('nationalIdFront');
+const nationalBack = getFile('nationalIdBack');
+
+if (!facePhoto) {
+  throw new Error('ارفع صورة الوجه أولاً.');
+}
 
     if (!nationalFront || !nationalBack) {
       throw new Error('ارفع وجهي بطاقة الهوية أولاً.');
