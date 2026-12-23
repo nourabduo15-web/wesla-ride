@@ -3161,6 +3161,15 @@ if (identitySection) {
     profile.role === 'admin' ? 'none' : 'block';
 }
 
+const driverVerificationFields = document.getElementById(
+  'driverVerificationFields'
+);
+
+if (driverVerificationFields) {
+  driverVerificationFields.style.display =
+    profile.role === 'driver' ? 'block' : 'none';
+}
+
 if (profile.role === 'driver') {
   driverStatus.style.display = 'block';
   driverStatus.textContent =
