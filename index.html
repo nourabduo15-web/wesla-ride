@@ -4743,8 +4743,208 @@ async function loadAdminDriverApplications() {
 
         <p>📞 الهاتف: ${escapeHTML(profile.phone || 'غير مسجل')}</p>
 
+
+async function loadAdminDriverApplications() {
+  const container = document.getElementById('adminDriverApplications');
+
+  if (!container) return;
+
+  container.textContent = 'جارٍ تحميل الطلبات...';
+
+  const { data: drivers, error: driversError } = await supabaseClient
+    .from('drivers')
+    .select(`
+      id,
+      car_type,
+      car_model,
+      car_color,
+      plate_number,
+      vehicle_type,
+      vehicle_year,
+      driver_license_expiry,
+      vehicle_license_expiry,
+      is_approved,
+      approval_status
+    `)
+    .eq('is_approved', false)
+    .eq('approval_status', 'pending')
+    .eq('is_available', false);
+
+  if (driversError) {
+    console.error('ADMIN DRIVERS ERROR:', driversError);
+    container.textContent = 'تعذر تحميل طلبات السائقين.';
+    return;
+  }
+
+  if (!drivers || drivers.length === 0) {
+    container.textContent = 'لا توجد طلبات سائقين معلّقة حالياً.';
+    return;
+  }
+
+  const driverIds = drivers.map(driver => driver.id);
+
+  const [
+    { data: profiles, error: profilesError },
+    { data: verifications, error: verificationsError }
+  ] = await Promise.all([
+    supabaseClient
+      .from('profiles')
+      .select('id, full_name, phone')
+      .in('id', driverIds),
+
+    supabaseClient
+      .from('identity_verifications')
+      .select(`
+        user_id,
+        verification_status,
+        face_verification_status,
+        national_id_front_file_path,
+        national_id_back_file_path,
+        face_photo_file_path,
+        driver_license_front_file_path,
+        driver_license_back_file_path,
+        vehicle_license_front_file_path,
+        vehicle_license_back_file_path,
+        vehicle_photo_file_paths,
+        driver_license_expiry_date,
+        vehicle_license_expiry_date,
+        created_at
+      `)
+      .eq('account_type', 'driver')
+      .in('user_id', driverIds)
+      .order('created_at', { ascending: false })
+  ]);
+
+  if (profilesError || verificationsError) {
+    console.error(
+      'ADMIN APPLICATION DETAILS ERROR:',
+      profilesError || verificationsError
+    );
+    container.textContent = 'تعذر تحميل تفاصيل طلبات السائقين.';
+    return;
+  }
+
+  const profileMap = new Map(
+    (profiles || []).map(profile => [profile.id, profile])
+  );
+
+  const verificationMap = new Map();
+
+  (verifications || []).forEach(item => {
+    if (!verificationMap.has(item.user_id)) {
+      verificationMap.set(item.user_id, item);
+    }
+  });
+
+  const escapeHTML = value => String(value ?? '')
+    .replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+
+  // إنشاء رابط مؤقت للملف الخاص
+  const createPrivateFileLink = async (path, label) => {
+    if (!path) {
+      return `<p>${escapeHTML(label)}: غير مرفوع</p>`;
+    }
+
+    try {
+      const { data, error } = await supabaseClient.storage
+        .from('identity-documents')
+        .createSignedUrl(path, 600);
+
+      if (error || !data?.signedUrl) {
+        console.error('SIGNED URL ERROR:', label, error);
+        return `<p>${escapeHTML(label)}: تعذر فتح الملف</p>`;
+      }
+
+      const url = escapeHTML(data.signedUrl);
+      const safeLabel = escapeHTML(label);
+      const extension = path.split('.').pop().toLowerCase();
+
+      if (['jpg', 'jpeg', 'png', 'webp'].includes(extension)) {
+        return `
+          <div style="margin:10px 0;">
+            <p>${safeLabel}</p>
+            <a href="${url}" target="_blank" rel="noopener noreferrer">
+              <img
+                src="${url}"
+                alt="${safeLabel}"
+                loading="lazy"
+                style="
+                  display:block;
+                  max-width:100%;
+                  width:280px;
+                  max-height:220px;
+                  object-fit:contain;
+                  border:1px solid #ddd;
+                  border-radius:10px;
+                  background:#f8f9fa;
+                ">
+            </a>
+          </div>
+        `;
+      }
+
+      return `
+        <p>
+          📄 ${safeLabel}:
+          <a href="${url}" target="_blank" rel="noopener noreferrer">
+            فتح المستند
+          </a>
+        </p>
+      `;
+
+    } catch (error) {
+      console.error('PRIVATE FILE ERROR:', error);
+      return `<p>${escapeHTML(label)}: تعذر فتح الملف</p>`;
+    }
+  };
+
+  const cards = await Promise.all(drivers.map(async driver => {
+    const profile = profileMap.get(driver.id) || {};
+    const verification = verificationMap.get(driver.id) || {};
+
+    const documentItems = [
+      ['الهوية - الوجه الأمامي', verification.national_id_front_file_path],
+      ['الهوية - الوجه الخلفي', verification.national_id_back_file_path],
+      ['صورة الوجه', verification.face_photo_file_path],
+      ['رخصة القيادة - الوجه الأمامي', verification.driver_license_front_file_path],
+      ['رخصة القيادة - الوجه الخلفي', verification.driver_license_back_file_path],
+      ['رخصة السيارة - الوجه الأمامي', verification.vehicle_license_front_file_path],
+      ['رخصة السيارة - الوجه الخلفي', verification.vehicle_license_back_file_path]
+    ];
+
+    const documentHTML = await Promise.all(
+      documentItems.map(([label, path]) =>
+        createPrivateFileLink(path, label)
+      )
+    );
+
+    const vehiclePhotos = Array.isArray(
+      verification.vehicle_photo_file_paths
+    ) ? verification.vehicle_photo_file_paths : [];
+
+    const vehiclePhotosHTML = await Promise.all(
+      vehiclePhotos.map((path, index) =>
+        createPrivateFileLink(path, `صورة السيارة ${index + 1}`)
+      )
+    );
+
+    return `
+      <div class="card"
+           style="margin:12px 0;padding:15px;text-align:right;">
+
+        <h3>${escapeHTML(profile.full_name || 'اسم غير مسجل')}</h3>
+
+        <p>📞 الهاتف: ${escapeHTML(profile.phone || 'غير مسجل')}</p>
+
         <hr>
 
+        <h4>بيانات المركبة</h4>
         <p>نوع السيارة: ${escapeHTML(driver.car_type)}</p>
         <p>الموديل: ${escapeHTML(driver.car_model)}</p>
         <p>اللون: ${escapeHTML(driver.car_color)}</p>
@@ -4756,28 +4956,42 @@ async function loadAdminDriverApplications() {
 
         <h4>التحقق من الهوية</h4>
 
-        <p>حالة التحقق:
-          ${escapeHTML(verification.verification_status || 'لا يوجد')}
+        <p>
+          حالة التحقق:
+          ${escapeHTML(verification.verification_status || 'لا يوجد طلب')}
         </p>
 
-        <p>التحقق من الوجه:
+        <p>
+          التحقق من الوجه:
           ${escapeHTML(verification.face_verification_status || 'لا يوجد')}
         </p>
 
-        <h4>المستندات المرفوعة</h4>
+        <h4>مستندات الهوية والرخص</h4>
 
-        ${documents.map(([label, path]) => `
-          <p>${label}: ${path ? 'مرفوع' : 'غير مرفوع'}</p>
-        `).join('')}
+        ${documentHTML.join('')}
 
-        <p>صور السيارة: ${vehiclePhotos}</p>
+        <h4>صور السيارة</h4>
+
+        ${vehiclePhotos.length
+          ? vehiclePhotosHTML.join('')
+          : '<p>لا توجد صور سيارة مرفوعة.</p>'}
+
+        <hr>
 
         <p>انتهاء رخصة القيادة:
-          ${escapeHTML(driver.driver_license_expiry)}
+          ${escapeHTML(
+            verification.driver_license_expiry_date ||
+            driver.driver_license_expiry ||
+            'غير مسجل'
+          )}
         </p>
 
         <p>انتهاء رخصة السيارة:
-          ${escapeHTML(driver.vehicle_license_expiry)}
+          ${escapeHTML(
+            verification.vehicle_license_expiry_date ||
+            driver.vehicle_license_expiry ||
+            'غير مسجل'
+          )}
         </p>
 
         <div style="display:flex;gap:10px;margin-top:15px;">
@@ -4785,7 +4999,7 @@ async function loadAdminDriverApplications() {
           <button
             type="button"
             class="admin-approve-driver"
-            data-driver-id="${driver.id}"
+            data-driver-id="${escapeHTML(driver.id)}"
             style="background:#12b886;color:white;">
             اعتماد الطلب
           </button>
@@ -4793,7 +5007,7 @@ async function loadAdminDriverApplications() {
           <button
             type="button"
             class="admin-reject-driver"
-            data-driver-id="${driver.id}"
+            data-driver-id="${escapeHTML(driver.id)}"
             style="background:#e03131;color:white;">
             رفض الطلب
           </button>
@@ -4801,7 +5015,9 @@ async function loadAdminDriverApplications() {
         </div>
       </div>
     `;
-  }).join('');
+  }));
+
+  container.innerHTML = cards.join('');
 
   container.querySelectorAll('.admin-approve-driver')
     .forEach(button => {
@@ -4823,6 +5039,7 @@ async function loadAdminDriverApplications() {
       });
     });
 }
+
 
 
 // تحميل إحصائيات الرحلات والأرباح وسجل الرحلات
