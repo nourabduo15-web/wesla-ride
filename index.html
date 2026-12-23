@@ -6636,7 +6636,12 @@ async function openDriverDebtPayment() {
 
 refreshUserInterface();
 loadPublicDriverReviews();
-
+  
+setTimeout(() => {
+  document.getElementById('welcomeScreen').style.display = 'block';
+  document.getElementById('appContent').style.display = 'none';
+  alert('WELCOME SCREEN TEST');
+}, 3000);
 console.log('WESLA BUTTON CHECK:', {
   startAccountSignup: typeof startAccountSignup,
   showAccount: typeof showAccount,
