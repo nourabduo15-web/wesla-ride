@@ -3208,6 +3208,90 @@ await loadMyEnforcementHistory();
 }
 
 
+async function loadIdentityVerificationStatus() {
+  const status = document.getElementById(
+    'identityVerificationStatus'
+  );
+
+  const form = document.getElementById(
+    'identityVerificationForm'
+  );
+
+  if (!status) return;
+
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session) {
+      status.textContent = 'يرجى تسجيل الدخول لعرض حالة التوثيق.';
+      return;
+    }
+
+    const { data, error } = await supabaseClient
+      .from('identity_verifications')
+      .select(`
+        verification_status,
+        face_verification_status,
+        rejection_reason,
+        updated_at
+      `)
+      .eq('user_id', session.user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      status.textContent = 'لم ترسل مستندات التوثيق بعد.';
+      if (form) form.style.display = 'block';
+      return;
+    }
+
+    const statusLabels = {
+      pending: 'قيد الانتظار',
+      under_review: 'قيد المراجعة',
+      approved: 'تم اعتماد التوثيق',
+      rejected: 'مرفوض',
+      resubmission_required: 'مطلوب إعادة إرسال المستندات'
+    };
+
+    const faceLabels = {
+      not_started: 'لم يبدأ',
+      pending: 'قيد التحقق',
+      verified: 'تم التحقق',
+      failed: 'تعذر التحقق'
+    };
+
+    status.textContent =
+      'حالة التوثيق: ' +
+      (statusLabels[data.verification_status] ||
+        data.verification_status) +
+      ' — حالة صورة الوجه: ' +
+      (faceLabels[data.face_verification_status] ||
+        data.face_verification_status);
+
+    if (data.rejection_reason) {
+      status.textContent +=
+        ' — سبب الرفض: ' + data.rejection_reason;
+    }
+
+    if (form) {
+      form.style.display =
+        ['pending', 'under_review', 'approved'].includes(
+          data.verification_status
+        )
+          ? 'none'
+          : 'block';
+    }
+
+  } catch (error) {
+    console.error('IDENTITY STATUS ERROR:', error);
+    status.textContent = 'تعذر تحميل حالة التوثيق.';
+  }
+}
+
 
 async function loadMyEnforcementHistory() {
   const section = document.getElementById('myEnforcementSection');
