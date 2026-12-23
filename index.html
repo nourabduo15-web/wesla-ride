@@ -3512,8 +3512,20 @@ if (!facePhoto) {
     }
 
     const files = [
-      {
-        id: 'nationalIdFront',
+  {
+    id: 'facePhoto',
+    column: 'face_photo_file_path',
+    label: 'صورة الوجه',
+    file: facePhoto,
+    imagesOnly: true
+  },
+  {
+    id: 'nationalIdFront',
+    column: 'national_id_front_file_path',
+    label: 'الهوية الأمامية',
+    file: nationalFront,
+    imagesOnly: false
+  },
         column: 'national_id_front_file_path',
         label: 'الهوية الأمامية',
         file: nationalFront,
