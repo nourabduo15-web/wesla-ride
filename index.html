@@ -1843,9 +1843,25 @@ header {
 
   <div id="identityVerificationForm">
 
-    <label>📸 صورة الوجه الشخصية</label>
-    <input type="file" id="facePhoto"
-           accept="image/jpeg,image/png">
+    <label>📸 توثيق الوجه بالكاميرا</label>
+
+<div id="faceLivenessBox">
+  <video id="faceCamera"
+         autoplay
+         playsinline
+         muted
+         style="width:100%;max-width:400px;border-radius:12px;display:none;">
+  </video>
+
+  <p id="faceLivenessInstruction">
+    اضغط لبدء فحص الوجه
+  </p>
+
+  <button type="button"
+          onclick="startFaceLiveness()">
+    تشغيل الكاميرا وبدء الفحص
+  </button>
+</div>
 
     <label>صورة الهوية - الوجه الأمامي</label>
     <input type="file" id="nationalIdFront"
