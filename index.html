@@ -6229,7 +6229,43 @@ async function openDriverDebtPayment() {
     }
   }
 }
+async function startFaceLiveness() {
+  const video = document.getElementById('faceCamera');
+  const instruction = document.getElementById(
+    'faceLivenessInstruction'
+  );
 
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error('الكاميرا غير مدعومة في هذا المتصفح.');
+    }
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: 'user',
+        width: { ideal: 640 },
+        height: { ideal: 480 }
+      },
+      audio: false
+    });
+
+    video.srcObject = stream;
+    video.style.display = 'block';
+
+    instruction.textContent =
+      'الكاميرا تعمل. استعد لبدء اختبار حيوية الوجه.';
+
+    await video.play();
+
+  } catch (error) {
+    console.error('FACE CAMERA ERROR:', error);
+
+    instruction.textContent =
+      'تعذر تشغيل الكاميرا. تحقق من إذن الوصول إليها.';
+
+    alert('تعذر تشغيل الكاميرا: ' + error.message);
+  }
+}
 loadPublicDriverReviews();
 
 console.log('WESLA BUTTON CHECK:', {
