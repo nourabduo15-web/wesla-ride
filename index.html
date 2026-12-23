@@ -3867,11 +3867,32 @@ async function submitIdentityDocuments() {
     'driverVerificationFields'
   );
 
-  const isDriver =
-    driverFields &&
-    getComputedStyle(driverFields).display !== 'none';
+  const {
+  data: { session },
+  error: sessionError
+} = await supabaseClient.auth.getSession();
 
-  const accountType = isDriver ? 'driver' : 'rider';
+if (sessionError || !session) {
+  throw new Error('يرجى تسجيل الدخول أولاً.');
+}
+
+const { data: profile, error: profileError } =
+  await supabaseClient
+    .from('profiles')
+    .select('role')
+    .eq('id', session.user.id)
+    .single();
+
+if (profileError || !profile) {
+  throw new Error('تعذر تحديد نوع الحساب.');
+}
+
+if (!['rider', 'driver'].includes(profile.role)) {
+  throw new Error('هذا الحساب غير مسموح له بإرسال مستندات التوثيق.');
+}
+
+const accountType = profile.role;
+const isDriver = accountType === 'driver';
 
   const getFile = id =>
     document.getElementById(id)?.files?.[0] || null;
