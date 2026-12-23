@@ -3203,9 +3203,9 @@ if (profile.role === 'driver') {
 accountForm.style.display = 'none';
 
 await loadMyEnforcementHistory();
+await loadIdentityVerificationStatus();
 
-  loggedInInfo.style.display = 'block';
-}
+loggedInInfo.style.display = 'block';
 
 
 async function loadIdentityVerificationStatus() {
