@@ -6281,13 +6281,24 @@ async function openDriverDebtPayment() {
     }
   }
 }
+let faceLandmarker = null;
+let faceAnimationId = null;
+
 async function startFaceLiveness() {
   const video = document.getElementById('faceCamera');
-  const instruction = document.getElementById(
-    'faceLivenessInstruction'
-  );
+  const instruction = document.getElementById('faceLivenessInstruction');
+  const progress = document.getElementById('faceLivenessProgress');
+  const result = document.getElementById('faceLivenessResult');
 
   try {
+    if (!window.vision) {
+      throw new Error('مكتبة MediaPipe لم يتم تحميلها.');
+    }
+
+    instruction.textContent = 'جاري تشغيل الكاميرا...';
+    progress.textContent = 'جاري تجهيز فحص الوجه...';
+    result.textContent = '';
+
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error('الكاميرا غير مدعومة في هذا المتصفح.');
     }
@@ -6304,18 +6315,71 @@ async function startFaceLiveness() {
     video.srcObject = stream;
     video.style.display = 'block';
 
-    instruction.textContent =
-      'الكاميرا تعمل. استعد لبدء اختبار حيوية الوجه.';
-
     await video.play();
 
+    instruction.textContent = 'الكاميرا تعمل. انظر مباشرة إلى الكاميرا.';
+
+    if (!faceLandmarker) {
+      const fileset = await window.vision.FilesetResolver.forVisionTasks(
+        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+      );
+
+      faceLandmarker =
+        await window.vision.FaceLandmarker.createFromOptions(
+          fileset,
+          {
+            baseOptions: {
+              modelAssetPath:
+                'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+              delegate: 'CPU'
+            },
+            runningMode: 'VIDEO',
+            numFaces: 1
+          }
+        );
+    }
+
+    function detectFace() {
+      if (video.readyState < 2) {
+        faceAnimationId = requestAnimationFrame(detectFace);
+        return;
+      }
+
+      const detection = faceLandmarker.detectForVideo(
+        video,
+        performance.now()
+      );
+
+      if (detection.faceLandmarks.length > 0) {
+        const points = detection.faceLandmarks[0];
+
+        progress.textContent =
+          'تم اكتشاف الوجه بنجاح ✓';
+
+        result.textContent =
+          'تم تحليل ' + points.length +
+          ' نقطة من معالم الوجه.';
+
+        instruction.textContent =
+          'تم العثور على وجه أمام الكاميرا.';
+      } else {
+        progress.textContent = 'لم يتم اكتشاف وجه حتى الآن.';
+        result.textContent = 'حافظ على ظهور وجهك بوضوح أمام الكاميرا.';
+      }
+
+      faceAnimationId = requestAnimationFrame(detectFace);
+    }
+
+    detectFace();
+
   } catch (error) {
-    console.error('FACE CAMERA ERROR:', error);
+    console.error('FACE LANDMARKER ERROR:', error);
 
-    instruction.textContent =
-      'تعذر تشغيل الكاميرا. تحقق من إذن الوصول إليها.';
+    instruction.textContent = 'تعذر تشغيل تحليل الوجه.';
+    progress.textContent = 'حدث خطأ أثناء الفحص.';
+    result.textContent = error.message;
 
-    alert('تعذر تشغيل الكاميرا: ' + error.message);
+    alert('خطأ في فحص الوجه: ' + error.message);
   }
 }
 loadPublicDriverReviews();
