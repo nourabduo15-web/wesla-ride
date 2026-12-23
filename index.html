@@ -4937,6 +4937,148 @@ async function loadAdminDriverApplications() {
 }
 
 
+async function loadAdminRiderVerifications() {
+  const container = document.getElementById('adminRiderVerifications');
+  if (!container) return;
+
+  container.textContent = 'جارٍ تحميل طلبات توثيق العملاء...';
+
+  const { data: verifications, error } = await supabaseClient
+    .from('identity_verifications')
+    .select(`
+      user_id,
+      verification_status,
+      face_verification_status,
+      national_id_front_file_path,
+      national_id_back_file_path,
+      face_photo_file_path,
+      created_at
+    `)
+    .eq('account_type', 'rider')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('ADMIN RIDER VERIFICATIONS ERROR:', error);
+    container.textContent = 'تعذر تحميل طلبات توثيق العملاء.';
+    return;
+  }
+
+  if (!verifications || verifications.length === 0) {
+    container.textContent = 'لا توجد طلبات توثيق عملاء حالياً.';
+    return;
+  }
+
+  const userIds = [...new Set(verifications.map(item => item.user_id))];
+
+  const { data: profiles, error: profilesError } = await supabaseClient
+    .from('profiles')
+    .select('id, full_name, phone')
+    .in('id', userIds);
+
+  if (profilesError) {
+    console.error('ADMIN RIDER PROFILES ERROR:', profilesError);
+    container.textContent = 'تعذر تحميل بيانات العملاء.';
+    return;
+  }
+
+  const profileMap = new Map(
+    (profiles || []).map(profile => [profile.id, profile])
+  );
+
+  const escapeHTML = value => String(value ?? '').replace(
+    /[&<>"']/g,
+    char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]
+  );
+
+  const createFileHTML = async (path, label) => {
+    if (!path) {
+      return `<p>${escapeHTML(label)}: غير مرفوع</p>`;
+    }
+
+    try {
+      const { data, error } = await supabaseClient.storage
+        .from('identity-documents')
+        .createSignedUrl(path, 600);
+
+      if (error || !data?.signedUrl) {
+        console.error('RIDER SIGNED URL ERROR:', label, error);
+        return `<p>${escapeHTML(label)}: تعذر فتح الملف</p>`;
+      }
+
+      const url = escapeHTML(data.signedUrl);
+      const extension = path.split('.').pop().toLowerCase();
+      const safeLabel = escapeHTML(label);
+
+      if (['jpg', 'jpeg', 'png', 'webp'].includes(extension)) {
+        return `
+          <div style="margin:10px 0;">
+            <p>${safeLabel}</p>
+            <a href="${url}" target="_blank" rel="noopener noreferrer">
+              <img
+                src="${url}"
+                alt="${safeLabel}"
+                loading="lazy"
+                style="width:280px;max-width:100%;max-height:220px;
+                       object-fit:contain;border:1px solid #ddd;
+                       border-radius:10px;background:#f8f9fa;">
+            </a>
+          </div>
+        `;
+      }
+
+      return `
+        <p>${safeLabel}:
+          <a href="${url}" target="_blank" rel="noopener noreferrer">
+            فتح المستند
+          </a>
+        </p>
+      `;
+    } catch (err) {
+      console.error('RIDER PRIVATE FILE ERROR:', err);
+      return `<p>${escapeHTML(label)}: تعذر فتح الملف</p>`;
+    }
+  };
+
+  const cards = await Promise.all(verifications.map(async item => {
+    const profile = profileMap.get(item.user_id) || {};
+
+    const documents = await Promise.all([
+      createFileHTML(item.national_id_front_file_path, 'البطاقة الشخصية - الأمام'),
+      createFileHTML(item.national_id_back_file_path, 'البطاقة الشخصية - الخلف'),
+      createFileHTML(item.face_photo_file_path, 'صورة الوجه')
+    ]);
+
+    return `
+      <div class="card"
+           style="margin:12px 0;padding:15px;text-align:right;">
+
+        <h3>${escapeHTML(profile.full_name || 'اسم غير مسجل')}</h3>
+        <p>الهاتف: ${escapeHTML(profile.phone || 'غير مسجل')}</p>
+
+        <p>حالة الطلب:
+          ${escapeHTML(item.verification_status || 'غير محدد')}
+        </p>
+
+        <p>حالة فحص الوجه:
+          ${escapeHTML(item.face_verification_status || 'لم يبدأ')}
+        </p>
+
+        <hr>
+        <h4>مستندات العميل</h4>
+        ${documents.join('')}
+      </div>
+    `;
+  }));
+
+  container.innerHTML = cards.join('');
+}
+
 
 // تحميل إحصائيات الرحلات والأرباح وسجل الرحلات
 async function loadAdminRideStatistics() {
