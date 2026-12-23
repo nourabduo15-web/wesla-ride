@@ -4653,6 +4653,51 @@ document.getElementById('loggedInInfo').style.display = 'none';
   }
 }
 
+// تحديث عدادات طلبات العملاء والسائقين في لوحة المدير
+async function updateAdminRegistrationCounts() {
+  const driverCounter = document.getElementById(
+    'adminDriverApplicationsCount'
+  );
+
+  const riderCounter = document.getElementById(
+    'adminRiderVerificationsCount'
+  );
+
+  const [
+    { count: driverCount, error: driverError },
+    { count: riderCount, error: riderError }
+  ] = await Promise.all([
+    supabaseClient
+      .from('drivers')
+      .select('id', { count: 'exact', head: true })
+      .eq('is_approved', false)
+      .eq('approval_status', 'pending')
+      .eq('is_available', false),
+
+    supabaseClient
+      .from('identity_verifications')
+      .select('id', { count: 'exact', head: true })
+      .eq('account_type', 'rider')
+      .in('verification_status', [
+        'pending',
+        'under_review',
+        'resubmission_required'
+      ])
+  ]);
+
+  if (driverError) {
+    console.error('DRIVER COUNT ERROR:', driverError);
+  } else if (driverCounter) {
+    driverCounter.textContent = driverCount ?? 0;
+  }
+
+  if (riderError) {
+    console.error('RIDER COUNT ERROR:', riderError);
+  } else if (riderCounter) {
+    riderCounter.textContent = riderCount ?? 0;
+  }
+}
+
 // تحميل طلبات تسجيل السائقين في لوحة الإدارة
 async function loadAdminDriverApplications() {
   const container = document.getElementById('adminDriverApplications');
