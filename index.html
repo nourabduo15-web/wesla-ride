@@ -6175,8 +6175,10 @@ async function refreshUserInterface() {
     if (publicDriverReviews) publicDriverReviews.style.display = 'none';
     if (adminDashboard) adminDashboard.style.display = 'block';
 
-    await loadAdminDriverApplications();
-await loadAdminRideStatistics();
+// تحديث عدادات التسجيل عند فتح لوحة المدير
+await updateAdminRegistrationCounts();
+
+await loadAdminDriverApplications();
 
 await Promise.all([
   loadAdminEnforcementSection(),
