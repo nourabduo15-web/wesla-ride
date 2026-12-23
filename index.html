@@ -6280,21 +6280,20 @@ async function startFaceLiveness() {
   }
 }
 loadPublicDriverReviews();
-const mpCheck = {
-  vision: typeof window.vision,
-  Vision: typeof window.Vision,
-  FilesetResolver: typeof window.FilesetResolver,
-  FaceLandmarker: typeof window.FaceLandmarker
-};
-
 const mpResult = document.getElementById('faceLivenessResult');
 
 if (mpResult) {
-  mpResult.textContent =
-    'فحص المكتبة: ' +
-    Object.entries(mpCheck)
-      .map(([name, value]) => name + ': ' + value)
-      .join(' | ');
+  if (
+    window.vision &&
+    window.vision.FilesetResolver &&
+    window.vision.FaceLandmarker
+  ) {
+    mpResult.textContent =
+      'تم تحميل مكتبة تحليل الوجه بنجاح ✓';
+  } else {
+    mpResult.textContent =
+      'جاري تحميل مكتبة تحليل الوجه...';
+  }
 }
 console.log('WESLA BUTTON CHECK:', {
   startAccountSignup: typeof startAccountSignup,
