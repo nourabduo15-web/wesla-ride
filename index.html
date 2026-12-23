@@ -1839,53 +1839,29 @@ header {
     جاري تحميل حالة التوثيق...
   </p>
 
-  
-<div id="identityVerificationForm">
+  <div id="identityVerificationForm">
+    <label>صورة الهوية - الوجه الأمامي</label>
+    <input type="file" id="nationalIdFront" accept="image/*">
 
-  <label>الصورة الشخصية (الوجه)</label>
-  <input type="file" id="facePhoto" accept="image/*">
+    <label>صورة الهوية - الوجه الخلفي</label>
+    <input type="file" id="nationalIdBack" accept="image/*">
 
-  <label>البطاقة الشخصية - الوجه الأمامي</label>
-  <input type="file" id="nationalIdFront" accept="image/*">
+    <div id="driverVerificationFields" style="display:none;">
+      <label>رخصة القيادة</label>
+      <input type="file" id="driverLicense" accept="image/*">
 
-  <label>البطاقة الشخصية - الوجه الخلفي</label>
-  <input type="file" id="nationalIdBack" accept="image/*">
+      <label>رخصة السيارة</label>
+      <input type="file" id="vehicleLicense" accept="image/*">
 
-  <div id="driverVerificationFields" style="display:none;">
+      <label>صور السيارة</label>
+      <input type="file" id="vehiclePhotos" accept="image/*" multiple>
+    </div>
 
-    <h4>رخصة القيادة</h4>
-
-    <label>الوجه الأمامي</label>
-    <input type="file" id="driverLicenseFront" accept="image/*">
-
-    <label>الوجه الخلفي</label>
-    <input type="file" id="driverLicenseBack" accept="image/*">
-
-    <label>تاريخ انتهاء رخصة القيادة</label>
-    <input type="date" id="driverLicenseExpiry">
-
-    <hr>
-
-    <h4>رخصة السيارة</h4>
-
-    <label>الوجه الأمامي</label>
-    <input type="file" id="vehicleLicenseFront" accept="image/*">
-
-    <label>الوجه الخلفي</label>
-    <input type="file" id="vehicleLicenseBack" accept="image/*">
-
-    <label>تاريخ انتهاء رخصة السيارة</label>
-    <input type="date" id="vehicleLicenseExpiry">
-
+    <button type="button" onclick="submitIdentityDocuments()">
+      إرسال مستندات التوثيق
+    </button>
   </div>
-
-
-      <button type="button" onclick="submitIdentityDocuments()">
-    إرسال مستندات التوثيق
-  </button>
-
-</div>
-
+</div> 
 <div id="myEnforcementSection"
      style="display:none;margin:15px 0;padding:12px;border:1px solid #ddd;border-radius:10px;">
 
@@ -3154,55 +3130,37 @@ async function showAccount() {
   }
 
   const { data: profile, error: profileError } =
-  await supabaseClient
-    .from('profiles')
-    .select('full_name, phone, role')
-    .eq('id', session.user.id)
-    .single();
+    await supabaseClient
+      .from('profiles')
+      .select('full_name, phone, role')
+      .eq('id', session.user.id)
+      .single();
 
-if (profileError) {
-  alert('تعذر تحميل بيانات الحساب.');
-  return;
-}
+  if (profileError) {
+    alert('تعذر تحميل بيانات الحساب.');
+    return;
+  }
 
-document.getElementById('profileName').textContent =
-  'الاسم: ' + (profile.full_name || 'غير محدد');
+  document.getElementById('profileName').textContent =
+    'الاسم: ' + (profile.full_name || 'غير محدد');
+document
+  document.getElementById('profilePhone').textContent =
+    'الهاتف: ' + (profile.phone || 'غير مسجل');
 
-document.getElementById('profilePhone').textContent =
-  'الهاتف: ' + (profile.phone || 'غير مسجل');
+  const phoneInput = document.getElementById('profilePhoneInput');
+  if (phoneInput) {
+    phoneInput.value = profile.phone || '';
+  }
 
-const phoneInput = document.getElementById('profilePhoneInput');
-if (phoneInput) {
-  phoneInput.value = profile.phone || '';
-}
+  if (profile.role === 'driver') {
+    driverStatus.style.display = 'block';
+    driverStatus.textContent =
+      'حسابك كسائق، يمكنك متابعة حالة الاعتماد من لوحة السائق.';
+  }
 
-const identitySection = document.getElementById('identityVerificationSection');
+    accountForm.style.display = 'none';
 
-if (identitySection) {
-  identitySection.style.display =
-    profile.role === 'admin' ? 'none' : '';
-}
-
-console.log('ACCOUNT ROLE:', profile.role);
-
-const driverVerificationFields = document.getElementById(
-  'driverVerificationFields'
-);
-
-if (driverVerificationFields) {
-  driverVerificationFields.style.display =
-    profile.role === 'driver' ? 'block' : 'none';
-}
-
-if (profile.role === 'driver') {
-  driverStatus.style.display = 'block';
-  driverStatus.textContent =
-    'حسابك كسائق، يمكنك متابعة حالة الاعتماد من لوحة السائق.';
-}
-
-accountForm.style.display = 'none';
-
-await loadMyEnforcementHistory();
+  await loadMyEnforcementHistory();
 
   loggedInInfo.style.display = 'block';
 }
@@ -3850,178 +3808,6 @@ async function submitRideRating(rideId) {
     if (button) {
       button.disabled = false;
       button.textContent = 'إرسال التقييم';
-    }
-  }
-}
-
-async function submitIdentityDocuments() {
-  const button = document.querySelector(
-    '#identityVerificationForm button'
-  );
-
-  const status = document.getElementById(
-    'identityVerificationStatus'
-  );
-
-  const driverFields = document.getElementById(
-    'driverVerificationFields'
-  );
-
-  const isDriver =
-    driverFields &&
-    getComputedStyle(driverFields).display !== 'none';
-
-  const accountType = isDriver ? 'driver' : 'rider';
-
-  const getFile = id =>
-    document.getElementById(id)?.files?.[0] || null;
-
-  const files = {
-    face: getFile('facePhoto'),
-    nationalFront: getFile('nationalIdFront'),
-    nationalBack: getFile('nationalIdBack')
-  };
-
-  if (isDriver) {
-    files.driverFront = getFile('driverLicenseFront');
-    files.driverBack = getFile('driverLicenseBack');
-    files.vehicleFront = getFile('vehicleLicenseFront');
-    files.vehicleBack = getFile('vehicleLicenseBack');
-  }
-
-  const driverExpiry = isDriver
-    ? document.getElementById('driverLicenseExpiry').value
-    : null;
-
-  const vehicleExpiry = isDriver
-    ? document.getElementById('vehicleLicenseExpiry').value
-    : null;
-
-  if (Object.values(files).some(file => !file)) {
-    alert('يرجى اختيار جميع الصور المطلوبة.');
-    return;
-  }
-
-  if (isDriver && (!driverExpiry || !vehicleExpiry)) {
-    alert('يرجى إدخال تاريخ انتهاء الرخصتين.');
-    return;
-  }
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  if (isDriver) {
-    if (
-      new Date(driverExpiry + 'T00:00:00') < today ||
-      new Date(vehicleExpiry + 'T00:00:00') < today
-    ) {
-      alert('لا يمكن إرسال رخص منتهية الصلاحية.');
-      return;
-    }
-  }
-
-  if (!['image/jpeg', 'image/png'].includes(file.type)) {
-  alert('يجب أن تكون الصور بصيغة JPG أو PNG فقط.');
-  return;
-}
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert('حجم كل صورة يجب ألا يتجاوز 5 ميجابايت.');
-      return;
-    }
-  }
-
-  if (button) {
-    button.disabled = true;
-    button.textContent = 'جارٍ رفع المستندات...';
-  }
-
-  try {
-    const {
-      data: { session },
-      error: sessionError
-    } = await supabaseClient.auth.getSession();
-
-    if (sessionError || !session) {
-      throw new Error('يرجى تسجيل الدخول أولاً.');
-    }
-
-    const userId = session.user.id;
-
-    async function uploadDocument(file, documentType) {
-      const extension =
-        file.type === 'image/jpeg'
-          ? 'jpg'
-          : file.type.split('/')[1];
-
-      const path =
-        `${userId}/${documentType}-${crypto.randomUUID()}.${extension}`;
-
-      const { error } = await supabaseClient.storage
-        .from('identity-documents')
-        .upload(path, file, {
-          contentType: file.type,
-          upsert: false
-        });
-
-      if (error) throw error;
-
-      return path;
-    }
-
-    const paths = {};
-
-    for (const [key, file] of Object.entries(files)) {
-      paths[key] = await uploadDocument(file, key);
-    }
-
-    if (status) {
-      status.textContent = 'جارٍ حفظ بيانات التوثيق...';
-    }
-
-    const { data, error } = await supabaseClient.rpc(
-      'submit_identity_documents',
-      {
-        p_account_type: accountType,
-        p_face_photo: paths.face,
-        p_national_front: paths.nationalFront,
-        p_national_back: paths.nationalBack,
-        p_driver_front: paths.driverFront || null,
-        p_driver_back: paths.driverBack || null,
-        p_driver_expiry: driverExpiry,
-        p_vehicle_front: paths.vehicleFront || null,
-        p_vehicle_back: paths.vehicleBack || null,
-        p_vehicle_expiry: vehicleExpiry
-      }
-    );
-
-    if (error) throw error;
-
-    if (status) {
-      status.textContent =
-        'تم إرسال مستنداتك بنجاح، وهي الآن في انتظار المراجعة.';
-    }
-
-    document.getElementById(
-      'identityVerificationForm'
-    ).reset();
-
-    alert('تم إرسال مستندات التوثيق بنجاح.');
-
-  } catch (error) {
-    console.error('IDENTITY UPLOAD ERROR:', error);
-
-    alert('تعذر إرسال المستندات: ' + error.message);
-
-    if (status) {
-      status.textContent =
-        'تعذر إرسال المستندات. يرجى المحاولة مرة أخرى.';
-    }
-
-  } finally {
-    if (button) {
-      button.disabled = false;
-      button.textContent = 'إرسال مستندات التوثيق';
     }
   }
 }
