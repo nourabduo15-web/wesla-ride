@@ -3185,6 +3185,15 @@ if (identitySection) {
 
 console.log('ACCOUNT ROLE:', profile.role);
 
+const driverVerificationFields = document.getElementById(
+  'driverVerificationFields'
+);
+
+if (driverVerificationFields) {
+  driverVerificationFields.style.display =
+    profile.role === 'driver' ? 'block' : 'none';
+}
+
 if (profile.role === 'driver') {
   driverStatus.style.display = 'block';
   driverStatus.textContent =
