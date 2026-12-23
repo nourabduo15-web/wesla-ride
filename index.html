@@ -6634,8 +6634,25 @@ async function openDriverDebtPayment() {
   }
 }
 
-refreshUserInterface();
-loadPublicDriverReviews();
+console.log('WESLA INIT START');
+
+try {
+  refreshUserInterface().catch(error => {
+    console.error('REFRESH UI FAILED:', error);
+    alert('REFRESH ERROR: ' + (error.stack || error.message || error));
+  });
+} catch (error) {
+  console.error('REFRESH UI CRASH:', error);
+  alert('REFRESH CRASH: ' + (error.stack || error.message || error));
+}
+
+try {
+  loadPublicDriverReviews();
+} catch (error) {
+  console.error('PUBLIC REVIEWS ERROR:', error);
+}
+
+console.log('WESLA INIT FINISHED');
 
 setTimeout(() => {
   const welcome = document.getElementById('welcomeScreen');
@@ -6660,7 +6677,29 @@ setTimeout(() => {
 console.log('WESLA BUTTON CHECK:', {
   refreshUserInterface: typeof refreshUserInterface
 });
-  
 </script>
+
+<script>
+alert('ERROR MONITOR LOADED');
+
+window.addEventListener('error', function(e) {
+  document.body.innerHTML =
+    '<pre style="direction:ltr;background:#fff;color:red;padding:20px;white-space:pre-wrap;">' +
+    'JAVASCRIPT ERROR:\n' +
+    e.message +
+    '\nLine: ' + e.lineno +
+    '\nFile: ' + e.filename +
+    '</pre>';
+});
+
+window.addEventListener('unhandledrejection', function(e) {
+  document.body.innerHTML =
+    '<pre style="direction:ltr;background:#fff;color:red;padding:20px;white-space:pre-wrap;">' +
+    'PROMISE ERROR:\n' +
+    (e.reason?.stack || e.reason?.message || String(e.reason)) +
+    '</pre>';
+});
+</script>
+
 </body>
 </html>
