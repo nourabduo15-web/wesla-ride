@@ -3845,6 +3845,179 @@ async function submitRideRating(rideId) {
   }
 }
 
+async function submitIdentityDocuments() {
+  const button = document.querySelector(
+    '#identityVerificationForm button'
+  );
+
+  const status = document.getElementById(
+    'identityVerificationStatus'
+  );
+
+  const driverFields = document.getElementById(
+    'driverVerificationFields'
+  );
+
+  const isDriver =
+    driverFields &&
+    getComputedStyle(driverFields).display !== 'none';
+
+  const accountType = isDriver ? 'driver' : 'rider';
+
+  const getFile = id =>
+    document.getElementById(id)?.files?.[0] || null;
+
+  const files = {
+    face: getFile('facePhoto'),
+    nationalFront: getFile('nationalIdFront'),
+    nationalBack: getFile('nationalIdBack')
+  };
+
+  if (isDriver) {
+    files.driverFront = getFile('driverLicenseFront');
+    files.driverBack = getFile('driverLicenseBack');
+    files.vehicleFront = getFile('vehicleLicenseFront');
+    files.vehicleBack = getFile('vehicleLicenseBack');
+  }
+
+  const driverExpiry = isDriver
+    ? document.getElementById('driverLicenseExpiry').value
+    : null;
+
+  const vehicleExpiry = isDriver
+    ? document.getElementById('vehicleLicenseExpiry').value
+    : null;
+
+  if (Object.values(files).some(file => !file)) {
+    alert('يرجى اختيار جميع الصور المطلوبة.');
+    return;
+  }
+
+  if (isDriver && (!driverExpiry || !vehicleExpiry)) {
+    alert('يرجى إدخال تاريخ انتهاء الرخصتين.');
+    return;
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (isDriver) {
+    if (
+      new Date(driverExpiry + 'T00:00:00') < today ||
+      new Date(vehicleExpiry + 'T00:00:00') < today
+    ) {
+      alert('لا يمكن إرسال رخص منتهية الصلاحية.');
+      return;
+    }
+  }
+
+  for (const file of Object.values(files)) {
+    if (!file.type.startsWith('image/')) {
+      alert('يجب اختيار ملفات صور فقط.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('حجم كل صورة يجب ألا يتجاوز 5 ميجابايت.');
+      return;
+    }
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'جارٍ رفع المستندات...';
+  }
+
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session) {
+      throw new Error('يرجى تسجيل الدخول أولاً.');
+    }
+
+    const userId = session.user.id;
+
+    async function uploadDocument(file, documentType) {
+      const extension =
+        file.type === 'image/jpeg'
+          ? 'jpg'
+          : file.type.split('/')[1];
+
+      const path =
+        `${userId}/${documentType}-${crypto.randomUUID()}.${extension}`;
+
+      const { error } = await supabaseClient.storage
+        .from('identity-documents')
+        .upload(path, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (error) throw error;
+
+      return path;
+    }
+
+    const paths = {};
+
+    for (const [key, file] of Object.entries(files)) {
+      paths[key] = await uploadDocument(file, key);
+    }
+
+    if (status) {
+      status.textContent = 'جارٍ حفظ بيانات التوثيق...';
+    }
+
+    const { data, error } = await supabaseClient.rpc(
+      'submit_identity_documents',
+      {
+        p_account_type: accountType,
+        p_face_photo: paths.face,
+        p_national_front: paths.nationalFront,
+        p_national_back: paths.nationalBack,
+        p_driver_front: paths.driverFront || null,
+        p_driver_back: paths.driverBack || null,
+        p_driver_expiry: driverExpiry,
+        p_vehicle_front: paths.vehicleFront || null,
+        p_vehicle_back: paths.vehicleBack || null,
+        p_vehicle_expiry: vehicleExpiry
+      }
+    );
+
+    if (error) throw error;
+
+    if (status) {
+      status.textContent =
+        'تم إرسال مستنداتك بنجاح، وهي الآن في انتظار المراجعة.';
+    }
+
+    document.getElementById(
+      'identityVerificationForm'
+    ).reset();
+
+    alert('تم إرسال مستندات التوثيق بنجاح.');
+
+  } catch (error) {
+    console.error('IDENTITY UPLOAD ERROR:', error);
+
+    alert('تعذر إرسال المستندات: ' + error.message);
+
+    if (status) {
+      status.textContent =
+        'تعذر إرسال المستندات. يرجى المحاولة مرة أخرى.';
+    }
+
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = 'إرسال مستندات التوثيق';
+    }
+  }
+}
+
 async function logoutAccount() {
   const { error } = await supabaseClient.auth.signOut();
 
