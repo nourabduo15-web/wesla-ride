@@ -6451,6 +6451,7 @@ await video.play();
 
         if (!detection.faceLandmarks.length) {
           progress.textContent = 'لم يتم اكتشاف الوجه.';
+          document.getElementById('faceGuideCircle').style.borderColor = '#e03131';
           instruction.textContent =
             'أظهر وجهك بالكامل أمام الكاميرا.';
           stableFrames = 0;
