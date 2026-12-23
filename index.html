@@ -6276,7 +6276,12 @@ async function startFaceLiveness() {
   }
 }
 loadPublicDriverReviews();
-
+console.log('MEDIAPIPE CHECK:', {
+  vision: typeof window.vision,
+  Vision: typeof window.Vision,
+  FilesetResolver: typeof window.FilesetResolver,
+  FaceLandmarker: typeof window.FaceLandmarker
+});
 console.log('WESLA BUTTON CHECK:', {
   startAccountSignup: typeof startAccountSignup,
   showAccount: typeof showAccount,
