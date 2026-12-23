@@ -6400,9 +6400,10 @@ async function startFaceLiveness() {
     });
 
     video.srcObject = stream;
-    video.style.display = 'block';
 
-    await video.play();
+document.getElementById('faceCameraFrame').style.display = 'block';
+
+await video.play();
 
     let phase = 'neutral';
     let neutralSamples = [];
