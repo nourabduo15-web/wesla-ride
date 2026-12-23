@@ -3152,13 +3152,20 @@ document
   if (phoneInput) {
     phoneInput.value = profile.phone || '';
   }
+const identitySection = document.getElementById(
+  'identityVerificationSection'
+);
 
-  if (profile.role === 'driver') {
-    driverStatus.style.display = 'block';
-    driverStatus.textContent =
-      'حسابك كسائق، يمكنك متابعة حالة الاعتماد من لوحة السائق.';
-  }
+if (identitySection) {
+  identitySection.style.display =
+    profile.role === 'admin' ? 'none' : 'block';
+}
 
+if (profile.role === 'driver') {
+  driverStatus.style.display = 'block';
+  driverStatus.textContent =
+    'حسابك كسائق، يمكنك متابعة حالة الاعتماد من لوحة السائق.';
+}
     accountForm.style.display = 'none';
 
   await loadMyEnforcementHistory();
