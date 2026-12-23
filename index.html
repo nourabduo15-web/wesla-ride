@@ -3352,6 +3352,325 @@ if (profile.role === 'driver') {
 }
 
 
+async function submitIdentityDocuments() {
+  const button = document.querySelector(
+    'button[onclick="submitIdentityDocuments()"]'
+  );
+  const status = document.getElementById('identityVerificationStatus');
+
+  if (button) button.disabled = true;
+
+  const setStatus = message => {
+    if (status) status.textContent = message;
+  };
+
+  try {
+    setStatus('جارٍ التحقق من البيانات...');
+
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabaseClient.auth.getSession();
+
+    if (sessionError || !session) {
+      throw new Error('يجب تسجيل الدخول أولاً.');
+    }
+
+    const userId = session.user.id;
+
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from('profiles')
+        .select('role')
+        .eq('id', userId)
+        .single();
+
+    if (profileError || !profile) {
+      throw new Error('تعذر تحديد نوع الحساب.');
+    }
+
+    const accountType = profile.role;
+
+    if (!['rider', 'driver'].includes(accountType)) {
+      throw new Error('نوع الحساب غير صالح لإرسال المستندات.');
+    }
+
+    const getFile = id =>
+      document.getElementById(id)?.files?.[0] || null;
+
+    const nationalFront = getFile('nationalIdFront');
+    const nationalBack = getFile('nationalIdBack');
+
+    if (!nationalFront || !nationalBack) {
+      throw new Error('ارفع وجهي بطاقة الهوية أولاً.');
+    }
+
+    const files = [
+      {
+        id: 'nationalIdFront',
+        column: 'national_id_front_file_path',
+        label: 'الهوية الأمامية',
+        file: nationalFront,
+        imagesOnly: false
+      },
+      {
+        id: 'nationalIdBack',
+        column: 'national_id_back_file_path',
+        label: 'الهوية الخلفية',
+        file: nationalBack,
+        imagesOnly: false
+      }
+    ];
+
+    let driverLicenseExpiry = null;
+    let vehicleLicenseExpiry = null;
+    let vehiclePhotos = [];
+
+    if (accountType === 'driver') {
+      const driverFront = getFile('driverLicenseFront');
+      const driverBack = getFile('driverLicenseBack');
+      const vehicleFront = getFile('vehicleLicenseFront');
+      const vehicleBack = getFile('vehicleLicenseBack');
+
+      driverLicenseExpiry =
+        document.getElementById('driverLicenseExpiry')?.value;
+
+      vehicleLicenseExpiry =
+        document.getElementById('vehicleLicenseExpiry')?.value;
+
+      vehiclePhotos = Array.from(
+        document.getElementById('vehiclePhotos')?.files || []
+      );
+
+      if (
+        !driverFront ||
+        !driverBack ||
+        !vehicleFront ||
+        !vehicleBack
+      ) {
+        throw new Error('ارفع وجهي رخصة القيادة ورخصة السيارة.');
+      }
+
+      const today = new Date();
+      const todayString = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, '0'),
+        String(today.getDate()).padStart(2, '0')
+      ].join('-');
+
+      if (
+        !driverLicenseExpiry ||
+        !vehicleLicenseExpiry ||
+        driverLicenseExpiry <= todayString ||
+        vehicleLicenseExpiry <= todayString
+      ) {
+        throw new Error('تأكد من إدخال تاريخي انتهاء الرخصتين وأنهما ساريان.');
+      }
+
+      if (vehiclePhotos.length === 0) {
+        throw new Error('ارفع صورة واحدة على الأقل للسيارة.');
+      }
+
+      files.push(
+        {
+          id: 'driverLicenseFront',
+          column: 'driver_license_front_file_path',
+          label: 'رخصة القيادة الأمامية',
+          file: driverFront,
+          imagesOnly: false
+        },
+        {
+          id: 'driverLicenseBack',
+          column: 'driver_license_back_file_path',
+          label: 'رخصة القيادة الخلفية',
+          file: driverBack,
+          imagesOnly: false
+        },
+        {
+          id: 'vehicleLicenseFront',
+          column: 'vehicle_license_front_file_path',
+          label: 'رخصة السيارة الأمامية',
+          file: vehicleFront,
+          imagesOnly: false
+        },
+        {
+          id: 'vehicleLicenseBack',
+          column: 'vehicle_license_back_file_path',
+          label: 'رخصة السيارة الخلفية',
+          file: vehicleBack,
+          imagesOnly: false
+        }
+      );
+
+      vehiclePhotos.forEach((file, index) => {
+        files.push({
+          id: 'vehiclePhotos',
+          column: 'vehicle_photo_file_paths',
+          label: `صورة السيارة ${index + 1}`,
+          file,
+          imagesOnly: true
+        });
+      });
+    }
+
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'application/pdf'
+    ];
+
+    for (const item of files) {
+      const file = item.file;
+
+      if (
+        !file ||
+        !allowedTypes.includes(file.type) ||
+        (item.imagesOnly && !file.type.startsWith('image/'))
+      ) {
+        throw new Error(`نوع الملف غير مسموح: ${item.label}`);
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error(`حجم الملف أكبر من 5 ميجابايت: ${item.label}`);
+      }
+    }
+
+    const { data: existing, error: existingError } =
+      await supabaseClient
+        .from('identity_verifications')
+        .select('id, account_type, verification_status')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+    if (existingError) {
+      throw new Error('تعذر التحقق من طلب التوثيق السابق.');
+    }
+
+    if (existing) {
+      if (existing.account_type !== accountType) {
+        throw new Error('نوع الحساب لا يتطابق مع طلب التوثيق السابق.');
+      }
+
+      if (
+        !['pending', 'resubmission_required'].includes(
+          existing.verification_status
+        )
+      ) {
+        throw new Error(
+          'لا يمكن تعديل الطلب في حالته الحالية. يرجى مراجعة الإدارة.'
+        );
+      }
+    }
+
+    setStatus('جارٍ رفع المستندات بشكل آمن...');
+
+    const uploadedColumns = {};
+    const uploadedVehiclePhotos = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const item = files[i];
+      const file = item.file;
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const randomId = window.crypto?.randomUUID
+        ? window.crypto.randomUUID()
+        : `${Date.now()}_${i}`;
+
+      const path =
+        `${userId}/${Date.now()}_${randomId}_${safeName}`;
+
+      const { error: uploadError } =
+        await supabaseClient.storage
+          .from('identity-documents')
+          .upload(path, file, {
+            upsert: false,
+            contentType: file.type,
+            cacheControl: '3600'
+          });
+
+      if (uploadError) {
+        throw new Error(`تعذر رفع ${item.label}. ${uploadError.message}`);
+      }
+
+      if (item.column === 'vehicle_photo_file_paths') {
+        uploadedVehiclePhotos.push(path);
+      } else {
+        uploadedColumns[item.column] = path;
+      }
+    }
+
+    const recordData = {
+      national_id_front_file_path:
+        uploadedColumns.national_id_front_file_path,
+      national_id_back_file_path:
+        uploadedColumns.national_id_back_file_path,
+      verification_status: 'pending',
+      updated_at: new Date().toISOString()
+    };
+
+    if (accountType === 'driver') {
+      Object.assign(recordData, {
+        driver_license_front_file_path:
+          uploadedColumns.driver_license_front_file_path,
+        driver_license_back_file_path:
+          uploadedColumns.driver_license_back_file_path,
+        vehicle_license_front_file_path:
+          uploadedColumns.vehicle_license_front_file_path,
+        vehicle_license_back_file_path:
+          uploadedColumns.vehicle_license_back_file_path,
+        vehicle_photo_file_paths: uploadedVehiclePhotos,
+        driver_license_expiry_date: driverLicenseExpiry,
+        vehicle_license_expiry_date: vehicleLicenseExpiry
+      });
+    }
+
+    setStatus('تم رفع الملفات، جارٍ حفظ طلب التوثيق...');
+
+    let saveError;
+
+    if (existing) {
+      const { error } = await supabaseClient
+        .from('identity_verifications')
+        .update(recordData)
+        .eq('user_id', userId)
+        .select('id')
+        .single();
+
+      saveError = error;
+    } else {
+      const { error } = await supabaseClient
+        .from('identity_verifications')
+        .insert({
+          ...recordData,
+          user_id: userId,
+          account_type: accountType,
+          face_verification_status: 'not_started'
+        });
+
+      saveError = error;
+    }
+
+    if (saveError) {
+      throw new Error(
+        `تم رفع الملفات لكن تعذر حفظ طلب التوثيق: ${saveError.message}`
+      );
+    }
+
+    setStatus(
+      'تم إرسال مستنداتك بنجاح. طلبك قيد المراجعة من الإدارة.'
+    );
+
+    alert('تم إرسال مستندات التوثيق بنجاح.');
+
+  } catch (error) {
+    console.error('IDENTITY SUBMISSION ERROR:', error);
+    setStatus(error.message || 'حدث خطأ أثناء إرسال المستندات.');
+    alert(error.message || 'تعذر إرسال المستندات.');
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
 
 async function loadMyEnforcementHistory() {
   const section = document.getElementById('myEnforcementSection');
