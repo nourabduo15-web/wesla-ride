@@ -6280,21 +6280,7 @@ async function startFaceLiveness() {
   }
 }
 loadPublicDriverReviews();
-const mpResult = document.getElementById('faceLivenessResult');
 
-if (mpResult) {
-  if (
-    window.vision &&
-    window.vision.FilesetResolver &&
-    window.vision.FaceLandmarker
-  ) {
-    mpResult.textContent =
-      'تم تحميل مكتبة تحليل الوجه بنجاح ✓';
-  } else {
-    mpResult.textContent =
-      'جاري تحميل مكتبة تحليل الوجه...';
-  }
-}
 console.log('WESLA BUTTON CHECK:', {
   startAccountSignup: typeof startAccountSignup,
   showAccount: typeof showAccount,
