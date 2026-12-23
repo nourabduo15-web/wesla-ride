@@ -3666,8 +3666,8 @@ if (!facePhoto) {
         throw new Error('نوع الحساب لا يتطابق مع طلب التوثيق السابق.');
       }
 
-            if (
-        !['pending', 'resubmission_required', 'rejected'].includes(
+      if (
+        !['pending', 'resubmission_required'].includes(
           existing.verification_status
         )
       ) {
@@ -3675,6 +3675,7 @@ if (!facePhoto) {
           'لا يمكن تعديل الطلب في حالته الحالية. يرجى مراجعة الإدارة.'
         );
       }
+    }
 
     setStatus('جارٍ رفع المستندات بشكل آمن...');
 
@@ -4728,9 +4729,7 @@ document.getElementById('loggedInInfo').style.display = 'none';
 }
 
 
-
-
-// تحديث عدادات الطلبات الفعلية
+// تحديث عدادات طلبات التوثيق الفعلية
 async function updateAdminRegistrationCounts() {
   const driverCounter = document.getElementById(
     'adminDriverApplicationsCount'
@@ -4745,33 +4744,30 @@ async function updateAdminRegistrationCounts() {
     { count: riderCount, error: riderError }
   ] = await Promise.all([
     supabaseClient
-      .from('drivers')
+      .from('admin_notifications')
       .select('id', { count: 'exact', head: true })
-      .eq('is_approved', false)
-      .eq('approval_status', 'pending')
-      .eq('is_available', false),
+      .eq('event_type', 'new_driver_verification')
+      .eq('is_read', false),
 
     supabaseClient
-      .from('identity_verifications')
+      .from('admin_notifications')
       .select('id', { count: 'exact', head: true })
-      .eq('account_type', 'rider')
-      .eq('verification_status', 'pending')
+      .eq('event_type', 'new_rider_verification')
+      .eq('is_read', false)
   ]);
 
   if (driverError) {
-    console.error('DRIVER APPLICATION COUNT ERROR:', driverError);
+    console.error('DRIVER VERIFICATION NOTIFICATIONS ERROR:', driverError);
   } else if (driverCounter) {
     driverCounter.textContent = driverCount ?? 0;
   }
 
   if (riderError) {
-    console.error('RIDER VERIFICATION COUNT ERROR:', riderError);
+    console.error('RIDER VERIFICATION NOTIFICATIONS ERROR:', riderError);
   } else if (riderCounter) {
     riderCounter.textContent = riderCount ?? 0;
   }
 }
-
-
 // تحميل طلبات تسجيل السائقين في لوحة الإدارة
 async function loadAdminDriverApplications() {
   const container = document.getElementById('adminDriverApplications');
