@@ -3725,6 +3725,7 @@ async function submitIdentityDocuments() {
       });
     }
 
+    
     setStatus('تم رفع الملفات، جارٍ حفظ طلب التوثيق...');
 
     let saveError;
@@ -3751,32 +3752,39 @@ async function submitIdentityDocuments() {
       saveError = error;
     }
 
-    // إرسال إشعار للمدير عند تقديم مستندات التوثيق
-const notificationType =
-  accountType === 'driver'
-    ? 'new_driver_verification'
-    : 'new_rider_verification';
+    // لا نرسل إشعاراً إذا فشل حفظ طلب التوثيق
+    if (saveError) {
+      throw new Error(
+        `تم رفع الملفات لكن تعذر حفظ طلب التوثيق: ${saveError.message}`
+      );
+    }
 
-const notificationTitle =
-  accountType === 'driver'
-    ? 'تم تقديم مستندات توثيق سائق جديد'
-    : 'تم تقديم مستندات توثيق عميل جديد';
+    // إرسال إشعار المدير بعد نجاح حفظ المستندات
+    const notificationType =
+      accountType === 'driver'
+        ? 'new_driver_verification'
+        : 'new_rider_verification';
 
-const { error: notificationError } = await supabaseClient
-  .from('admin_notifications')
-  .insert({
-    event_type: notificationType,
-    user_id: userId,
-    title: notificationTitle,
-    is_read: false
-  });
+    const notificationTitle =
+      accountType === 'driver'
+        ? 'تم تقديم مستندات توثيق سائق جديد'
+        : 'تم تقديم مستندات توثيق عميل جديد';
 
-if (notificationError) {
-  console.error(
-    'IDENTITY NOTIFICATION ERROR:',
-    notificationError
-  );
-}
+    const { error: notificationError } = await supabaseClient
+      .from('admin_notifications')
+      .insert({
+        event_type: notificationType,
+        user_id: userId,
+        title: notificationTitle,
+        is_read: false
+      });
+
+    if (notificationError) {
+      console.error(
+        'IDENTITY NOTIFICATION ERROR:',
+        notificationError
+      );
+    }
 
     setStatus(
       'تم إرسال مستنداتك بنجاح. طلبك قيد المراجعة من الإدارة.'
@@ -3792,6 +3800,7 @@ if (notificationError) {
     if (button) button.disabled = false;
   }
 }
+
 
 
 async function loadMyEnforcementHistory() {
