@@ -3770,20 +3770,40 @@ async function submitIdentityDocuments() {
         ? 'تم تقديم مستندات توثيق سائق جديد'
         : 'تم تقديم مستندات توثيق عميل جديد';
 
-    const { error: notificationError } = await supabaseClient
+    
+    // التحقق من وجود إشعار سابق غير مقروء للمستخدم نفسه
+    const {
+      data: previousNotification,
+      error: checkError
+    } = await supabaseClient
       .from('admin_notifications')
-      .insert({
-        event_type: notificationType,
-        user_id: userId,
-        title: notificationTitle,
-        is_read: false
-      });
+      .select('id')
+      .eq('user_id', userId)
+      .eq('event_type', notificationType)
+      .eq('is_read', false)
+      .limit(1)
+      .maybeSingle();
 
-    if (notificationError) {
-      console.error(
-        'IDENTITY NOTIFICATION ERROR:',
-        notificationError
-      );
+    if (checkError) {
+      console.error('NOTIFICATION CHECK ERROR:', checkError);
+
+    } else if (!previousNotification) {
+
+      const { error: notificationError } = await supabaseClient
+        .from('admin_notifications')
+        .insert({
+          event_type: notificationType,
+          user_id: userId,
+          title: notificationTitle,
+          is_read: false
+        });
+
+      if (notificationError) {
+        console.error(
+          'IDENTITY NOTIFICATION ERROR:',
+          notificationError
+        );
+      }
     }
 
     setStatus(
@@ -3800,6 +3820,7 @@ async function submitIdentityDocuments() {
     if (button) button.disabled = false;
   }
 }
+
 
 
 
