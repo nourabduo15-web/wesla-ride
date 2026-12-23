@@ -6681,7 +6681,9 @@ console.log('WESLA BUTTON CHECK:', {
 
 <script>
 alert('ERROR MONITOR LOADED');
-
+setTimeout(() => {
+  alert('SECOND SCRIPT TIMER WORKS');
+}, 3000);
 window.addEventListener('error', function(e) {
   document.body.innerHTML =
     '<pre style="direction:ltr;background:#fff;color:red;padding:20px;white-space:pre-wrap;">' +
