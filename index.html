@@ -3911,11 +3911,10 @@ async function submitIdentityDocuments() {
     }
   }
 
-  for (const file of Object.values(files)) {
-    if (!file.type.startsWith('image/')) {
-      alert('يجب اختيار ملفات صور فقط.');
-      return;
-    }
+  if (!['image/jpeg', 'image/png'].includes(file.type)) {
+  alert('يجب أن تكون الصور بصيغة JPG أو PNG فقط.');
+  return;
+}
 
     if (file.size > 5 * 1024 * 1024) {
       alert('حجم كل صورة يجب ألا يتجاوز 5 ميجابايت.');
