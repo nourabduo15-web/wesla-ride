@@ -3724,31 +3724,21 @@ if (!facePhoto) {
   updated_at: new Date().toISOString()
 };
 
-// عند إعادة تقديم طلب مرفوض، نبدأ مراجعة جديدة
-if (existing?.verification_status === 'rejected') {
-  Object.assign(recordData, {
-    reviewed_by: null,
-    reviewed_at: null,
-    rejection_reason: null,
-    face_verification_status: 'not_started'
-  });
-}
-
-if (accountType === 'driver') {
-  Object.assign(recordData, {
-    driver_license_front_file_path:
-      uploadedColumns.driver_license_front_file_path,
-    driver_license_back_file_path:
-      uploadedColumns.driver_license_back_file_path,
-    vehicle_license_front_file_path:
-      uploadedColumns.vehicle_license_front_file_path,
-    vehicle_license_back_file_path:
-      uploadedColumns.vehicle_license_back_file_path,
-    vehicle_photo_file_paths: uploadedVehiclePhotos,
-    driver_license_expiry_date: driverLicenseExpiry,
-    vehicle_license_expiry_date: vehicleLicenseExpiry
-  });
-}
+    if (accountType === 'driver') {
+      Object.assign(recordData, {
+        driver_license_front_file_path:
+          uploadedColumns.driver_license_front_file_path,
+        driver_license_back_file_path:
+          uploadedColumns.driver_license_back_file_path,
+        vehicle_license_front_file_path:
+          uploadedColumns.vehicle_license_front_file_path,
+        vehicle_license_back_file_path:
+          uploadedColumns.vehicle_license_back_file_path,
+        vehicle_photo_file_paths: uploadedVehiclePhotos,
+        driver_license_expiry_date: driverLicenseExpiry,
+        vehicle_license_expiry_date: vehicleLicenseExpiry
+      });
+    }
 
     
     setStatus('تم رفع الملفات، جارٍ حفظ طلب التوثيق...');
