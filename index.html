@@ -3409,8 +3409,8 @@ if (profile.role === 'driver') {
     'حسابك كسائق، يمكنك متابعة حالة الاعتماد من لوحة السائق.';
 }
     accountForm.style.display = 'none';
-
-  await loadMyEnforcementHistory();
+await loadIdentityVerificationStatus();
+await loadMyEnforcementHistory();
 
   loggedInInfo.style.display = 'block';
 }
