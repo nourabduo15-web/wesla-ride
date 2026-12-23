@@ -2242,15 +2242,17 @@ function openAdminPage(sectionId) {
   });
 
   // إظهار القسم المختار فقط
-  wrapper.style.display = 'block';
-  section.style.display = 'block';
+wrapper.style.display = 'block';
+section.style.display = 'block';
 
-  // تنسيق صفحة القسم
-  wrapper.style.margin = '0';
-  wrapper.style.borderRadius = '16px';
-  wrapper.style.background = '#ffffff';
-  wrapper.style.padding = '18px';
+// تحديث عدادات العملاء والسائقين
+updateAdminRegistrationCounts();
 
+// تنسيق صفحة القسم
+wrapper.style.margin = '0';
+wrapper.style.borderRadius = '16px';
+wrapper.style.background = '#ffffff';
+wrapper.style.padding = '18px';
   // إنشاء زر الرجوع
   adminPageBackButton = document.createElement('button');
   adminPageBackButton.type = 'button';
