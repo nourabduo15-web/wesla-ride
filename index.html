@@ -2212,6 +2212,9 @@ let adminPageCurrentWrapper = null;
 let adminPageCurrentSection = null;
 let adminPageBackButton = null;
 
+// مؤقت تحديث عدادات إشعارات المدير
+let adminNotificationsInterval = null;
+
 
 function openAdminPage(sectionId) {
   const dashboard = document.getElementById('adminDashboard');
