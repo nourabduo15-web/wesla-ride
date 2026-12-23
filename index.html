@@ -6492,12 +6492,12 @@ result.textContent =
   ' | المركز X: ' + centerX.toFixed(2) +
   ' | المركز Y: ' + centerY.toFixed(2);
 const insideGuide =
-  centerX > 0.35 &&
-  centerX < 0.65 &&
-  centerY > 0.30 &&
-  centerY < 0.70 &&
-  faceWidth < 0.50 &&
-  faceHeight < 0.65;
+  centerX > 0.25 &&
+  centerX < 0.75 &&
+  centerY > 0.20 &&
+  centerY < 0.80 &&
+  faceWidth < 0.70 &&
+  faceHeight < 0.90;
 
 if (circle) {
   circle.style.borderColor =
