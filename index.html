@@ -6636,47 +6636,31 @@ async function openDriverDebtPayment() {
 
 refreshUserInterface();
 loadPublicDriverReviews();
-  
+
 setTimeout(() => {
-  document.getElementById('welcomeScreen').style.display = 'block';
-  document.getElementById('appContent').style.display = 'none';
-  alert('WELCOME SCREEN TEST');
+  const welcome = document.getElementById('welcomeScreen');
+  const app = document.getElementById('appContent');
+
+  alert(
+    'welcomeScreen: ' + !!welcome +
+    '\nappContent: ' + !!app
+  );
+
+  if (welcome) {
+    welcome.style.setProperty('display', 'block', 'important');
+    welcome.style.setProperty('visibility', 'visible', 'important');
+    welcome.style.setProperty('opacity', '1', 'important');
+  }
+
+  if (app) {
+    app.style.setProperty('display', 'none', 'important');
+  }
 }, 3000);
+
 console.log('WESLA BUTTON CHECK:', {
-  startAccountSignup: typeof startAccountSignup,
-  showAccount: typeof showAccount,
-  submitAccount: typeof submitAccount,
-  closeAccount: typeof closeAccount,
   refreshUserInterface: typeof refreshUserInterface
 });
-
-</script>
-
-<script>
-alert('ERROR MONITOR LOADED');
-
-window.addEventListener('error', function(e) {
-  console.error('WESLA JAVASCRIPT ERROR:', e);
-
-  document.body.innerHTML =
-    '<pre style="direction:ltr;background:#fff;color:red;padding:20px;white-space:pre-wrap;">' +
-    'JAVASCRIPT ERROR:\n' +
-    (e.message || 'Unknown error') +
-    '\nFile: ' + (e.filename || 'Unknown') +
-    '\nLine: ' + (e.lineno || 'Unknown') +
-    '\nColumn: ' + (e.colno || 'Unknown') +
-    '</pre>';
-});
-
-window.addEventListener('unhandledrejection', function(e) {
-  console.error('WESLA PROMISE ERROR:', e.reason);
-
-  document.body.innerHTML =
-    '<pre style="direction:ltr;background:#fff;color:red;padding:20px;white-space:pre-wrap;">' +
-    'PROMISE ERROR:\n' +
-    (e.reason?.stack || e.reason?.message || String(e.reason)) +
-    '</pre>';
-});
+  
 </script>
 </body>
 </html>
