@@ -4209,147 +4209,7 @@ async function submitIdentityDocuments() {
     }
   );
 
-  if (submitError) {
-    throw submitError;
-  }
 
-  if (status) {
-    status.textContent =
-      'تم إرسال مستنداتك بنجاح، وهي الآن في انتظار المراجعة.';
-  }
-
-  document.getElementById('identityVerificationForm').reset();
-
-  alert('تم إرسال مستندات التوثيق بنجاح.');
-
-} catch (error) {
-  console.error('IDENTITY UPLOAD ERROR:', error);
-
-  alert('تعذر إرسال المستندات: ' + error.message);
-
-  if (status) {
-    status.textContent =
-      'تعذر إرسال المستندات. يرجى المحاولة مرة أخرى.';
-  }
-
-} finally {
-  if (buttonDisabled && button) {
-    button.disabled = false;
-    button.textContent = 'إرسال مستندات التوثيق';
-  }
-}
-}
-
-async function logoutAccount() {
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    alert('تعذر تسجيل الخروج: ' + error.message);
-    return;
-  }
-
-  document.getElementById('loggedInInfo').style.display = 'none';
-  await refreshUserInterface();
-  document.getElementById('accountForm').style.display = 'block';
-
-  document.getElementById('accountEmail').value = '';
-  document.getElementById('accountPassword').value = '';
-
-  setAccountMode('login');
-
-  alert('تم تسجيل الخروج بنجاح.');
-}
-
-
-function closeAccount() {
-  document.getElementById('accountModal').style.display = 'none';
-}
-
-function setAccountMode(mode) {
-  const isSignup = mode === 'signup';
-
-  document.getElementById('accountTitle').textContent =
-    isSignup ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
-
-  document.getElementById('accountName').style.display =
-    isSignup ? 'block' : 'none';
-
-  document.getElementById('accountPhone').style.display =
-    isSignup ? 'block' : 'none';
-
-  document.getElementById('accountSubmit').textContent =
-    isSignup ? 'إنشاء الحساب' : 'دخول';
-
-  document.getElementById('forgotPasswordBox').style.display =
-    isSignup ? 'none' : 'block';
-
-  document.getElementById('accountMessage').textContent = '';
-
-  window.accountMode = mode;
-}
-
-// أضف الدالة الجديدة هنا
-function startAccountSignup(type) {
-  if (type !== 'rider' && type !== 'driver') {
-    return;
-  }
-
-  window.accountType = type;
-
-  document.getElementById('accountModal').style.display = 'flex';
-
-  document.getElementById('loggedInInfo').style.display = 'none';
-  document.getElementById('accountForm').style.display = 'block';
-
-  setAccountMode('signup');
-
-  document.getElementById('accountTitle').textContent =
-    type === 'driver'
-      ? 'تقديم طلب تسجيل سائق'
-      : 'إنشاء حساب عميل';
-
-  document.getElementById('accountSubmit').textContent =
-    type === 'driver'
-      ? 'إرسال طلب التسجيل'
-      : 'إنشاء الحساب';
-}
-
-async function submitAccount() {
-  const message = document.getElementById('accountMessage');
-  const button = document.getElementById('accountSubmit');
-
-  const email = document.getElementById('accountEmail').value.trim();
-  const password = document.getElementById('accountPassword').value;
-  const name = document.getElementById('accountName').value.trim();
-  const phone = document.getElementById('accountPhone').value.trim();
-
-  message.style.color = '#e03131';
-
-  if (!email || !password) {
-    message.textContent = 'أدخل البريد الإلكتروني وكلمة المرور.';
-    return;
-  }
-
-  if (password.length < 6) {
-    message.textContent = 'كلمة المرور يجب ألا تقل عن 6 أحرف.';
-    return;
-  }
-
-  if (window.accountMode === 'signup' && (!name || !phone)) {
-    message.textContent = 'أدخل الاسم الكامل ورقم الهاتف.';
-    return;
-  }
-
-  button.disabled = true;
-  message.textContent = 'جارٍ التنفيذ...';
-
-  try {
-    if (window.accountMode === 'signup') {
-      const { data, error } = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: {
-  data: {
     full_name: name,
     phone: phone,
     account_type: window.accountType === 'driver' ? 'driver' : 'rider'
@@ -4376,6 +4236,255 @@ if (data.session) {
 }
     
     } else {
+
+    // 9. رفع الملفات إلى Storage
+    async function uploadDocument(file, documentType) {
+      const extension =
+        file.type === 'image/jpeg' ? 'jpg' : 'png';
+
+      const uniqueId =
+        crypto.randomUUID
+          ? crypto.randomUUID()
+          : Date.now() + '-' +
+            Math.random().toString(36).slice(2);
+
+      const path =
+        `${userId}/${documentType}-${uniqueId}.${extension}`;
+
+      const { error } = await supabaseClient.storage
+        .from('identity-documents')
+        .upload(path, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (error) throw error;
+
+      return path;
+    }
+
+    const paths = {};
+
+    for (const [key, file] of Object.entries(files)) {
+      paths[key] = await uploadDocument(file, key);
+    }
+
+    // 10. حفظ بيانات التوثيق في قاعدة البيانات
+    if (status) {
+      status.textContent = 'جارٍ حفظ بيانات التوثيق...';
+    }
+
+    const { error: submitError } =
+      await supabaseClient.rpc(
+        'submit_identity_documents',
+        {
+          p_account_type: accountType,
+          p_face_photo: paths.face,
+          p_national_front: paths.nationalFront,
+          p_national_back: paths.nationalBack,
+          p_driver_front: paths.driverFront || null,
+          p_driver_back: paths.driverBack || null,
+          p_driver_expiry: driverExpiry || null,
+          p_vehicle_front: paths.vehicleFront || null,
+          p_vehicle_back: paths.vehicleBack || null,
+          p_vehicle_expiry: vehicleExpiry || null
+        }
+      );
+
+    if (submitError) throw submitError;
+
+    // 11. نجاح الإرسال
+    if (status) {
+      status.textContent =
+        'تم إرسال مستنداتك بنجاح، وهي الآن في انتظار المراجعة.';
+    }
+
+    document.getElementById(
+      'identityVerificationForm'
+    ).reset();
+
+    alert('تم إرسال مستندات التوثيق بنجاح.');
+
+  } catch (error) {
+    console.error('IDENTITY UPLOAD ERROR:', error);
+
+    alert('تعذر إرسال المستندات: ' + error.message);
+
+    if (status) {
+      status.textContent =
+        'تعذر إرسال المستندات. يرجى المحاولة مرة أخرى.';
+    }
+
+  } finally {
+    if (buttonDisabled && button) {
+      button.disabled = false;
+      button.textContent = 'إرسال مستندات التوثيق';
+    }
+  }
+}
+
+
+// تسجيل الخروج
+async function logoutAccount() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert('تعذر تسجيل الخروج: ' + error.message);
+    return;
+  }
+
+  document.getElementById('loggedInInfo').style.display = 'none';
+
+  await refreshUserInterface();
+
+  document.getElementById('accountForm').style.display = 'block';
+
+  document.getElementById('accountEmail').value = '';
+  document.getElementById('accountPassword').value = '';
+
+  setAccountMode('login');
+
+  alert('تم تسجيل الخروج بنجاح.');
+}
+
+
+// إغلاق الحساب
+function closeAccount() {
+  document.getElementById('accountModal').style.display = 'none';
+}
+
+
+// تغيير وضع الحساب
+function setAccountMode(mode) {
+  const isSignup = mode === 'signup';
+
+  document.getElementById('accountTitle').textContent =
+    isSignup ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
+
+  document.getElementById('accountName').style.display =
+    isSignup ? 'block' : 'none';
+
+  document.getElementById('accountPhone').style.display =
+    isSignup ? 'block' : 'none';
+
+  document.getElementById('accountSubmit').textContent =
+    isSignup ? 'إنشاء الحساب' : 'دخول';
+
+  document.getElementById('forgotPasswordBox').style.display =
+    isSignup ? 'none' : 'block';
+
+  document.getElementById('accountMessage').textContent = '';
+
+  window.accountMode = mode;
+}
+
+
+// بدء التسجيل
+function startAccountSignup(type) {
+  if (type !== 'rider' && type !== 'driver') {
+    return;
+  }
+
+  window.accountType = type;
+
+  document.getElementById('accountModal').style.display = 'flex';
+
+  document.getElementById('loggedInInfo').style.display = 'none';
+  document.getElementById('accountForm').style.display = 'block';
+
+  setAccountMode('signup');
+
+  document.getElementById('accountTitle').textContent =
+    type === 'driver'
+      ? 'تقديم طلب تسجيل سائق'
+      : 'إنشاء حساب عميل';
+
+  document.getElementById('accountSubmit').textContent =
+    type === 'driver'
+      ? 'إرسال طلب التسجيل'
+      : 'إنشاء الحساب';
+}
+
+
+// إنشاء الحساب وتسجيل الدخول
+async function submitAccount() {
+  const message = document.getElementById('accountMessage');
+  const button = document.getElementById('accountSubmit');
+
+  const email =
+    document.getElementById('accountEmail').value.trim();
+
+  const password =
+    document.getElementById('accountPassword').value;
+
+  const name =
+    document.getElementById('accountName').value.trim();
+
+  const phone =
+    document.getElementById('accountPhone').value.trim();
+
+  message.style.color = '#e03131';
+
+  if (!email || !password) {
+    message.textContent =
+      'أدخل البريد الإلكتروني وكلمة المرور.';
+    return;
+  }
+
+  if (password.length < 6) {
+    message.textContent =
+      'كلمة المرور يجب ألا تقل عن 6 أحرف.';
+    return;
+  }
+
+  if (window.accountMode === 'signup' && (!name || !phone)) {
+    message.textContent =
+      'أدخل الاسم الكامل ورقم الهاتف.';
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = 'جارٍ التنفيذ...';
+
+  try {
+    if (window.accountMode === 'signup') {
+
+      const { data, error } =
+        await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: name,
+              phone: phone,
+              account_type:
+                window.accountType === 'driver'
+                  ? 'driver'
+                  : 'rider'
+            }
+          }
+        });
+
+      if (error) throw error;
+
+      if (data.session) {
+        message.style.color = '#12b886';
+        message.textContent = 'تم إنشاء الحساب بنجاح.';
+
+        setTimeout(async () => {
+          closeAccount();
+          await refreshUserInterface();
+          await loadMyRides();
+        }, 1200);
+
+      } else {
+        message.style.color = '#e03131';
+        message.textContent =
+          'تم إنشاء الحساب، لكن لم يتم تسجيل الدخول تلقائيًا. حاول تسجيل الدخول.';
+      }
+
+    } else {
+
       const { data, error } =
         await supabaseClient.auth.signInWithPassword({
           email,
@@ -4388,54 +4497,66 @@ if (data.session) {
       message.textContent = 'تم تسجيل الدخول بنجاح.';
 
       setTimeout(async () => {
-  closeAccount();
-  await refreshUserInterface();
-  await loadMyRides();
-}, 1200);
-
+        closeAccount();
+        await refreshUserInterface();
+        await loadMyRides();
+      }, 1200);
     }
+
   } catch (error) {
-    message.textContent = error.message || 'حدث خطأ، حاول مرة أخرى.';
+    message.textContent =
+      error.message || 'حدث خطأ، حاول مرة أخرى.';
+
   } finally {
     button.disabled = false;
   }
 }
- 
 
+
+// استعادة كلمة المرور
 async function resetPassword() {
   const message = document.getElementById('accountMessage');
-  const email = document.getElementById('accountEmail').value.trim();
+
+  const email =
+    document.getElementById('accountEmail').value.trim();
 
   message.style.color = '#e03131';
 
   if (!email) {
-    message.textContent = 'أدخل بريدك الإلكتروني أولاً.';
+    message.textContent =
+      'أدخل بريدك الإلكتروني أولاً.';
+
     document.getElementById('accountEmail').focus();
     return;
   }
 
-  message.textContent = 'جارٍ إرسال رابط الاستعادة...';
+  message.textContent =
+    'جارٍ إرسال رابط الاستعادة...';
 
   try {
-    const { error } = await supabaseClient.auth.resetPasswordForEmail(
-      email,
-      {
-        redirectTo: window.location.origin
-      }
-    );
+    const { error } =
+      await supabaseClient.auth.resetPasswordForEmail(
+        email,
+        {
+          redirectTo: window.location.origin
+        }
+      );
 
     if (error) throw error;
 
     message.style.color = '#12b886';
+
     message.textContent =
       'إذا كان البريد مسجلاً، ستصلك رسالة استعادة كلمة المرور.';
 
   } catch (error) {
     message.style.color = '#e03131';
+
     message.textContent =
       error.message || 'تعذر إرسال رسالة الاستعادة.';
   }
 }
+
 async function saveNewPassword() {
   const password = document.getElementById('newAccountPassword').value.trim();
   const message = document.getElementById('accountMessage');
