@@ -6310,6 +6310,7 @@ async function openDriverDebtPayment() {
 let faceLandmarker = null;
 let faceAnimationId = null;
 
+
 async function startFaceLiveness() {
   const video = document.getElementById('faceCamera');
   const instruction = document.getElementById('faceLivenessInstruction');
@@ -6318,37 +6319,27 @@ async function startFaceLiveness() {
 
   try {
     if (!window.vision) {
-      throw new Error('مكتبة MediaPipe لم يتم تحميلها.');
+      throw new Error('مكتبة MediaPipe غير محملة.');
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error('الكاميرا غير مدعومة.');
+    }
+
+    if (faceAnimationId) {
+      cancelAnimationFrame(faceAnimationId);
+      faceAnimationId = null;
     }
 
     instruction.textContent = 'جاري تشغيل الكاميرا...';
-    progress.textContent = 'جاري تجهيز فحص الوجه...';
+    progress.textContent = 'جاري تجهيز الفحص...';
     result.textContent = '';
 
-    if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error('الكاميرا غير مدعومة في هذا المتصفح.');
-    }
-
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: 'user',
-        width: { ideal: 640 },
-        height: { ideal: 480 }
-      },
-      audio: false
-    });
-
-    video.srcObject = stream;
-    video.style.display = 'block';
-
-    await video.play();
-
-    instruction.textContent = 'الكاميرا تعمل. انظر مباشرة إلى الكاميرا.';
-
     if (!faceLandmarker) {
-      const fileset = await window.vision.FilesetResolver.forVisionTasks(
-        'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
-      );
+      const fileset =
+        await window.vision.FilesetResolver.forVisionTasks(
+          'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+        );
 
       faceLandmarker =
         await window.vision.FaceLandmarker.createFromOptions(
@@ -6365,49 +6356,172 @@ async function startFaceLiveness() {
         );
     }
 
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: 'user',
+        width: { ideal: 640 },
+        height: { ideal: 480 }
+      },
+      audio: false
+    });
+
+    video.srcObject = stream;
+    video.style.display = 'block';
+
+    await video.play();
+
+    let phase = 'neutral';
+    let neutralSamples = [];
+    let baseline = null;
+    let stableFrames = 0;
+
+    instruction.textContent =
+      'انظر مباشرة إلى الكاميرا وثبّت رأسك.';
+
+    progress.textContent = 'الخطوة 1 من 4: تثبيت الوجه';
+
     function detectFace() {
-      if (video.readyState < 2) {
-        faceAnimationId = requestAnimationFrame(detectFace);
-        return;
-      }
+      try {
+        if (video.readyState < 2) {
+          faceAnimationId = requestAnimationFrame(detectFace);
+          return;
+        }
 
-      const detection = faceLandmarker.detectForVideo(
-        video,
-        performance.now()
-      );
+        const detection = faceLandmarker.detectForVideo(
+          video,
+          performance.now()
+        );
 
-      if (detection.faceLandmarks.length > 0) {
+        if (!detection.faceLandmarks.length) {
+          progress.textContent = 'لم يتم اكتشاف الوجه.';
+          instruction.textContent =
+            'أظهر وجهك بالكامل أمام الكاميرا.';
+          stableFrames = 0;
+          faceAnimationId = requestAnimationFrame(detectFace);
+          return;
+        }
+
         const points = detection.faceLandmarks[0];
 
-        progress.textContent =
-          'تم اكتشاف الوجه بنجاح ✓';
+        // قياس موضع الأنف بالنسبة إلى العينين
+        const nose = points[1];
+        const leftEye = points[33];
+        const rightEye = points[263];
+
+        const eyeWidth = Math.abs(rightEye.x - leftEye.x);
+
+        if (eyeWidth < 0.01) {
+          faceAnimationId = requestAnimationFrame(detectFace);
+          return;
+        }
+
+        const ratio =
+          (nose.x - leftEye.x) /
+          (rightEye.x - leftEye.x);
+
+        if (phase === 'neutral') {
+          neutralSamples.push(ratio);
+
+          if (neutralSamples.length >= 20) {
+            baseline =
+              neutralSamples.reduce((a, b) => a + b, 0) /
+              neutralSamples.length;
+
+            phase = 'right';
+            instruction.textContent =
+              'أدر رأسك ببطء ناحية يمين الشاشة.';
+            progress.textContent = 'الخطوة 2 من 4: حركة الرأس يمينًا';
+          }
+        }
+
+        else if (phase === 'right') {
+          if (ratio > baseline + 0.08) {
+            stableFrames++;
+          } else {
+            stableFrames = 0;
+          }
+
+          if (stableFrames >= 4) {
+            phase = 'left';
+            stableFrames = 0;
+
+            instruction.textContent =
+              'ممتاز! الآن أدر رأسك ببطء ناحية يسار الشاشة.';
+            progress.textContent = 'الخطوة 3 من 4: حركة الرأس يسارًا';
+          }
+        }
+
+        else if (phase === 'left') {
+          if (ratio < baseline - 0.08) {
+            stableFrames++;
+          } else {
+            stableFrames = 0;
+          }
+
+          if (stableFrames >= 4) {
+            phase = 'return';
+            stableFrames = 0;
+
+            instruction.textContent =
+              'أعد رأسك إلى الوضع الطبيعي وانظر مباشرة للكاميرا.';
+            progress.textContent = 'الخطوة 4 من 4: العودة للوضع الطبيعي';
+          }
+        }
+
+        else if (phase === 'return') {
+          if (Math.abs(ratio - baseline) < 0.035) {
+            stableFrames++;
+          } else {
+            stableFrames = 0;
+          }
+
+          if (stableFrames >= 8) {
+            phase = 'done';
+
+            instruction.textContent =
+              'اكتملت خطوات حركة الرأس بنجاح.';
+
+            progress.textContent =
+              'تم رصد الحركات الأربع المطلوبة ✓';
+
+            result.textContent =
+              'اكتمل اختبار حركة الرأس. هذا ليس تحققًا نهائيًا من حيوية الوجه.';
+
+            video.srcObject.getTracks().forEach(track => track.stop());
+            video.style.display = 'none';
+
+            return;
+          }
+        }
 
         result.textContent =
-          'تم تحليل ' + points.length +
-          ' نقطة من معالم الوجه.';
+          'تم اكتشاف الوجه وتحليل ' +
+          points.length +
+          ' نقطة.';
 
-        instruction.textContent =
-          'تم العثور على وجه أمام الكاميرا.';
-      } else {
-        progress.textContent = 'لم يتم اكتشاف وجه حتى الآن.';
-        result.textContent = 'حافظ على ظهور وجهك بوضوح أمام الكاميرا.';
+        faceAnimationId = requestAnimationFrame(detectFace);
+
+      } catch (error) {
+        console.error('FACE DETECTION ERROR:', error);
+
+        instruction.textContent = 'حدث خطأ أثناء تحليل الحركة.';
+        result.textContent = error.message;
       }
-
-      faceAnimationId = requestAnimationFrame(detectFace);
     }
 
     detectFace();
 
   } catch (error) {
-    console.error('FACE LANDMARKER ERROR:', error);
+    console.error('FACE LIVENESS ERROR:', error);
 
-    instruction.textContent = 'تعذر تشغيل تحليل الوجه.';
+    instruction.textContent = 'تعذر تشغيل فحص الوجه.';
     progress.textContent = 'حدث خطأ أثناء الفحص.';
     result.textContent = error.message;
 
     alert('خطأ في فحص الوجه: ' + error.message);
   }
 }
+
 loadPublicDriverReviews();
 
 console.log('WESLA BUTTON CHECK:', {
