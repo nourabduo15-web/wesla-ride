@@ -4730,7 +4730,8 @@ document.getElementById('loggedInInfo').style.display = 'none';
 
 
 
-// تحديث عدادات طلبات التوثيق قيد المراجعة فقط
+
+// تحديث عدادات الطلبات الفعلية
 async function updateAdminRegistrationCounts() {
   const driverCounter = document.getElementById(
     'adminDriverApplicationsCount'
@@ -4745,10 +4746,11 @@ async function updateAdminRegistrationCounts() {
     { count: riderCount, error: riderError }
   ] = await Promise.all([
     supabaseClient
-      .from('identity_verifications')
+      .from('drivers')
       .select('id', { count: 'exact', head: true })
-      .eq('account_type', 'driver')
-      .eq('verification_status', 'pending'),
+      .eq('is_approved', false)
+      .eq('approval_status', 'pending')
+      .eq('is_available', false),
 
     supabaseClient
       .from('identity_verifications')
@@ -4758,17 +4760,18 @@ async function updateAdminRegistrationCounts() {
   ]);
 
   if (driverError) {
-    console.error('DRIVER VERIFICATIONS COUNT ERROR:', driverError);
+    console.error('DRIVER APPLICATION COUNT ERROR:', driverError);
   } else if (driverCounter) {
     driverCounter.textContent = driverCount ?? 0;
   }
 
   if (riderError) {
-    console.error('RIDER VERIFICATIONS COUNT ERROR:', riderError);
+    console.error('RIDER VERIFICATION COUNT ERROR:', riderError);
   } else if (riderCounter) {
     riderCounter.textContent = riderCount ?? 0;
   }
 }
+
 
 // تحميل طلبات تسجيل السائقين في لوحة الإدارة
 async function loadAdminDriverApplications() {
