@@ -1839,29 +1839,53 @@ header {
     جاري تحميل حالة التوثيق...
   </p>
 
-  <div id="identityVerificationForm">
-    <label>صورة الهوية - الوجه الأمامي</label>
-    <input type="file" id="nationalIdFront" accept="image/*">
+  
+<div id="identityVerificationForm">
 
-    <label>صورة الهوية - الوجه الخلفي</label>
-    <input type="file" id="nationalIdBack" accept="image/*">
+  <label>الصورة الشخصية (الوجه)</label>
+  <input type="file" id="facePhoto" accept="image/*">
 
-    <div id="driverVerificationFields" style="display:none;">
-      <label>رخصة القيادة</label>
-      <input type="file" id="driverLicense" accept="image/*">
+  <label>البطاقة الشخصية - الوجه الأمامي</label>
+  <input type="file" id="nationalIdFront" accept="image/*">
 
-      <label>رخصة السيارة</label>
-      <input type="file" id="vehicleLicense" accept="image/*">
+  <label>البطاقة الشخصية - الوجه الخلفي</label>
+  <input type="file" id="nationalIdBack" accept="image/*">
 
-      <label>صور السيارة</label>
-      <input type="file" id="vehiclePhotos" accept="image/*" multiple>
-    </div>
+  <div id="driverVerificationFields" style="display:none;">
 
-    <button type="button" onclick="submitIdentityDocuments()">
-      إرسال مستندات التوثيق
-    </button>
+    <h4>رخصة القيادة</h4>
+
+    <label>الوجه الأمامي</label>
+    <input type="file" id="driverLicenseFront" accept="image/*">
+
+    <label>الوجه الخلفي</label>
+    <input type="file" id="driverLicenseBack" accept="image/*">
+
+    <label>تاريخ انتهاء رخصة القيادة</label>
+    <input type="date" id="driverLicenseExpiry">
+
+    <hr>
+
+    <h4>رخصة السيارة</h4>
+
+    <label>الوجه الأمامي</label>
+    <input type="file" id="vehicleLicenseFront" accept="image/*">
+
+    <label>الوجه الخلفي</label>
+    <input type="file" id="vehicleLicenseBack" accept="image/*">
+
+    <label>تاريخ انتهاء رخصة السيارة</label>
+    <input type="date" id="vehicleLicenseExpiry">
+
   </div>
-</div> 
+
+
+      <button type="button" onclick="submitIdentityDocuments()">
+    إرسال مستندات التوثيق
+  </button>
+
+</div>
+
 <div id="myEnforcementSection"
      style="display:none;margin:15px 0;padding:12px;border:1px solid #ddd;border-radius:10px;">
 
