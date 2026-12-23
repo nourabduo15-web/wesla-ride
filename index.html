@@ -2253,12 +2253,17 @@ function openAdminPage(sectionId) {
   adminPageBackButton.addEventListener('click', backToAdminDashboard);
 
   wrapper.insertBefore(adminPageBackButton, wrapper.firstChild);
-    // تحميل مديونية السائقين عند فتح القسم
-  if (sectionId === 'adminDriverDebtSection') {
-    loadAdminDriverDebtDetails();
-  }
+   // تحميل مديونية السائقين عند فتح القسم
+if (sectionId === 'adminDriverDebtSection') {
+  loadAdminDriverDebtDetails();
 }
 
+// تحميل طلبات توثيق العملاء عند فتح القسم
+if (sectionId === 'adminRiderVerifications') {
+  loadAdminRiderVerifications();
+}
+
+} // نهاية openAdminPage
 
 function backToAdminDashboard() {
   if (!adminPageCurrentWrapper) return;
