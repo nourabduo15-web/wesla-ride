@@ -6422,6 +6422,12 @@ async function startFaceLiveness() {
     });
 
     video.srcObject = stream;
+video.style.display = 'block';
+
+const cameraFrame = document.getElementById('faceCameraFrame');
+if (cameraFrame) {
+  cameraFrame.style.display = 'block';
+}
 
 document.getElementById('faceCameraFrame').style.display = 'block';
 
