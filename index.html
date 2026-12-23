@@ -3667,16 +3667,14 @@ if (!facePhoto) {
       }
 
       if (
-        !['pending', 'resubmission_required'].includes(
-          existing.verification_status
-        )
-      ) {
-        throw new Error(
-          'لا يمكن تعديل الطلب في حالته الحالية. يرجى مراجعة الإدارة.'
-        );
-      }
-    }
-
+  !['pending', 'resubmission_required', 'rejected'].includes(
+    existing.verification_status
+  )
+) {
+  throw new Error(
+    'لا يمكن تعديل الطلب في حالته الحالية. يرجى مراجعة الإدارة.'
+  );
+}
     setStatus('جارٍ رفع المستندات بشكل آمن...');
 
     const uploadedColumns = {};
