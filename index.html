@@ -3722,13 +3722,15 @@ if (!facePhoto) {
     }
 
     const recordData = {
-      national_id_front_file_path:
-        uploadedColumns.national_id_front_file_path,
-      national_id_back_file_path:
-        uploadedColumns.national_id_back_file_path,
-      verification_status: 'pending',
-      updated_at: new Date().toISOString()
-    };
+  face_photo_file_path:
+    uploadedColumns.face_photo_file_path,
+  national_id_front_file_path:
+    uploadedColumns.national_id_front_file_path,
+  national_id_back_file_path:
+    uploadedColumns.national_id_back_file_path,
+  verification_status: 'pending',
+  updated_at: new Date().toISOString()
+};
 
     if (accountType === 'driver') {
       Object.assign(recordData, {
