@@ -1830,6 +1830,38 @@ header {
 </div>
 
 <p id="driverStatus" style="display:none;color:#e67700;font-weight:bold;"></p>
+ <div id="identityVerificationSection"
+     style="margin:15px 0;padding:15px;border:1px solid #ddd;border-radius:12px;">
+
+  <h3>🪪 توثيق الهوية</h3>
+
+  <p id="identityVerificationStatus">
+    جاري تحميل حالة التوثيق...
+  </p>
+
+  <div id="identityVerificationForm">
+    <label>صورة الهوية - الوجه الأمامي</label>
+    <input type="file" id="nationalIdFront" accept="image/*">
+
+    <label>صورة الهوية - الوجه الخلفي</label>
+    <input type="file" id="nationalIdBack" accept="image/*">
+
+    <div id="driverVerificationFields" style="display:none;">
+      <label>رخصة القيادة</label>
+      <input type="file" id="driverLicense" accept="image/*">
+
+      <label>رخصة السيارة</label>
+      <input type="file" id="vehicleLicense" accept="image/*">
+
+      <label>صور السيارة</label>
+      <input type="file" id="vehiclePhotos" accept="image/*" multiple>
+    </div>
+
+    <button type="button" onclick="submitIdentityDocuments()">
+      إرسال مستندات التوثيق
+    </button>
+  </div>
+</div> 
 <div id="myEnforcementSection"
      style="display:none;margin:15px 0;padding:12px;border:1px solid #ddd;border-radius:10px;">
 
