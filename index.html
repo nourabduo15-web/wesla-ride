@@ -7270,7 +7270,7 @@ async function startFaceLiveness() {
   const instruction = document.getElementById('faceLivenessInstruction');
   const progress = document.getElementById('faceLivenessProgress');
   const result = document.getElementById('faceLivenessResult');
-
+faceLivenessCompleted = false;
   try {
     if (!window.vision) {
       throw new Error('مكتبة MediaPipe غير محملة.');
