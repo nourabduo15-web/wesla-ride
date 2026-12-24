@@ -3456,7 +3456,14 @@ await loadMyEnforcementHistory();
 }
 
 
-async function submitIdentityDocuments() {
+async function submitIdentityVerification() {
+
+  if (!faceLivenessCompleted) {
+    alert('يرجى إكمال فحص الوجه بالكاميرا أولاً.');
+    return;
+  }
+
+  // بقية الكود كما هو
   const button = document.querySelector(
     'button[onclick="submitIdentityDocuments()"]'
   );
