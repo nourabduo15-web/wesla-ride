@@ -3062,7 +3062,34 @@ if (!profile.phone || !profile.phone.trim()) {
   showAccount();
   return;
 }
+// التحقق الإلزامي من توثيق الهوية والوجه
+const {
+  data: identityVerification,
+  error: identityError
+} = await supabaseClient
+  .from('identity_verifications')
+  .select('verification_status, face_verification_status')
+  .eq('user_id', session.user.id)
+  .eq('account_type', 'rider')
+  .order('created_at', { ascending: false })
+  .limit(1)
+  .maybeSingle();
 
+if (identityError) {
+  console.error('IDENTITY CHECK ERROR:', identityError);
+  alert('تعذر التحقق من توثيق هويتك. حاول مرة أخرى.');
+  return;
+}
+
+if (
+  !identityVerification ||
+  identityVerification.verification_status !== 'approved' ||
+  identityVerification.face_verification_status !== 'verified'
+) {
+  alert('يجب إكمال توثيق الهوية والتحقق الموثوق من الوجه قبل طلب رحلة.');
+  showAccount();
+  return;
+}
 // منع إنشاء رحلة جديدة إذا كان لدى الراكب طلب نشط
 const {
   data: activeRide,
