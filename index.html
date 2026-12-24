@@ -3339,7 +3339,6 @@ async function loadIdentityVerificationStatus() {
 
     if (error) throw error;
 
-    
     if (!data) {
       statusElement.textContent =
         'لم يتم إرسال طلب توثيق الهوية بعد.';
@@ -3366,23 +3365,13 @@ async function loadIdentityVerificationStatus() {
         ' السبب: ' + data.rejection_reason;
     }
 
-    const faceMessages = {
-      not_started: 'لم يتم إجراء اختبار الوجه بعد.',
-      pending: '⏳ تم إجراء اختبار الوجه، والنتيجة في انتظار المراجعة.',
-      verified: 'تم اعتماد التحقق من الوجه.',
-      failed: '❌ لم يجتز اختبار الوجه.'
-    };
+  } catch (error) {
+    console.error('IDENTITY STATUS ERROR:', error);
 
-    const faceStatusElement =
-      document.getElementById('faceVerificationStatus');
-
-    if (faceStatusElement) {
-      faceStatusElement.textContent =
-        faceMessages[data.face_verification_status] ||
-        'حالة اختبار الوجه غير معروفة.';
-    }
-
-
+    statusElement.textContent =
+      'تعذر تحميل حالة التوثيق. حاول مرة أخرى.';
+  }
+}
 
 async function showAccount() {
   document.getElementById('accountModal').style.display = 'flex';
