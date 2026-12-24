@@ -3935,9 +3935,7 @@ if (existing) {
   const { error } = await supabaseClient
     .from('identity_verifications')
     .update(recordData)
-    .eq('user_id', userId)
-    .select('id')
-    .single();
+.eq('user_id', userId);
 
   saveError = error;
 
