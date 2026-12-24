@@ -3789,11 +3789,11 @@ if (existing) {
   const { error } = await supabaseClient
     .from('identity_verifications')
     .insert({
-      ...recordData,
-      user_id: userId,
-      account_type: accountType,
-      face_verification_status: 'not_started'
-    });
+  ...recordData,
+  user_id: userId,
+  account_type: accountType,
+  face_verification_status: recordData.face_verification_status
+});
 
   saveError = error;
 }
