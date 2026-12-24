@@ -5104,7 +5104,12 @@ async function loadAdminRiderVerifications() {
       created_at
     `)
     .eq('account_type', 'rider')
-    .order('created_at', { ascending: false });
+.in('verification_status', [
+  'pending',
+  'under_review',
+  'resubmission_required'
+])
+.order('created_at', { ascending: false });
 
   if (error) {
     console.error('ADMIN RIDER VERIFICATIONS ERROR:', error);
