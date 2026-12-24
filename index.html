@@ -5185,6 +5185,7 @@ async function loadAdminDriverApplications() {
 }
 
 
+
 async function loadAdminRiderVerifications() {
   const container = document.getElementById('adminRiderVerifications');
   if (!container) return;
@@ -5194,6 +5195,7 @@ async function loadAdminRiderVerifications() {
   const { data: verifications, error } = await supabaseClient
     .from('identity_verifications')
     .select(`
+      id,
       user_id,
       verification_status,
       face_verification_status,
@@ -5203,12 +5205,12 @@ async function loadAdminRiderVerifications() {
       created_at
     `)
     .eq('account_type', 'rider')
-.in('verification_status', [
-  'pending',
-  'under_review',
-  'resubmission_required'
-])
-.order('created_at', { ascending: false });
+    .in('verification_status', [
+      'pending',
+      'under_review',
+      'resubmission_required'
+    ])
+    .order('created_at', { ascending: false });
 
   if (error) {
     console.error('ADMIN RIDER VERIFICATIONS ERROR:', error);
@@ -5318,26 +5320,46 @@ async function loadAdminRiderVerifications() {
       <h4>قرار مراجعة التوثيق</h4>
 
       <div style="display:grid;gap:8px;">
+
         <button
-          onclick="reviewAdminRiderIdentity('${escapeHTML(item.user_id)}','approved')"
-          style="background:#12b886;color:white;padding:11px;border:0;border-radius:9px;">
-          اعتماد التوثيق
+          type="button"
+          onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','under_review')"
+          style="background:#64748b;color:white;padding:11px;border:0;border-radius:9px;">
+          بدء المراجعة
         </button>
 
         <button
-          onclick="reviewAdminRiderIdentity('${escapeHTML(item.user_id)}','resubmission_required')"
+          type="button"
+          onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','approved')"
+          ${item.face_verification_status !== 'verified' ? 'disabled' : ''}
+          style="background:#12b886;color:white;padding:11px;border:0;border-radius:9px;${item.face_verification_status !== 'verified' ? 'opacity:.5;cursor:not-allowed;' : ''}">
+          قبول التوثيق
+        </button>
+
+        <button
+          type="button"
+          onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','resubmission_required')"
           style="background:#d97706;color:white;padding:11px;border:0;border-radius:9px;">
           طلب إعادة رفع المستندات
         </button>
 
         <button
-          onclick="reviewAdminRiderIdentity('${escapeHTML(item.user_id)}','rejected')"
+          type="button"
+          onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','rejected')"
           style="background:#e03131;color:white;padding:11px;border:0;border-radius:9px;">
           رفض التوثيق
         </button>
+
       </div>
+
+      ${item.face_verification_status !== 'verified'
+        ? `<p style="color:#d97706;font-size:13px;">
+            القبول غير متاح حتى نجاح التحقق الموثوق من الوجه والحيوية.
+          </p>`
+        : ''
+      }
     ` : `
-      <p>تمت مراجعة هذا الطلب، ولا توجد إجراءات متاحة حالياً.</p>
+      <p>تمت مراجعة هذا الطلب، ولا توجد إجراءات متاحة حاليًا.</p>
     `;
 
     return `
@@ -5345,34 +5367,36 @@ async function loadAdminRiderVerifications() {
            style="margin:12px 0;padding:15px;text-align:right;">
 
         <h3>${escapeHTML(profile.full_name || 'اسم غير مسجل')}</h3>
+
         <p>الهاتف: ${escapeHTML(profile.phone || 'غير مسجل')}</p>
 
         <p>حالة الطلب:
           ${escapeHTML(item.verification_status || 'غير محدد')}
         </p>
 
-        
-<p>حالة فحص الوجه:
-  ${escapeHTML(item.face_verification_status || 'لم يبدأ')}
-</p>
+        <p>حالة فحص الوجه:
+          ${escapeHTML(item.face_verification_status || 'لم يبدأ')}
+        </p>
 
-<p style="color:#d97706;font-size:13px;">
-  تنبيه: اختبار حركة الرأس وحده لا يثبت حيوية الوجه،
-  ولا يُعد اعتمادًا نهائيًا للتحقق من الوجه.
-</p>
-
+        <p style="color:#d97706;font-size:13px;">
+          تنبيه: اختبار حركة الرأس وحده لا يثبت حيوية الوجه،
+          ولا يُعد اعتمادًا نهائيًا للتحقق من الوجه.
+        </p>
 
         <hr>
         <h4>مستندات العميل</h4>
+
         ${documents.join('')}
 
         ${reviewButtons}
+
       </div>
     `;
   }));
 
   container.innerHTML = cards.join('');
 }
+
 
 
 async function loadAdminDriverVerifications() {
@@ -5387,6 +5411,7 @@ async function loadAdminDriverVerifications() {
   const { data: verifications, error } = await supabaseClient
     .from('identity_verifications')
     .select(`
+      id,
       user_id,
       verification_status,
       face_verification_status,
@@ -5523,6 +5548,59 @@ async function loadAdminDriverVerifications() {
           )
         : [];
 
+      const canReview = [
+        'pending',
+        'under_review',
+        'resubmission_required'
+      ].includes(item.verification_status);
+
+      const reviewButtons = canReview ? `
+        <hr>
+        <h4>إجراءات مراجعة توثيق السائق</h4>
+
+        <div style="display:grid;gap:8px;">
+
+          <button
+            type="button"
+            onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','under_review')"
+            style="background:#64748b;color:white;padding:11px;border:0;border-radius:9px;">
+            بدء المراجعة
+          </button>
+
+          <button
+            type="button"
+            onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','approved')"
+            ${item.face_verification_status !== 'verified' ? 'disabled' : ''}
+            style="background:#12b886;color:white;padding:11px;border:0;border-radius:9px;${item.face_verification_status !== 'verified' ? 'opacity:.5;cursor:not-allowed;' : ''}">
+            قبول التوثيق
+          </button>
+
+          <button
+            type="button"
+            onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','resubmission_required')"
+            style="background:#d97706;color:white;padding:11px;border:0;border-radius:9px;">
+            طلب إعادة رفع المستندات
+          </button>
+
+          <button
+            type="button"
+            onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','rejected')"
+            style="background:#e03131;color:white;padding:11px;border:0;border-radius:9px;">
+            رفض الطلب
+          </button>
+
+        </div>
+
+        ${item.face_verification_status !== 'verified'
+          ? `<p style="color:#d97706;font-size:13px;">
+              القبول غير متاح حتى نجاح التحقق الموثوق من الوجه والحيوية.
+            </p>`
+          : ''
+        }
+      ` : `
+        <p>تمت مراجعة هذا الطلب، ولا توجد إجراءات متاحة حاليًا.</p>
+      `;
+
       return `
         <div class="card"
              style="margin:12px 0;padding:15px;text-align:right;">
@@ -5565,10 +5643,7 @@ async function loadAdminDriverVerifications() {
             : '<p>لا توجد صور سيارة مرفوعة.</p>'
           }
 
-          <hr>
-          <p style="color:#d97706;font-weight:bold;">
-            هذه معاينة للمستندات فقط. لا يوجد اعتماد أو رفض من هذه الصفحة.
-          </p>
+          ${reviewButtons}
 
         </div>
       `;
@@ -5578,60 +5653,84 @@ async function loadAdminDriverVerifications() {
   container.innerHTML = cards.join('');
 }
 
-// تنفيذ قرار المدير بشأن توثيق العميل
-async function reviewAdminRiderIdentity(userId, decision) {
-  const actions = {
-    approved: 'اعتماد',
-    rejected: 'رفض',
-    resubmission_required: 'طلب إعادة رفع المستندات'
-  };
 
-  const action = actions[decision];
+async function reviewAdminIdentityVerification(
+  verificationId,
+  decision
+) {
+  const allowedDecisions = [
+    'under_review',
+    'approved',
+    'rejected',
+    'resubmission_required'
+  ];
 
-  if (!action) {
-    alert('قرار المراجعة غير صحيح.');
+  if (!verificationId || !allowedDecisions.includes(decision)) {
+    alert('بيانات المراجعة غير صحيحة.');
     return;
   }
 
-  let reason = null;
+  let notes = null;
 
-  if (decision !== 'approved') {
-    reason = prompt('اكتب سبب ' + action + ':');
+  if (
+    decision === 'rejected' ||
+    decision === 'resubmission_required'
+  ) {
+    notes = prompt(
+      decision === 'rejected'
+        ? 'اكتب سبب رفض التوثيق:'
+        : 'اكتب المستندات أو البيانات المطلوب إعادة رفعها:'
+    );
 
-    if (reason === null) return;
+    if (notes === null) return;
 
-    if (!reason.trim()) {
-      alert('يجب كتابة السبب.');
+    notes = notes.trim();
+
+    if (!notes) {
+      alert('يجب كتابة السبب قبل تنفيذ القرار.');
       return;
     }
   }
 
-  if (!confirm('هل أنت متأكد من ' + action + ' توثيق العميل؟')) {
+  const decisionLabels = {
+    under_review: 'بدء المراجعة',
+    approved: 'قبول التوثيق',
+    rejected: 'رفض التوثيق',
+    resubmission_required: 'طلب إعادة رفع المستندات'
+  };
+
+  if (!confirm(`هل أنت متأكد من ${decisionLabels[decision]}؟`)) {
     return;
   }
 
-  try {
-    const { error } = await supabaseClient.rpc(
-      'review_rider_identity',
-      {
-        p_user_id: userId,
-        p_decision: decision,
-        p_reason: reason
-      }
-    );
+  const { data, error } = await supabaseClient.rpc(
+    'review_identity_verification',
+    {
+      p_verification_id: verificationId,
+      p_decision: decision,
+      p_notes: notes
+    }
+  );
 
-    if (error) throw error;
-
-    alert('تم ' + action + ' طلب التوثيق بنجاح.');
-
-    await loadAdminRiderVerifications();
-
-  } catch (error) {
-    console.error('REVIEW RIDER IDENTITY ERROR:', error);
-    alert('تعذر تنفيذ القرار: ' + error.message);
+  if (error) {
+    console.error('IDENTITY REVIEW ERROR:', error);
+    alert('تعذر تنفيذ المراجعة: ' + error.message);
+    return;
   }
-}
 
+  if (data !== true) {
+    alert('لم يتم تأكيد تنفيذ المراجعة.');
+    return;
+  }
+
+  alert('تم تنفيذ قرار المراجعة وتسجيله بنجاح.');
+
+  await Promise.all([
+    loadAdminRiderVerifications(),
+    loadAdminDriverVerifications(),
+    updateAdminRegistrationCounts()
+  ]);
+}
 
 
 // تحميل إحصائيات الرحلات والأرباح وسجل الرحلات
