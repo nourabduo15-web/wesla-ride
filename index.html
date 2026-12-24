@@ -3418,9 +3418,12 @@ const hasRequiredDocuments = isDriver
   ? hasBasicDocuments && hasDriverDocuments
   : hasBasicDocuments;
 
+
 // لا نخفي المستندات إلا إذا كانت محفوظة بالكامل
+// والطلب لم يُعَد للتقديم
 const hideDocuments =
   hasRequiredDocuments &&
+  data.face_verification_status === 'verified' &&
   ['pending', 'under_review', 'approved']
     .includes(data.verification_status);
 
