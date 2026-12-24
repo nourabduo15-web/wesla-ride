@@ -4842,41 +4842,47 @@ document.getElementById('loggedInInfo').style.display = 'none';
 }
 
 
-// تحديث عدادات طلبات التوثيق الفعلية
+// تحديث عدادات طلبات توثيق العملاء والسائقين
 async function updateAdminRegistrationCounts() {
   const driverCounter = document.getElementById(
-    'adminDriverApplicationsCount'
+    'adminDriverVerificationsCount'
   );
 
   const riderCounter = document.getElementById(
     'adminRiderVerificationsCount'
   );
 
+  const statuses = [
+    'pending',
+    'under_review',
+    'resubmission_required'
+  ];
+
   const [
     { count: driverCount, error: driverError },
     { count: riderCount, error: riderError }
   ] = await Promise.all([
     supabaseClient
-      .from('admin_notifications')
-      .select('id', { count: 'exact', head: true })
-      .eq('event_type', 'new_driver_verification')
-      .eq('is_read', false),
+      .from('identity_verifications')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('account_type', 'driver')
+      .in('verification_status', statuses),
 
     supabaseClient
-      .from('admin_notifications')
-      .select('id', { count: 'exact', head: true })
-      .eq('event_type', 'new_rider_verification')
-      .eq('is_read', false)
+      .from('identity_verifications')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('account_type', 'rider')
+      .in('verification_status', statuses)
   ]);
 
   if (driverError) {
-    console.error('DRIVER VERIFICATION NOTIFICATIONS ERROR:', driverError);
+    console.error('DRIVER VERIFICATION COUNT ERROR:', driverError);
   } else if (driverCounter) {
     driverCounter.textContent = driverCount ?? 0;
   }
 
   if (riderError) {
-    console.error('RIDER VERIFICATION NOTIFICATIONS ERROR:', riderError);
+    console.error('RIDER VERIFICATION COUNT ERROR:', riderError);
   } else if (riderCounter) {
     riderCounter.textContent = riderCount ?? 0;
   }
