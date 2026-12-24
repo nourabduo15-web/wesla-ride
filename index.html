@@ -6372,28 +6372,7 @@ return;
     if (publicDriverReviews) publicDriverReviews.style.display = 'none';
 
     if (status) status.textContent = 'جارٍ التحقق من حالة الحساب...';
-const circle = document.getElementById('faceGuideCircle');
 
-if (circle) {
-  const xs = points.map(p => p.x);
-  const ys = points.map(p => p.y);
-
-  const faceWidth = Math.max(...xs) - Math.min(...xs);
-  const faceHeight = Math.max(...ys) - Math.min(...ys);
-
-  const faceCenterX = (Math.min(...xs) + Math.max(...xs)) / 2;
-  const faceCenterY = (Math.min(...ys) + Math.max(...ys)) / 2;
-
-  const insideGuide =
-    faceCenterX > 0.25 &&
-    faceCenterX < 0.75 &&
-    faceCenterY > 0.20 &&
-    faceCenterY < 0.80 &&
-    faceWidth < 0.65 &&
-    faceHeight < 0.85;
-
-  circle.style.borderColor = insideGuide ? '#12b886' : '#e03131';
-}
     const { data: driver, error: driverError } =
       await supabaseClient
         .from('drivers')
