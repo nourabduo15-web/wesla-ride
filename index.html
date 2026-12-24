@@ -7378,8 +7378,10 @@ await video.play();
         );
 
         if (!detection.faceLandmarks.length) {
-          progress.textContent = 'لم يتم اكتشاف الوجه.';
-          const guideCircle = document.getElementById('faceGuideCircle');
+  progress.textContent = 'لم يتم اكتشاف الوجه.';
+  result.textContent = 'لم يتم رصد نقاط الوجه في الإطار الحالي.';
+
+  const guideCircle = document.getElementById('faceGuideCircle');
 
 if (guideCircle) {
   guideCircle.style.borderColor = '#e03131';
