@@ -6863,8 +6863,9 @@ return;
           : 'تفعيل التوافر';
       }
 
-      await loadAvailableRides();
+            await loadAvailableRides();
       await loadDriverCurrentRide();
+      await loadCompletedRides();
 
     } else {
       // الحساب غير مؤهل لاستقبال رحلات
