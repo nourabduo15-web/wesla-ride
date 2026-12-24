@@ -3747,7 +3747,8 @@ if (existing?.verification_status === 'rejected') {
     face_verification_status: 'not_started'
   });
 }
-
+recordData.face_verification_status =
+  faceLivenessCompleted ? 'completed' : 'not_started';
 if (accountType === 'driver') {
   Object.assign(recordData, {
     driver_license_front_file_path:
