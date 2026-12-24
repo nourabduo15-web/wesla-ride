@@ -3383,17 +3383,26 @@ async function loadIdentityVerificationStatus() {
       return;
     }
 
-    const messages = {
-      pending: '⏳ تم استلام مستنداتك، وطلبك قيد المراجعة.',
-      under_review: '🔎 مستنداتك قيد الفحص والمراجعة.',
-      resubmission_required: '⚠️ يرجى إعادة إرسال المستندات المطلوبة.',
-      approved: '✅ تم اعتماد توثيق هويتك بنجاح.',
-      rejected: '❌ لم تتم الموافقة على طلب التوثيق.'
-    };
+    
+const messages = {
+  pending: '⏳ تم استلام مستنداتك، وطلبك قيد المراجعة.',
+  under_review: '🔎 مستنداتك قيد الفحص والمراجعة.',
+  resubmission_required: '⚠️ يرجى إعادة إرسال المستندات المطلوبة.',
+  approved: '✅ تم اعتماد توثيق هويتك بنجاح.',
+  rejected: '❌ لم تتم الموافقة على طلب التوثيق.'
+};
 
-    statusElement.textContent =
-      messages[data.verification_status] ||
-      'حالة التوثيق غير معروفة.';
+if (
+  data.verification_status === 'approved' &&
+  data.face_verification_status !== 'verified'
+) {
+  statusElement.textContent =
+    '⚠️ طلبك يحتاج إلى استكمال التحقق الموثوق من الوجه، ولا يُعتبر موثقًا حاليًا.';
+} else {
+  statusElement.textContent =
+    messages[data.verification_status] ||
+    'حالة التوثيق غير معروفة.';
+}
 
     
 // تحديد اكتمال المستندات من قاعدة البيانات
