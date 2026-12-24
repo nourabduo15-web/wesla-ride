@@ -3734,41 +3734,41 @@ if (
     }
 
 
+
 const recordData = {
   face_photo_file_path:
     uploadedColumns.face_photo_file_path,
+
   national_id_front_file_path:
     uploadedColumns.national_id_front_file_path,
+
   national_id_back_file_path:
-    uploadedColumns.national_id_back_file_path,
-  verification_status: 'pending',
-  updated_at: new Date().toISOString()
+    uploadedColumns.national_id_back_file_path
 };
 
-// تصفير بيانات المراجعة القديمة عند إعادة تقديم طلب مرفوض
-if (existing?.verification_status === 'rejected') {
-  Object.assign(recordData, {
-    reviewed_by: null,
-    reviewed_at: null,
-    rejection_reason: null,
-    face_verification_status: 'not_started'
-  });
-}
-recordData.face_verification_status =
-  faceLivenessCompleted ? 'completed' : 'not_started';
+// إضافة مستندات السائق عند تقديم طلب توثيق سائق
 if (accountType === 'driver') {
   Object.assign(recordData, {
     driver_license_front_file_path:
       uploadedColumns.driver_license_front_file_path,
+
     driver_license_back_file_path:
       uploadedColumns.driver_license_back_file_path,
+
     vehicle_license_front_file_path:
       uploadedColumns.vehicle_license_front_file_path,
+
     vehicle_license_back_file_path:
       uploadedColumns.vehicle_license_back_file_path,
-    vehicle_photo_file_paths: uploadedVehiclePhotos,
-    driver_license_expiry_date: driverLicenseExpiry,
-    vehicle_license_expiry_date: vehicleLicenseExpiry
+
+    vehicle_photo_file_paths:
+      uploadedVehiclePhotos,
+
+    driver_license_expiry_date:
+      driverLicenseExpiry,
+
+    vehicle_license_expiry_date:
+      vehicleLicenseExpiry
   });
 }
 
@@ -3777,6 +3777,8 @@ setStatus('تم رفع الملفات، جارٍ حفظ طلب التوثيق...
 let saveError;
 
 if (existing) {
+
+  // تحديث مستندات الطلب الموجود فقط
   const { error } = await supabaseClient
     .from('identity_verifications')
     .update(recordData)
@@ -3785,69 +3787,29 @@ if (existing) {
     .single();
 
   saveError = error;
+
 } else {
+
+  // إنشاء طلب جديد مع ترك حالات التوثيق للقيم الافتراضية في قاعدة البيانات
   const { error } = await supabaseClient
     .from('identity_verifications')
     .insert({
-  ...recordData,
-  user_id: userId,
-  account_type: accountType,
-  face_verification_status: recordData.face_verification_status
-});
+      ...recordData,
+      user_id: userId,
+      account_type: accountType
+    });
 
   saveError = error;
 }
 
-// لا نرسل إشعاراً إذا فشل حفظ طلب التوثيق
+// إيقاف العملية إذا فشل حفظ الطلب
 if (saveError) {
   throw new Error(
     `تم رفع الملفات لكن تعذر حفظ طلب التوثيق: ${saveError.message}`
   );
 }
 
-// إرسال إشعار المدير بعد نجاح حفظ المستندات
-const notificationType =
-  accountType === 'driver'
-    ? 'new_driver_verification'
-    : 'new_rider_verification';
-
-const notificationTitle =
-  accountType === 'driver'
-    ? 'تم تقديم مستندات توثيق سائق جديد'
-    : 'تم تقديم مستندات توثيق عميل جديد';
-
-// التحقق من وجود إشعار سابق غير مقروء للمستخدم نفسه
-const {
-  data: previousNotification,
-  error: checkError
-} = await supabaseClient
-  .from('admin_notifications')
-  .select('id')
-  .eq('user_id', userId)
-  .eq('event_type', notificationType)
-  .eq('is_read', false)
-  .limit(1)
-  .maybeSingle();
-
-if (checkError) {
-  console.error('NOTIFICATION CHECK ERROR:', checkError);
-} else if (!previousNotification) {
-  const { error: notificationError } = await supabaseClient
-    .from('admin_notifications')
-    .insert({
-      event_type: notificationType,
-      user_id: userId,
-      title: notificationTitle,
-      is_read: false
-    });
-
-  if (notificationError) {
-    console.error(
-      'IDENTITY NOTIFICATION ERROR:',
-      notificationError
-    );
-  }
-}
+// إشعار المدير يُنشأ تلقائياً بواسطة Trigger قاعدة البيانات
 
 setStatus(
   'تم إرسال مستنداتك بنجاح. طلبك قيد المراجعة من الإدارة.'
@@ -3856,14 +3818,23 @@ setStatus(
 alert('تم إرسال مستندات التوثيق بنجاح.');
 
 } catch (error) {
-  console.error('IDENTITY SUBMISSION ERROR:', error);
-  setStatus(error.message || 'حدث خطأ أثناء إرسال المستندات.');
-  alert(error.message || 'تعذر إرسال المستندات.');
-} finally {
-  if (button) button.disabled = false;
-}
-}
 
+  console.error('IDENTITY SUBMISSION ERROR:', error);
+
+  setStatus(
+    error.message || 'حدث خطأ أثناء إرسال المستندات.'
+  );
+
+  alert(
+    error.message || 'تعذر إرسال المستندات.'
+  );
+
+} finally {
+
+  if (button) button.disabled = false;
+
+}
+}
 
 
 
