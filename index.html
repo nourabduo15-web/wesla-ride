@@ -3354,8 +3354,22 @@ async function loadIdentityVerificationStatus() {
     };
 
     statusElement.textContent =
-      messages[data.verification_status] ||
-      'حالة التوثيق غير معروفة.';
+  messages[data.verification_status] ||
+  'حالة التوثيق غير معروفة.';
+
+// إخفاء نموذج رفع المستندات أثناء مراجعة الطلب
+const uploadForm = document.getElementById(
+  'identityDocumentsUploadForm'
+);
+
+if (uploadForm) {
+  uploadForm.style.display =
+    ['pending', 'under_review', 'approved'].includes(
+      data.verification_status
+    )
+      ? 'none'
+      : 'block';
+}
 
     if (
       data.verification_status === 'rejected' &&
