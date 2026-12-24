@@ -5269,9 +5269,16 @@ async function loadAdminRiderVerifications() {
           ${escapeHTML(item.verification_status || 'غير محدد')}
         </p>
 
-        <p>حالة فحص الوجه:
-          ${escapeHTML(item.face_verification_status || 'لم يبدأ')}
-        </p>
+        
+<p>حالة فحص الوجه:
+  ${escapeHTML(item.face_verification_status || 'لم يبدأ')}
+</p>
+
+<p style="color:#d97706;font-size:13px;">
+  تنبيه: اختبار حركة الرأس وحده لا يثبت حيوية الوجه،
+  ولا يُعد اعتمادًا نهائيًا للتحقق من الوجه.
+</p>
+
 
         <hr>
         <h4>مستندات العميل</h4>
