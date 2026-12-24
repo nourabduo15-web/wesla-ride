@@ -5364,6 +5364,209 @@ async function loadAdminRiderVerifications() {
 }
 
 
+async function loadAdminDriverVerifications() {
+  const container = document.getElementById(
+    'adminDriverVerifications'
+  );
+
+  if (!container) return;
+
+  container.textContent = 'جارٍ تحميل طلبات توثيق السائقين...';
+
+  const { data: verifications, error } = await supabaseClient
+    .from('identity_verifications')
+    .select(`
+      user_id,
+      verification_status,
+      face_verification_status,
+      face_photo_file_path,
+      national_id_front_file_path,
+      national_id_back_file_path,
+      driver_license_front_file_path,
+      driver_license_back_file_path,
+      driver_license_expiry_date,
+      vehicle_license_front_file_path,
+      vehicle_license_back_file_path,
+      vehicle_license_expiry_date,
+      vehicle_photo_file_paths,
+      created_at
+    `)
+    .eq('account_type', 'driver')
+    .in('verification_status', [
+      'pending',
+      'under_review',
+      'resubmission_required'
+    ])
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('ADMIN DRIVER VERIFICATIONS ERROR:', error);
+    container.textContent = 'تعذر تحميل طلبات توثيق السائقين.';
+    return;
+  }
+
+  if (!verifications || verifications.length === 0) {
+    container.textContent = 'لا توجد طلبات توثيق سائقين حالياً.';
+    return;
+  }
+
+  const userIds = [...new Set(
+    verifications.map(item => item.user_id)
+  )];
+
+  const { data: profiles, error: profilesError } =
+    await supabaseClient
+      .from('profiles')
+      .select('id, full_name, phone')
+      .in('id', userIds);
+
+  if (profilesError) {
+    console.error('ADMIN DRIVER PROFILES ERROR:', profilesError);
+    container.textContent = 'تعذر تحميل بيانات السائقين.';
+    return;
+  }
+
+  const profileMap = new Map(
+    (profiles || []).map(profile => [profile.id, profile])
+  );
+
+  const escapeHTML = value => String(value ?? '').replace(
+    /[&<>"']/g,
+    char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]
+  );
+
+  const createFileHTML = async (path, label) => {
+    if (!path) {
+      return `<p>${escapeHTML(label)}: غير مرفوع</p>`;
+    }
+
+    try {
+      const { data, error } = await supabaseClient.storage
+        .from('identity-documents')
+        .createSignedUrl(path, 600);
+
+      if (error || !data?.signedUrl) {
+        console.error('DRIVER SIGNED URL ERROR:', label, error);
+        return `<p>${escapeHTML(label)}: تعذر فتح الملف</p>`;
+      }
+
+      const url = escapeHTML(data.signedUrl);
+      const extension = path.split('.').pop().toLowerCase();
+      const safeLabel = escapeHTML(label);
+
+      if (['jpg', 'jpeg', 'png', 'webp'].includes(extension)) {
+        return `
+          <div style="margin:10px 0;">
+            <p>${safeLabel}</p>
+            <a href="${url}" target="_blank" rel="noopener noreferrer">
+              <img
+                src="${url}"
+                alt="${safeLabel}"
+                loading="lazy"
+                style="width:280px;max-width:100%;max-height:220px;
+                       object-fit:contain;border:1px solid #ddd;
+                       border-radius:10px;background:#f8f9fa;">
+            </a>
+          </div>
+        `;
+      }
+
+      return `
+        <p>${safeLabel}:
+          <a href="${url}" target="_blank" rel="noopener noreferrer">
+            فتح المستند
+          </a>
+        </p>
+      `;
+    } catch (err) {
+      console.error('DRIVER PRIVATE FILE ERROR:', err);
+      return `<p>${escapeHTML(label)}: تعذر فتح الملف</p>`;
+    }
+  };
+
+  const cards = await Promise.all(
+    verifications.map(async item => {
+      const profile = profileMap.get(item.user_id) || {};
+
+      const documents = await Promise.all([
+        createFileHTML(item.face_photo_file_path, 'صورة الوجه'),
+        createFileHTML(item.national_id_front_file_path, 'الرقم القومي - الأمام'),
+        createFileHTML(item.national_id_back_file_path, 'الرقم القومي - الخلف'),
+        createFileHTML(item.driver_license_front_file_path, 'رخصة القيادة - الأمام'),
+        createFileHTML(item.driver_license_back_file_path, 'رخصة القيادة - الخلف'),
+        createFileHTML(item.vehicle_license_front_file_path, 'رخصة السيارة - الأمام'),
+        createFileHTML(item.vehicle_license_back_file_path, 'رخصة السيارة - الخلف')
+      ]);
+
+      const vehiclePhotos = Array.isArray(item.vehicle_photo_file_paths)
+        ? await Promise.all(
+            item.vehicle_photo_file_paths.map((path, index) =>
+              createFileHTML(path, `صورة السيارة ${index + 1}`)
+            )
+          )
+        : [];
+
+      return `
+        <div class="card"
+             style="margin:12px 0;padding:15px;text-align:right;">
+
+          <h3>${escapeHTML(profile.full_name || 'اسم غير مسجل')}</h3>
+
+          <p>الهاتف: ${escapeHTML(profile.phone || 'غير مسجل')}</p>
+
+          <p>حالة الطلب:
+            ${escapeHTML(item.verification_status || 'غير محدد')}
+          </p>
+
+          <p>حالة فحص الوجه:
+            ${escapeHTML(item.face_verification_status || 'لم يبدأ')}
+          </p>
+
+          <p style="color:#d97706;font-size:13px;">
+            تنبيه: اختبار حركة الرأس وحده لا يثبت حيوية الوجه،
+            ولا يُعد اعتمادًا نهائيًا للتحقق من الوجه.
+          </p>
+
+          <hr>
+          <h4>مستندات الهوية والرخص</h4>
+
+          ${documents.join('')}
+
+          <p>انتهاء رخصة القيادة:
+            ${escapeHTML(item.driver_license_expiry_date || 'غير مسجل')}
+          </p>
+
+          <p>انتهاء رخصة السيارة:
+            ${escapeHTML(item.vehicle_license_expiry_date || 'غير مسجل')}
+          </p>
+
+          <hr>
+          <h4>صور السيارة</h4>
+
+          ${vehiclePhotos.length
+            ? vehiclePhotos.join('')
+            : '<p>لا توجد صور سيارة مرفوعة.</p>'
+          }
+
+          <hr>
+          <p style="color:#d97706;font-weight:bold;">
+            هذه معاينة للمستندات فقط. لا يوجد اعتماد أو رفض من هذه الصفحة.
+          </p>
+
+        </div>
+      `;
+    })
+  );
+
+  container.innerHTML = cards.join('');
+}
+
 // تنفيذ قرار المدير بشأن توثيق العميل
 async function reviewAdminRiderIdentity(userId, decision) {
   const actions = {
