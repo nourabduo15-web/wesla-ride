@@ -3456,49 +3456,6 @@ if (uploadForm) {
     sizeNote.style.display = hideDocuments ? 'none' : '';
   }
 }
-const hideDocuments = [
-  'pending',
-  'under_review',
-  'approved'
-].includes(data.verification_status);
-
-const uploadForm = document.getElementById(
-  'identityVerificationForm'
-);
-
-if (uploadForm) {
-  ['facePhoto', 'nationalIdFront', 'nationalIdBack']
-    .forEach(id => {
-      const input = document.getElementById(id);
-
-      if (input) {
-        input.style.display = hideDocuments ? 'none' : '';
-
-        const label = input.previousElementSibling;
-
-        if (label && label.tagName === 'LABEL') {
-          label.style.display = hideDocuments ? 'none' : '';
-        }
-      }
-    });
-
-  const submitButton = uploadForm.querySelector(
-    'button[onclick="submitIdentityDocuments()"]'
-  );
-
-  if (submitButton) {
-    submitButton.style.display = hideDocuments ? 'none' : '';
-  }
-
-  const sizeNote = Array.from(
-    uploadForm.querySelectorAll('p')
-  ).find(p => p.textContent.includes('الحد الأقصى لحجم كل ملف'));
-
-  if (sizeNote) {
-    sizeNote.style.display = hideDocuments ? 'none' : '';
-  }
-}
-
 
   } catch (error) {
     console.error('IDENTITY STATUS ERROR:', error);
