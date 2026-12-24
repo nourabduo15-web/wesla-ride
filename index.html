@@ -5697,6 +5697,15 @@ async function reviewAdminIdentityVerification(
   verificationId,
   decision
 ) {
+  alert(
+    'الطلب: ' + verificationId +
+    '\nالقرار المستلم: ' + decision
+  );
+
+  return;
+  verificationId,
+  decision
+) {
   const allowedDecisions = [
     'under_review',
     'approved',
