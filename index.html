@@ -3357,13 +3357,51 @@ async function loadIdentityVerificationStatus() {
       messages[data.verification_status] ||
       'حالة التوثيق غير معروفة.';
 
-    if (
-      data.verification_status === 'rejected' &&
-      data.rejection_reason
-    ) {
-      statusElement.textContent +=
-        ' السبب: ' + data.rejection_reason;
-    }
+    
+// إخفاء مستندات التوثيق فقط أثناء المراجعة أو بعد الاعتماد
+const hideDocuments = [
+  'pending',
+  'under_review',
+  'approved'
+].includes(data.verification_status);
+
+const uploadForm = document.getElementById(
+  'identityVerificationForm'
+);
+
+if (uploadForm) {
+  ['facePhoto', 'nationalIdFront', 'nationalIdBack']
+    .forEach(id => {
+      const input = document.getElementById(id);
+
+      if (input) {
+        input.style.display = hideDocuments ? 'none' : '';
+
+        const label = input.previousElementSibling;
+
+        if (label && label.tagName === 'LABEL') {
+          label.style.display = hideDocuments ? 'none' : '';
+        }
+      }
+    });
+
+  const submitButton = uploadForm.querySelector(
+    'button[onclick="submitIdentityDocuments()"]'
+  );
+
+  if (submitButton) {
+    submitButton.style.display = hideDocuments ? 'none' : '';
+  }
+
+  const sizeNote = Array.from(
+    uploadForm.querySelectorAll('p')
+  ).find(p => p.textContent.includes('الحد الأقصى لحجم كل ملف'));
+
+  if (sizeNote) {
+    sizeNote.style.display = hideDocuments ? 'none' : '';
+  }
+}
+
 
   } catch (error) {
     console.error('IDENTITY STATUS ERROR:', error);
