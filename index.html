@@ -3336,11 +3336,20 @@ async function loadIdentityVerificationStatus() {
 
     const { data, error } = await supabaseClient
       .from('identity_verifications')
-      .select(`
-        verification_status,
-        face_verification_status,
-        rejection_reason
-      `)
+.select(`
+  account_type,
+  verification_status,
+  face_verification_status,
+  rejection_reason,
+  face_photo_file_path,
+  national_id_front_file_path,
+  national_id_back_file_path,
+  driver_license_front_file_path,
+  driver_license_back_file_path,
+  vehicle_license_front_file_path,
+  vehicle_license_back_file_path,
+  vehicle_photo_file_paths
+`)
       .eq('user_id', session.user.id)
       .maybeSingle();
 
