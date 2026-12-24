@@ -3374,7 +3374,88 @@ async function loadIdentityVerificationStatus() {
       'حالة التوثيق غير معروفة.';
 
     
-// إخفاء مستندات التوثيق فقط أثناء المراجعة أو بعد الاعتماد
+// تحديد اكتمال المستندات من قاعدة البيانات
+const isDriver = data.account_type === 'driver';
+
+const hasBasicDocuments = Boolean(
+  data.face_photo_file_path &&
+  data.national_id_front_file_path &&
+  data.national_id_back_file_path
+);
+
+const hasDriverDocuments = isDriver && Boolean(
+  data.driver_license_front_file_path &&
+  data.driver_license_back_file_path &&
+  data.vehicle_license_front_file_path &&
+  data.vehicle_license_back_file_path &&
+  Array.isArray(data.vehicle_photo_file_paths) &&
+  data.vehicle_photo_file_paths.length > 0
+);
+
+const hasRequiredDocuments = isDriver
+  ? hasBasicDocuments && hasDriverDocuments
+  : hasBasicDocuments;
+
+// لا نخفي المستندات إلا إذا كانت محفوظة بالكامل
+const hideDocuments =
+  hasRequiredDocuments &&
+  ['pending', 'under_review', 'approved']
+    .includes(data.verification_status);
+
+if (!hasRequiredDocuments &&
+    data.verification_status === 'pending') {
+  statusElement.textContent =
+    'لم يتم حفظ المستندات المطلوبة بعد. يرجى إكمال البيانات وإرسالها.';
+}
+
+const uploadForm = document.getElementById(
+  'identityVerificationForm'
+);
+
+if (uploadForm) {
+  ['facePhoto', 'nationalIdFront', 'nationalIdBack']
+    .forEach(id => {
+      const input = document.getElementById(id);
+
+      if (input) {
+        input.style.display = hideDocuments ? 'none' : '';
+
+        const label = input.previousElementSibling;
+
+        if (label && label.tagName === 'LABEL') {
+          label.style.display = hideDocuments ? 'none' : '';
+        }
+      }
+    });
+
+  const driverFields = document.getElementById(
+    'driverVerificationFields'
+  );
+
+  if (driverFields) {
+    driverFields.style.display =
+      hideDocuments ? 'none' : (isDriver ? 'block' : 'none');
+  }
+
+  const submitButton = document.getElementById(
+    'submitIdentityDocumentsBtn'
+  );
+
+  if (submitButton) {
+    submitButton.style.display =
+      hideDocuments ? 'none' : 'block';
+  }
+
+  const sizeNote = Array.from(
+    uploadForm.querySelectorAll('p')
+  ).find(p =>
+    p.textContent.includes('الحد الأقصى لحجم كل ملف')
+  );
+
+  if (sizeNote) {
+    sizeNote.style.display = hideDocuments ? 'none' : '';
+  }
+}
 const hideDocuments = [
   'pending',
   'under_review',
