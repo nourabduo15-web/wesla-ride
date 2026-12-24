@@ -6865,7 +6865,6 @@ return;
 
       await loadAvailableRides();
       await loadDriverCurrentRide();
-      await loadCompletedRides();
 
     } else {
       // الحساب غير مؤهل لاستقبال رحلات
@@ -6906,14 +6905,14 @@ return;
       }
     }
 
-    // سجل الرحلات المكتملة والأرباح يظلان ظاهرين حتى أثناء انتظار التوثيق
+    // تحميل سجل الرحلات المكتملة والأرباح في جميع الحالات
     await loadCompletedRides();
 
     return;
   }
 
   console.error('UNKNOWN PROFILE ROLE:', profile.role);
-
+}
 
 async function loadAvailableRides() {
 
