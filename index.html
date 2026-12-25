@@ -3611,6 +3611,8 @@ await loadMyEnforcementHistory();
 
 async function submitIdentityDocuments() {
 
+  alert('تم تشغيل دالة إرسال مستندات التوثيق');
+
   if (!faceLivenessCompleted) {
     alert('يرجى إكمال فحص الوجه بالكاميرا أولاً.');
     return;
