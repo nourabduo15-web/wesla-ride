@@ -3933,9 +3933,13 @@ if (accountType === 'driver') {
 
 setStatus('تم رفع الملفات، جارٍ حفظ طلب التوثيق...');
 
+
 let saveError;
 
+console.log('EXISTING CHECK:', existing);
+
 if (existing) {
+
 
   // تشخيص بيانات الطلب قبل التحديث
   console.log('IDENTITY DEBUG:', {
