@@ -3937,33 +3937,39 @@ let saveError;
 
 if (existing) {
 
-  // تحديث مستندات الطلب الموجود فقط
+  // تشخيص بيانات الطلب قبل التحديث
+  console.log('IDENTITY DEBUG:', {
+    userId,
+    existing,
+    recordData
+  });
+
+  // تحديث مستندات الطلب الموجود
   const { data, error } = await supabaseClient
-  .from('identity_verifications')
-  .update(recordData)
-  .eq('user_id', userId)
-  .select('id, verification_status');
+    .from('identity_verifications')
+    .update(recordData)
+    .eq('user_id', userId)
+    .select('id, verification_status');
 
-if (error) {
-  throw new Error(error.message);
-}
+  if (error) {
+    throw new Error(error.message);
+  }
 
-if (!data || data.length === 0) {
-  throw new Error('لم يتم تحديث أي سجل توثيق.');
-}
+  if (!data || data.length === 0) {
+    throw new Error('لم يتم تحديث أي سجل توثيق.');
+  }
 
-console.log('IDENTITY UPDATE RESULT:', data);
+  console.log('IDENTITY UPDATE RESULT:', data);
 
-if (data.some(row => row.verification_status !== 'pending')) {
-  throw new Error(
-    'تم تنفيذ التحديث لكن حالة الطلب لم تتحول إلى pending. راجع نتيجة الحفظ.'
-  );
-}
-
+  if (data.some(row => row.verification_status !== 'pending')) {
+    throw new Error(
+      'تم تنفيذ التحديث لكن حالة الطلب لم تتحول إلى pending. راجع نتيجة الحفظ.'
+    );
+  }
 
 } else {
 
-  // إنشاء طلب جديد مع ترك حالات التوثيق للقيم الافتراضية في قاعدة البيانات
+  // إنشاء طلب جديد
   const { error } = await supabaseClient
     .from('identity_verifications')
     .insert({
@@ -3975,12 +3981,12 @@ if (data.some(row => row.verification_status !== 'pending')) {
   saveError = error;
 }
 
-// إيقاف العملية إذا فشل حفظ الطلب
 if (saveError) {
   throw new Error(
     `تم رفع الملفات لكن تعذر حفظ طلب التوثيق: ${saveError.message}`
   );
 }
+
 
 // إشعار المدير يُنشأ تلقائياً بواسطة Trigger قاعدة البيانات
 
