@@ -3949,7 +3949,15 @@ if (error) {
 }
 
 if (!data || data.length === 0) {
-  throw new Error('لم يتم تحديث أي سجل توثيق. راجع صلاحيات الحساب وسياسة التحديث.');
+  throw new Error('لم يتم تحديث أي سجل توثيق.');
+}
+
+console.log('IDENTITY UPDATE RESULT:', data);
+
+if (data.some(row => row.verification_status !== 'pending')) {
+  throw new Error(
+    'تم تنفيذ التحديث لكن حالة الطلب لم تتحول إلى pending. راجع نتيجة الحفظ.'
+  );
 }
 
   saveError = error;
