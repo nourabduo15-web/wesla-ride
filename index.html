@@ -7881,6 +7881,34 @@ if (guideCircle) {
         }
 
         const points = detection.faceLandmarks[0];
+        // رصد الرمش باستخدام MediaPipe Face Blendshapes
+const blendshapes = detection.faceBlendshapes?.[0]?.categories;
+
+if (blendshapes) {
+  const getScore = (name) =>
+    blendshapes.find(item => item.categoryName === name)?.score || 0;
+
+  const leftBlink = getScore('eyeBlinkLeft');
+  const rightBlink = getScore('eyeBlinkRight');
+
+  const eyesClosed =
+    leftBlink > 0.55 && rightBlink > 0.55;
+
+  if (eyesClosed) {
+    blinkClosedFrames++;
+    blinkWasClosed = true;
+  } else {
+    if (blinkWasClosed && blinkClosedFrames >= 2) {
+      blinkCount++;
+    }
+
+    blinkClosedFrames = 0;
+    blinkWasClosed = false;
+  }
+
+  result.textContent =
+    'عدد الرمشات: ' + blinkCount + ' من 2';
+}
 const nose = points[1];
 const leftEye = points[33];
 const rightEye = points[263];
