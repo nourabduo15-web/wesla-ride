@@ -5814,6 +5814,7 @@ try {
     if (settingsError) throw settingsError;
 
     const commissionRate = Number(settings.commission_rate || 0);
+  console.log('ADMIN STATS: SETTINGS LOADED');
     const currency = settings.currency || 'EGP';
 
     // حساب عدد الرحلات حسب الحالة
@@ -5848,7 +5849,7 @@ try {
     ]);
 
     if (totalResult.error) throw totalResult.error;
-
+console.log('ADMIN STATS: COUNTS LOADED');
     const total = totalResult.count || 0;
     const active = requested + accepted + arrived + inProgress;
 
@@ -5882,7 +5883,7 @@ try {
     }, 0);
 
     const commission = totalFare * commissionRate / 100;
-
+console.log('ADMIN STATS: FARES LOADED');
     const formatMoney = value =>
       `${value.toLocaleString('ar-EG', {
         maximumFractionDigits: 2
