@@ -8017,8 +8017,15 @@ if (!insideGuide) {
           }
 
           if (stableFrames >= 8) {
-            phase = 'done';
-faceLivenessCompleted = true;
+  phase = 'blink';
+  stableFrames = 0;
+
+  instruction.textContent =
+    'ممتاز! ارمش بعينيك مرتين أمام الكاميرا.';
+
+  progress.textContent =
+    'الخطوة 5 من 5: الرمش مرتين';
+}
 
             instruction.textContent =
               'اكتملت خطوات حركة الرأس بنجاح.';
