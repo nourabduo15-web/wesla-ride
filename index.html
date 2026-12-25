@@ -6118,7 +6118,8 @@ console.log('ADMIN STATS: FARES LOADED');
 
   } catch (error) {
     console.error('ADMIN RIDE STATISTICS ERROR:', error);
-    statsContainer.textContent = 'تعذر تحميل الإحصائيات.';
+    statsContainer.textContent =
+  'خطأ تحميل الإحصائيات: ' + (error.message || String(error));
     historyContainer.textContent = 'تعذر تحميل سجل الرحلات.';
   }
 }
