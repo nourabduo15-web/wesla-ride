@@ -8042,7 +8042,29 @@ if (!insideGuide) {
             return;
           }
         }
+else if (phase === 'blink') {
+  progress.textContent =
+    'الرمش: ' + blinkCount + ' من 2';
 
+  if (blinkCount >= 2) {
+    phase = 'done';
+    faceLivenessCompleted = true;
+
+    instruction.textContent =
+      'اكتمل اختبار حركة الرأس والرمش بنجاح.';
+
+    progress.textContent =
+      'تم اجتياز خطوات الاختبار الخمس ✓';
+
+    result.textContent =
+      'اكتمل الاختبار التفاعلي. لا يُعد إثباتًا نهائيًا لحيوية الوجه.';
+
+    video.srcObject.getTracks().forEach(track => track.stop());
+    video.style.display = 'none';
+
+    return;
+  }
+}
         result.textContent =
   'عدد النقاط: ' + points.length +
   ' | مركز الوجه X: ' +
