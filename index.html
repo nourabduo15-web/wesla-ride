@@ -3938,10 +3938,19 @@ let saveError;
 if (existing) {
 
   // تحديث مستندات الطلب الموجود فقط
-  const { error } = await supabaseClient
-    .from('identity_verifications')
-    .update(recordData)
-.eq('user_id', userId);
+  const { data, error } = await supabaseClient
+  .from('identity_verifications')
+  .update(recordData)
+  .eq('user_id', userId)
+  .select('id, verification_status');
+
+if (error) {
+  throw new Error(error.message);
+}
+
+if (!data || data.length === 0) {
+  throw new Error('لم يتم تحديث أي سجل توثيق. راجع صلاحيات الحساب وسياسة التحديث.');
+}
 
   saveError = error;
 
