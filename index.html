@@ -3832,7 +3832,12 @@ if (
     if (existingError) {
       throw new Error('تعذر التحقق من طلب التوثيق السابق.');
     }
-
+alert(
+  
+  'وصل التنفيذ إلى فحص الطلب السابق.\n' +
+  'userId: ' + userId + '\n' +
+  'existing: ' + JSON.stringify(existing)
+);
     if (existing) {
       if (existing.account_type !== accountType) {
         throw new Error('نوع الحساب لا يتطابق مع طلب التوثيق السابق.');
