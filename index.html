@@ -3611,8 +3611,6 @@ await loadMyEnforcementHistory();
 
 async function submitIdentityDocuments() {
 
-  alert('تم تشغيل دالة إرسال مستندات التوثيق');
-
   if (!faceLivenessCompleted) {
     alert('يرجى إكمال فحص الوجه بالكاميرا أولاً.');
     return;
@@ -3834,12 +3832,7 @@ if (
     if (existingError) {
       throw new Error('تعذر التحقق من طلب التوثيق السابق.');
     }
-alert(
-  
-  'وصل التنفيذ إلى فحص الطلب السابق.\n' +
-  'userId: ' + userId + '\n' +
-  'existing: ' + JSON.stringify(existing)
-);
+
     if (existing) {
       if (existing.account_type !== accountType) {
         throw new Error('نوع الحساب لا يتطابق مع طلب التوثيق السابق.');
@@ -3943,21 +3936,9 @@ setStatus('تم رفع الملفات، جارٍ حفظ طلب التوثيق...
 
 let saveError;
 
-alert(
-  'تشخيص الطلب:\n' +
-  'userId: ' + userId + '\n' +
-  'existing: ' + JSON.stringify(existing)
-);
 
 if (existing) {
 
-
-  // تشخيص بيانات الطلب قبل التحديث
-  console.log('IDENTITY DEBUG:', {
-    userId,
-    existing,
-    recordData
-  });
 
   // تحديث مستندات الطلب الموجود
   const { data, error } = await supabaseClient
