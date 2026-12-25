@@ -3936,7 +3936,11 @@ setStatus('تم رفع الملفات، جارٍ حفظ طلب التوثيق...
 
 let saveError;
 
-console.log('EXISTING CHECK:', existing);
+alert(
+  'تشخيص الطلب:\n' +
+  'userId: ' + userId + '\n' +
+  'existing: ' + JSON.stringify(existing)
+);
 
 if (existing) {
 
