@@ -7838,9 +7838,14 @@ document.getElementById('faceCameraFrame').style.display = 'block';
 await video.play();
 
     let phase = 'neutral';
-    let neutralSamples = [];
-    let baseline = null;
-    let stableFrames = 0;
+let neutralSamples = [];
+let baseline = null;
+let stableFrames = 0;
+
+// متغيرات رصد الرمش
+let blinkClosedFrames = 0;
+let blinkCount = 0;
+let blinkWasClosed = false;
 
     instruction.textContent =
       'انظر مباشرة إلى الكاميرا وثبّت رأسك.';
