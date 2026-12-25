@@ -6737,6 +6737,8 @@ async function refreshUserInterface() {
     if (publicDriverReviews) publicDriverReviews.style.display = 'none';
     if (adminDashboard) adminDashboard.style.display = 'block';
 
+loadAdminRideStatistics();
+
 // تحديث عدادات التسجيل عند فتح لوحة المدير
 await updateAdminRegistrationCounts();
 // منع تشغيل أكثر من مؤقت
