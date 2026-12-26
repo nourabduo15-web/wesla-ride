@@ -7153,6 +7153,8 @@ loadAdminRideStatistics();
 
 // تحديث عدادات التسجيل عند فتح لوحة المدير
 await updateAdminRegistrationCounts();
+// تحميل إشعارات الإدارة
+await loadAdminNotifications();    
 // منع تشغيل أكثر من مؤقت
 if (adminNotificationsInterval) {
   clearInterval(adminNotificationsInterval);
