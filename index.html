@@ -8359,7 +8359,64 @@ console.log('WESLA BUTTON CHECK:', {
   closeAccount: typeof closeAccount,
   refreshUserInterface: typeof refreshUserInterface
 });
+// تحميل إشعارات الإدارة
+async function loadAdminNotifications() {
+  const list = document.getElementById('adminNotificationsList');
+  const count = document.getElementById('adminNotificationsCount');
 
+  if (!list || !count) return;
+
+  list.innerHTML = '<p>جارٍ تحميل الإشعارات...</p>';
+
+  const { data, error } = await supabaseClient
+    .from('admin_notifications')
+    .select('id, event_type, title, is_read, created_at')
+    .order('created_at', { ascending: false })
+    .limit(30);
+
+  if (error) {
+    console.error(error);
+    list.innerHTML = '<p>تعذر تحميل الإشعارات.</p>';
+    return;
+  }
+
+  const notifications = data || [];
+  count.textContent = notifications.filter(n => !n.is_read).length;
+
+  if (!notifications.length) {
+    list.innerHTML = '<p>لا توجد إشعارات حالياً.</p>';
+    return;
+  }
+
+  list.innerHTML = notifications.map(n => `
+    <div class="card" style="margin:10px 0;padding:12px;text-align:right;">
+      <p><strong>${n.title}</strong></p>
+      <small>${new Date(n.created_at).toLocaleString('ar-EG')}</small>
+      <p>${n.is_read ? 'تمت القراءة' : 'جديد'}</p>
+      ${!n.is_read ? `
+        <button onclick="markAdminNotificationRead(${n.id})">
+          تحديد كمقروء
+        </button>
+      ` : ''}
+    </div>
+  `).join('');
+}
+
+// تحديد الإشعار كمقروء
+async function markAdminNotificationRead(id) {
+  const { error } = await supabaseClient
+    .from('admin_notifications')
+    .update({ is_read: true })
+    .eq('id', id);
+
+  if (error) {
+    alert('تعذر تحديث الإشعار.');
+    console.error(error);
+    return;
+  }
+
+  await loadAdminNotifications();
+}
 </script>
 </body>
 </html>
