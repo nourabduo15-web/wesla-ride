@@ -7250,6 +7250,7 @@ const { data: identity, error: identityError } =
 if (identityError) {
   console.error('DRIVER IDENTITY ERROR:', identityError);
 }
+    console.log('WESLA DRIVER IDENTITY:', identity);
     // لا يُعتبر السائق معتمداً إلا باكتمال اعتماد الهوية والوجه
     const identityVerified =
       !identityError &&
