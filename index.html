@@ -8033,8 +8033,12 @@ async function startFaceLiveness() {
           }
 
           if (stableFrames >= 8) {
-            phase = 'blink';
-            stableFrames = 0;
+  phase = 'blink';
+  stableFrames = 0;
+
+  blinkCount = 0;
+  blinkClosedFrames = 0;
+  blinkWasClosed = false;
 
             instruction.textContent =
               'ممتاز! ارمش بعينيك مرتين أمام الكاميرا.';
