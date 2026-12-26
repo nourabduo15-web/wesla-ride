@@ -8308,11 +8308,27 @@ async function openDriverDebtPayment() {
       return;
     }
 
-    const method = prompt(
-      'أدخل وسيلة السداد (InstaPay / تحويل بنكي / نقداً):'
-    );
+    const methodChoice = prompt(
+  'اختر وسيلة السداد بكتابة الرقم:\n\n' +
+  '1 - إنستاباي\n' +
+  '2 - تحويل بنكي\n' +
+  '3 - نقداً'
+);
 
-    if (!method || !method.trim()) return;
+if (methodChoice === null) return;
+
+const paymentMethods = {
+  '1': 'إنستاباي',
+  '2': 'تحويل بنكي',
+  '3': 'نقداً'
+};
+
+const method = paymentMethods[methodChoice.trim()];
+
+if (!method) {
+  alert('اختيار غير صحيح. حاول مرة أخرى.');
+  return;
+}
 
     const reference = prompt('أدخل رقم العملية أو المرجع (اختياري):');
     const note = prompt('ملاحظات إضافية (اختياري):');
