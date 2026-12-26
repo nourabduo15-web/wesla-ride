@@ -2691,23 +2691,6 @@ await updateAdminDebtPaymentsCount();
   alert('تعذر تنفيذ العملية: ' + error.message);
 }
 }
-        const boundaryData = await response.json();
-
-    alexandriaBoundaryLayer = L.geoJSON(boundaryData, {
-      style: {
-        color: '#12b886',
-        weight: 3,
-        opacity: 0.9,
-        fillColor: '#12b886',
-        fillOpacity: 0.08
-      }
-    }).addTo(map);
-
-    console.log('تم تحميل حدود الإسكندرية بنجاح');
-  } catch (error) {
-    console.error('خطأ في تحميل الحدود:', error);
-  }
-}
 
 const boundaryReady = loadAlexandriaBoundary();
 async function loadAlexandriaBoundary() {
