@@ -7770,12 +7770,15 @@ let faceAnimationId = null;
 let faceLivenessCompleted = false;
 
 
+
 async function startFaceLiveness() {
   const video = document.getElementById('faceCamera');
   const instruction = document.getElementById('faceLivenessInstruction');
   const progress = document.getElementById('faceLivenessProgress');
   const result = document.getElementById('faceLivenessResult');
-faceLivenessCompleted = false;
+
+  faceLivenessCompleted = false;
+
   try {
     if (!window.vision) {
       throw new Error('مكتبة MediaPipe غير محملة.');
@@ -7783,6 +7786,10 @@ faceLivenessCompleted = false;
 
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error('الكاميرا غير مدعومة.');
+    }
+
+    if (!video) {
+      throw new Error('عنصر الكاميرا غير موجود.');
     }
 
     if (faceAnimationId) {
@@ -7810,8 +7817,8 @@ faceLivenessCompleted = false;
               delegate: 'CPU'
             },
             runningMode: 'VIDEO',
-numFaces: 1,
-outputFaceBlendshapes: true
+            numFaces: 1,
+            outputFaceBlendshapes: true
           }
         );
     }
@@ -7826,31 +7833,31 @@ outputFaceBlendshapes: true
     });
 
     video.srcObject = stream;
-video.style.display = 'block';
+    video.style.display = 'block';
 
-const cameraFrame = document.getElementById('faceCameraFrame');
-if (cameraFrame) {
-  cameraFrame.style.display = 'block';
-}
+    const cameraFrame =
+      document.getElementById('faceCameraFrame');
 
-document.getElementById('faceCameraFrame').style.display = 'block';
+    if (cameraFrame) {
+      cameraFrame.style.display = 'block';
+    }
 
-await video.play();
+    await video.play();
 
     let phase = 'neutral';
-let neutralSamples = [];
-let baseline = null;
-let stableFrames = 0;
+    let neutralSamples = [];
+    let baseline = null;
+    let stableFrames = 0;
 
-// متغيرات رصد الرمش
-let blinkClosedFrames = 0;
-let blinkCount = 0;
-let blinkWasClosed = false;
+    // متغيرات رصد الرمش
+    let blinkClosedFrames = 0;
+    let blinkCount = 0;
+    let blinkWasClosed = false;
 
     instruction.textContent =
       'انظر مباشرة إلى الكاميرا وثبّت رأسك.';
 
-    progress.textContent = 'الخطوة 1 من 4: تثبيت الوجه';
+    progress.textContent = 'الخطوة 1 من 5: تثبيت الوجه';
 
     function detectFace() {
       try {
@@ -7865,96 +7872,98 @@ let blinkWasClosed = false;
         );
 
         if (!detection.faceLandmarks.length) {
-  progress.textContent = 'لم يتم اكتشاف الوجه.';
-  result.textContent = 'لم يتم رصد نقاط الوجه في الإطار الحالي.';
+          progress.textContent = 'لم يتم اكتشاف الوجه.';
+          result.textContent =
+            'لم يتم رصد نقاط الوجه في الإطار الحالي.';
 
-  const guideCircle = document.getElementById('faceGuideCircle');
+          const guideCircle =
+            document.getElementById('faceGuideCircle');
 
-if (guideCircle) {
-  guideCircle.style.borderColor = '#e03131';
-}
+          if (guideCircle) {
+            guideCircle.style.borderColor = '#e03131';
+          }
+
           instruction.textContent =
             'أظهر وجهك بالكامل أمام الكاميرا.';
+
           stableFrames = 0;
           faceAnimationId = requestAnimationFrame(detectFace);
           return;
         }
 
         const points = detection.faceLandmarks[0];
-        // رصد الرمش باستخدام MediaPipe Face Blendshapes
-const blendshapes = detection.faceBlendshapes?.[0]?.categories;
 
-if (blendshapes) {
-  const getScore = (name) =>
-    blendshapes.find(item => item.categoryName === name)?.score || 0;
+        // رصد الرمش باستخدام MediaPipe Blendshapes
+        const blendshapes =
+          detection.faceBlendshapes?.[0]?.categories;
 
-  const leftBlink = getScore('eyeBlinkLeft');
-  const rightBlink = getScore('eyeBlinkRight');
+        if (blendshapes) {
+          const getScore = (name) =>
+            blendshapes.find(
+              item => item.categoryName === name
+            )?.score || 0;
 
-  const eyesClosed =
-    leftBlink > 0.55 && rightBlink > 0.55;
+          const leftBlink = getScore('eyeBlinkLeft');
+          const rightBlink = getScore('eyeBlinkRight');
 
-  if (eyesClosed) {
-    blinkClosedFrames++;
-    blinkWasClosed = true;
-  } else {
-    if (blinkWasClosed && blinkClosedFrames >= 2) {
-      blinkCount++;
-    }
+          const eyesClosed =
+            leftBlink > 0.55 && rightBlink > 0.55;
 
-    blinkClosedFrames = 0;
-    blinkWasClosed = false;
-  }
+          if (eyesClosed) {
+            blinkClosedFrames++;
+            blinkWasClosed = true;
+          } else {
+            if (blinkWasClosed && blinkClosedFrames >= 2) {
+              blinkCount++;
+            }
 
-  result.textContent =
-    'عدد الرمشات: ' + blinkCount + ' من 2';
-}
-const nose = points[1];
-const leftEye = points[33];
-const rightEye = points[263];
-// تحديث لون دائرة توجيه الوجه
-const circle = document.getElementById('faceGuideCircle');
+            blinkClosedFrames = 0;
+            blinkWasClosed = false;
+          }
+        }
 
-const minX = Math.min(...points.map(p => p.x));
-const maxX = Math.max(...points.map(p => p.x));
-const minY = Math.min(...points.map(p => p.y));
-const maxY = Math.max(...points.map(p => p.y));
+        const nose = points[1];
+        const leftEye = points[33];
+        const rightEye = points[263];
 
-const centerX = (minX + maxX) / 2;
-const centerY = (minY + maxY) / 2;
+        const circle =
+          document.getElementById('faceGuideCircle');
 
-const faceWidth = maxX - minX;
-const faceHeight = maxY - minY;
-result.textContent =
-  'عرض الوجه: ' + faceWidth.toFixed(2) +
-  ' | ارتفاع الوجه: ' + faceHeight.toFixed(2) +
-  ' | المركز X: ' + centerX.toFixed(2) +
-  ' | المركز Y: ' + centerY.toFixed(2);
-const insideGuide =
-  centerX > 0.25 &&
-  centerX < 0.75 &&
-  centerY > 0.20 &&
-  centerY < 0.80 &&
-  faceWidth < 0.70 &&
-  faceHeight < 0.90;
+        const minX = Math.min(...points.map(p => p.x));
+        const maxX = Math.max(...points.map(p => p.x));
+        const minY = Math.min(...points.map(p => p.y));
+        const maxY = Math.max(...points.map(p => p.y));
 
-if (circle) {
-  circle.style.borderColor =
-    insideGuide ? '#12b886' : '#e03131';
-}
+        const centerX = (minX + maxX) / 2;
+        const centerY = (minY + maxY) / 2;
 
-// منع متابعة الفحص خارج نطاق التوجيه
-if (!insideGuide) {
-  instruction.textContent =
-    'حرّك وجهك إلى منتصف الدائرة وأظهر وجهك بالكامل.';
+        const faceWidth = maxX - minX;
+        const faceHeight = maxY - minY;
 
-  progress.textContent =
-    'ضع وجهك داخل الدائرة للمتابعة.';
+        const insideGuide =
+          centerX > 0.25 &&
+          centerX < 0.75 &&
+          centerY > 0.20 &&
+          centerY < 0.80 &&
+          faceWidth < 0.70 &&
+          faceHeight < 0.90;
 
-  stableFrames = 0;
-  faceAnimationId = requestAnimationFrame(detectFace);
-  return;
-}
+        if (circle) {
+          circle.style.borderColor =
+            insideGuide ? '#12b886' : '#e03131';
+        }
+
+        if (!insideGuide) {
+          instruction.textContent =
+            'حرّك وجهك إلى منتصف الدائرة وأظهر وجهك بالكامل.';
+
+          progress.textContent =
+            'ضع وجهك داخل الدائرة للمتابعة.';
+
+          stableFrames = 0;
+          faceAnimationId = requestAnimationFrame(detectFace);
+          return;
+        }
 
         const ratio =
           (nose.x - leftEye.x) /
@@ -7969,9 +7978,12 @@ if (!insideGuide) {
               neutralSamples.length;
 
             phase = 'right';
+
             instruction.textContent =
               'أدر رأسك ببطء ناحية يمين الشاشة.';
-            progress.textContent = 'الخطوة 2 من 4: حركة الرأس يمينًا';
+
+            progress.textContent =
+              'الخطوة 2 من 5: حركة الرأس يمينًا';
           }
         }
 
@@ -7988,7 +8000,9 @@ if (!insideGuide) {
 
             instruction.textContent =
               'ممتاز! الآن أدر رأسك ببطء ناحية يسار الشاشة.';
-            progress.textContent = 'الخطوة 3 من 4: حركة الرأس يسارًا';
+
+            progress.textContent =
+              'الخطوة 3 من 5: حركة الرأس يسارًا';
           }
         }
 
@@ -8005,7 +8019,9 @@ if (!insideGuide) {
 
             instruction.textContent =
               'أعد رأسك إلى الوضع الطبيعي وانظر مباشرة للكاميرا.';
-            progress.textContent = 'الخطوة 4 من 4: العودة للوضع الطبيعي';
+
+            progress.textContent =
+              'الخطوة 4 من 5: العودة للوضع الطبيعي';
           }
         }
 
@@ -8017,62 +8033,87 @@ if (!insideGuide) {
           }
 
           if (stableFrames >= 8) {
-  phase = 'blink';
-  stableFrames = 0;
-
-  instruction.textContent =
-    'ممتاز! ارمش بعينيك مرتين أمام الكاميرا.';
-
-  progress.textContent =
-    'الخطوة 5 من 5: الرمش مرتين';
-}
+            phase = 'blink';
+            stableFrames = 0;
 
             instruction.textContent =
-              'اكتملت خطوات حركة الرأس بنجاح.';
+              'ممتاز! ارمش بعينيك مرتين أمام الكاميرا.';
 
             progress.textContent =
-              'تم رصد الحركات الأربع المطلوبة ✓';
+              'الخطوة 5 من 5: الرمش مرتين';
+          }
+        }
+
+        else if (phase === 'blink') {
+          progress.textContent =
+            'الرمش: ' + blinkCount + ' من 2';
+
+          if (blinkCount >= 2) {
+            phase = 'done';
+            faceLivenessCompleted = true;
+
+            instruction.textContent =
+              'اكتمل اختبار حركة الرأس والرمش بنجاح.';
+
+            progress.textContent =
+              'تم اجتياز خطوات الاختبار الخمس ✓';
 
             result.textContent =
-              'اكتمل اختبار حركة الرأس. هذا ليس تحققًا نهائيًا من حيوية الوجه.';
+              'اكتمل الاختبار التفاعلي. لا يُعد إثباتًا نهائيًا لحيوية الوجه.';
 
-            video.srcObject.getTracks().forEach(track => track.stop());
+            video.srcObject.getTracks().forEach(
+              track => track.stop()
+            );
+
+            video.srcObject = null;
             video.style.display = 'none';
+            faceAnimationId = null;
 
             return;
           }
         }
-else if (phase === 'blink') {
-  progress.textContent =
-    'الرمش: ' + blinkCount + ' من 2';
 
-  if (blinkCount >= 2) {
-    phase = 'done';
-    faceLivenessCompleted = true;
+        if (phase === 'blink') {
+          result.textContent =
+            'عدد الرمشات: ' + blinkCount + ' من 2';
+        } else {
+          result.textContent =
+            'عدد النقاط: ' + points.length +
+            ' | مركز الوجه X: ' +
+            centerX.toFixed(2) +
+            ' | مركز الوجه Y: ' +
+            centerY.toFixed(2);
+        }
+
+        faceAnimationId = requestAnimationFrame(detectFace);
+
+      } catch (error) {
+        console.error('FACE DETECTION ERROR:', error);
+
+        instruction.textContent =
+          'حدث خطأ أثناء تحليل الحركة.';
+
+        result.textContent = error.message;
+      }
+    }
+
+    detectFace();
+
+  } catch (error) {
+    console.error('FACE LIVENESS ERROR:', error);
 
     instruction.textContent =
-      'اكتمل اختبار حركة الرأس والرمش بنجاح.';
+      'تعذر تشغيل فحص الوجه.';
 
     progress.textContent =
-      'تم اجتياز خطوات الاختبار الخمس ✓';
+      'حدث خطأ أثناء الفحص.';
 
-    result.textContent =
-      'اكتمل الاختبار التفاعلي. لا يُعد إثباتًا نهائيًا لحيوية الوجه.';
+    result.textContent = error.message;
 
-    video.srcObject.getTracks().forEach(track => track.stop());
-    video.style.display = 'none';
-
-    return;
+    alert('خطأ في فحص الوجه: ' + error.message);
   }
 }
-        result.textContent =
-  'عدد النقاط: ' + points.length +
-  ' | مركز الوجه X: ' +
-  ((Math.min(...points.map(p => p.x)) +
-    Math.max(...points.map(p => p.x))) / 2).toFixed(2) +
-  ' | مركز الوجه Y: ' +
-  ((Math.min(...points.map(p => p.y)) +
-    Math.max(...points.map(p => p.y))) / 2).toFixed(2);
+
 
         faceAnimationId = requestAnimationFrame(detectFace);
 
