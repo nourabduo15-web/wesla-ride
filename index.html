@@ -7771,25 +7771,29 @@ let faceLivenessCompleted = false;
 
 
 
+
 async function startFaceLiveness() {
   const video = document.getElementById('faceCamera');
   const instruction = document.getElementById('faceLivenessInstruction');
   const progress = document.getElementById('faceLivenessProgress');
   const result = document.getElementById('faceLivenessResult');
+  const faceInput = document.getElementById('facePhoto');
+  const cameraFrame = document.getElementById('faceCameraFrame');
 
   faceLivenessCompleted = false;
+  let stream = null;
 
   try {
-    if (!window.vision) {
-      throw new Error('مكتبة MediaPipe غير محملة.');
-    }
-
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error('الكاميرا غير مدعومة.');
     }
 
-    if (!video) {
-      throw new Error('عنصر الكاميرا غير موجود.');
+    if (!video || !faceInput) {
+      throw new Error('عنصر الكاميرا أو حقل صورة الوجه غير موجود.');
+    }
+
+    if (!window.vision) {
+      throw new Error('مكتبة فحص الوجه غير محملة.');
     }
 
     if (faceAnimationId) {
@@ -7798,7 +7802,7 @@ async function startFaceLiveness() {
     }
 
     instruction.textContent = 'جاري تشغيل الكاميرا...';
-    progress.textContent = 'جاري تجهيز الفحص...';
+    progress.textContent = 'استعد لالتقاط صورة الوجه.';
     result.textContent = '';
 
     if (!faceLandmarker) {
@@ -7817,13 +7821,12 @@ async function startFaceLiveness() {
               delegate: 'CPU'
             },
             runningMode: 'VIDEO',
-            numFaces: 1,
-            outputFaceBlendshapes: true
+            numFaces: 2
           }
         );
     }
 
-    const stream = await navigator.mediaDevices.getUserMedia({
+    stream = await navigator.mediaDevices.getUserMedia({
       video: {
         facingMode: 'user',
         width: { ideal: 640 },
@@ -7835,312 +7838,98 @@ async function startFaceLiveness() {
     video.srcObject = stream;
     video.style.display = 'block';
 
-    const cameraFrame =
-      document.getElementById('faceCameraFrame');
-
     if (cameraFrame) {
       cameraFrame.style.display = 'block';
     }
 
     await video.play();
 
-    let phase = 'neutral';
-    let neutralSamples = [];
-    let baseline = null;
-    let stableFrames = 0;
+    instruction.textContent = 'انظر مباشرة إلى الكاميرا.';
+    progress.textContent = 'جارٍ فحص ظهور الوجه...';
 
-    // متغيرات رصد الرمش
-    let blinkClosedFrames = 0;
-    let blinkCount = 0;
-    let blinkWasClosed = false;
+    await new Promise(resolve => setTimeout(resolve, 1000));
 
-    instruction.textContent =
-      'انظر مباشرة إلى الكاميرا وثبّت رأسك.';
+    const detection = faceLandmarker.detectForVideo(
+      video,
+      performance.now()
+    );
 
-    progress.textContent = 'الخطوة 1 من 5: تثبيت الوجه';
+    const faces = detection.faceLandmarks || [];
 
-    function detectFace() {
-      try {
-        if (video.readyState < 2) {
-          faceAnimationId = requestAnimationFrame(detectFace);
-          return;
-        }
-
-        const detection = faceLandmarker.detectForVideo(
-          video,
-          performance.now()
-        );
-
-        if (!detection.faceLandmarks.length) {
-          progress.textContent = 'لم يتم اكتشاف الوجه.';
-          result.textContent =
-            'لم يتم رصد نقاط الوجه في الإطار الحالي.';
-
-          const guideCircle =
-            document.getElementById('faceGuideCircle');
-
-          if (guideCircle) {
-            guideCircle.style.borderColor = '#e03131';
-          }
-
-          instruction.textContent =
-            'أظهر وجهك بالكامل أمام الكاميرا.';
-
-          stableFrames = 0;
-          faceAnimationId = requestAnimationFrame(detectFace);
-          return;
-        }
-
-        const points = detection.faceLandmarks[0];
-
-        // رصد الرمش باستخدام MediaPipe Blendshapes
-        const blendshapes =
-          detection.faceBlendshapes?.[0]?.categories;
-
-        if (blendshapes) {
-          const getScore = (name) =>
-            blendshapes.find(
-              item => item.categoryName === name
-            )?.score || 0;
-
-          const leftBlink = getScore('eyeBlinkLeft');
-          const rightBlink = getScore('eyeBlinkRight');
-
-          const eyesClosed =
-            leftBlink > 0.55 && rightBlink > 0.55;
-
-          if (eyesClosed) {
-            blinkClosedFrames++;
-            blinkWasClosed = true;
-          } else {
-            if (blinkWasClosed && blinkClosedFrames >= 2) {
-              blinkCount++;
-            }
-
-            blinkClosedFrames = 0;
-            blinkWasClosed = false;
-          }
-        }
-
-        const nose = points[1];
-        const leftEye = points[33];
-        const rightEye = points[263];
-
-        const circle =
-          document.getElementById('faceGuideCircle');
-
-        const minX = Math.min(...points.map(p => p.x));
-        const maxX = Math.max(...points.map(p => p.x));
-        const minY = Math.min(...points.map(p => p.y));
-        const maxY = Math.max(...points.map(p => p.y));
-
-        const centerX = (minX + maxX) / 2;
-        const centerY = (minY + maxY) / 2;
-
-        const faceWidth = maxX - minX;
-        const faceHeight = maxY - minY;
-
-        const insideGuide =
-          centerX > 0.25 &&
-          centerX < 0.75 &&
-          centerY > 0.20 &&
-          centerY < 0.80 &&
-          faceWidth < 0.70 &&
-          faceHeight < 0.90;
-
-        if (circle) {
-          circle.style.borderColor =
-            insideGuide ? '#12b886' : '#e03131';
-        }
-
-        if (!insideGuide) {
-          instruction.textContent =
-            'حرّك وجهك إلى منتصف الدائرة وأظهر وجهك بالكامل.';
-
-          progress.textContent =
-            'ضع وجهك داخل الدائرة للمتابعة.';
-
-          stableFrames = 0;
-          faceAnimationId = requestAnimationFrame(detectFace);
-          return;
-        }
-
-        const ratio =
-          (nose.x - leftEye.x) /
-          (rightEye.x - leftEye.x);
-
-        if (phase === 'neutral') {
-          neutralSamples.push(ratio);
-
-          if (neutralSamples.length >= 20) {
-            baseline =
-              neutralSamples.reduce((a, b) => a + b, 0) /
-              neutralSamples.length;
-
-            phase = 'right';
-
-            instruction.textContent =
-              'أدر رأسك ببطء ناحية يمين الشاشة.';
-
-            progress.textContent =
-              'الخطوة 2 من 5: حركة الرأس يمينًا';
-          }
-        }
-
-        else if (phase === 'right') {
-          if (ratio > baseline + 0.08) {
-            stableFrames++;
-          } else {
-            stableFrames = 0;
-          }
-
-          if (stableFrames >= 4) {
-            phase = 'left';
-            stableFrames = 0;
-
-            instruction.textContent =
-              'ممتاز! الآن أدر رأسك ببطء ناحية يسار الشاشة.';
-
-            progress.textContent =
-              'الخطوة 3 من 5: حركة الرأس يسارًا';
-          }
-        }
-
-        else if (phase === 'left') {
-          if (ratio < baseline - 0.08) {
-            stableFrames++;
-          } else {
-            stableFrames = 0;
-          }
-
-          if (stableFrames >= 4) {
-            phase = 'return';
-            stableFrames = 0;
-
-            instruction.textContent =
-              'أعد رأسك إلى الوضع الطبيعي وانظر مباشرة للكاميرا.';
-
-            progress.textContent =
-              'الخطوة 4 من 5: العودة للوضع الطبيعي';
-          }
-        }
-
-        else if (phase === 'return') {
-          if (Math.abs(ratio - baseline) < 0.035) {
-            stableFrames++;
-          } else {
-            stableFrames = 0;
-          }
-
-          if (stableFrames >= 8) {
-  phase = 'blink';
-  stableFrames = 0;
-
-  blinkCount = 0;
-  blinkClosedFrames = 0;
-  blinkWasClosed = false;
-
-            instruction.textContent =
-              'ممتاز! ارمش بعينيك مرتين أمام الكاميرا.';
-
-            progress.textContent =
-              'الخطوة 5 من 5: الرمش مرتين';
-          }
-        }
-
-        else if (phase === 'blink') {
-          progress.textContent =
-            'الرمش: ' + blinkCount + ' من 2';
-
-          if (blinkCount >= 2) {
-            phase = 'done';
-            faceLivenessCompleted = true;
-
-            instruction.textContent =
-              'اكتمل اختبار حركة الرأس والرمش بنجاح.';
-
-            progress.textContent =
-              'تم اجتياز خطوات الاختبار الخمس ✓';
-
-            result.textContent =
-              'اكتمل الاختبار التفاعلي. لا يُعد إثباتًا نهائيًا لحيوية الوجه.';
-
-            video.srcObject.getTracks().forEach(
-              track => track.stop()
-            );
-
-            video.srcObject = null;
-            video.style.display = 'none';
-            faceAnimationId = null;
-
-            return;
-          }
-        }
-
-        if (phase === 'blink') {
-          result.textContent =
-            'عدد الرمشات: ' + blinkCount + ' من 2';
-        } else {
-          result.textContent =
-            'عدد النقاط: ' + points.length +
-            ' | مركز الوجه X: ' +
-            centerX.toFixed(2) +
-            ' | مركز الوجه Y: ' +
-            centerY.toFixed(2);
-        }
-
-        faceAnimationId = requestAnimationFrame(detectFace);
-
-      } catch (error) {
-        console.error('FACE DETECTION ERROR:', error);
-
-        instruction.textContent =
-          'حدث خطأ أثناء تحليل الحركة.';
-
-        result.textContent = error.message;
-      }
+    if (faces.length !== 1) {
+      throw new Error(
+        faces.length === 0
+          ? 'لم يتم العثور على وجه. قرّب وجهك من الكاميرا.'
+          : 'يجب ظهور وجه واحد فقط أمام الكاميرا.'
+      );
     }
 
-    detectFace();
+    if (video.videoWidth < 200 || video.videoHeight < 200) {
+      throw new Error('جودة الصورة غير كافية.');
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext('2d');
+
+    if (!context) {
+      throw new Error('تعذر تجهيز صورة الوجه.');
+    }
+
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise(resolve => {
+      canvas.toBlob(resolve, 'image/jpeg', 0.9);
+    });
+
+    if (!blob) {
+      throw new Error('تعذر التقاط صورة الوجه.');
+    }
+
+    const photoFile = new File(
+      [blob],
+      `face_${Date.now()}.jpg`,
+      { type: 'image/jpeg' }
+    );
+
+    const transfer = new DataTransfer();
+    transfer.items.add(photoFile);
+    faceInput.files = transfer.files;
+
+    faceLivenessCompleted = true;
+
+    instruction.textContent = 'تم التقاط صورة الوجه بنجاح.';
+    progress.textContent = 'يمكنك الآن إرسال مستندات التوثيق.';
+    result.textContent = 'صورة الوجه جاهزة للمراجعة الإدارية.';
 
   } catch (error) {
-    console.error('FACE LIVENESS ERROR:', error);
+    console.error('FACE PHOTO ERROR:', error);
 
-    instruction.textContent =
-      'تعذر تشغيل فحص الوجه.';
+    faceLivenessCompleted = false;
+    instruction.textContent = 'تعذر التقاط صورة الوجه.';
+    progress.textContent = error.message;
+    result.textContent = '';
 
-    progress.textContent =
-      'حدث خطأ أثناء الفحص.';
+    alert(error.message);
 
-    result.textContent = error.message;
+  } finally {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+    }
 
-    alert('خطأ في فحص الوجه: ' + error.message);
+    if (video) {
+      video.srcObject = null;
+      video.style.display = 'none';
+    }
+
+    if (cameraFrame) {
+      cameraFrame.style.display = 'none';
+    }
   }
 }
 
-
-        faceAnimationId = requestAnimationFrame(detectFace);
-
-      } catch (error) {
-        console.error('FACE DETECTION ERROR:', error);
-
-        instruction.textContent = 'حدث خطأ أثناء تحليل الحركة.';
-        result.textContent = error.message;
-      }
-    }
-
-    detectFace();
-
-  } catch (error) {
-    console.error('FACE LIVENESS ERROR:', error);
-
-    instruction.textContent = 'تعذر تشغيل فحص الوجه.';
-    progress.textContent = 'حدث خطأ أثناء الفحص.';
-    result.textContent = error.message;
-
-    alert('خطأ في فحص الوجه: ' + error.message);
-  }
-}
 
 loadPublicDriverReviews();
 
