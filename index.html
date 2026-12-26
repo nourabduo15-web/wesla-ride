@@ -1584,32 +1584,191 @@ header {
 
 
 
-<!-- لوحة الإدارة -->
-<section id="adminDashboard" class="card"
+
+<!-- لوحة إدارة وِصلة -->
+<section id="adminDashboard" class="card wesla-admin-dashboard"
          style="display:none;text-align:right;">
 
-  <h2 class="section-title">🛡️ لوحة إدارة وِصلة</h2>
-  <p>مرحباً بك في لوحة الإدارة.</p>
-<!-- إشعارات الإدارة -->
-<div class="card admin-notifications-card"
-     style="margin-top:20px;text-align:right;">
+  <style>
+    .wesla-admin-dashboard {
+      background:#f4f7fb;
+      border:0;
+      padding:16px;
+      border-radius:20px;
+      color:#101828;
+    }
 
-  <h3>
-    🔔 إشعارات الإدارة
-    <span id="adminNotificationsCount"
-          style="background:#e03131;color:white;border-radius:50%;padding:3px 9px;font-size:13px;">
-      0
-    </span>
-  </h3>
+    .wesla-admin-header {
+      background:linear-gradient(135deg,#101828,#173b4b);
+      color:white;
+      padding:22px 18px;
+      border-radius:18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:18px;
+    }
 
-  <div id="adminNotificationsList">
-    <p>جارٍ تحميل الإشعارات...</p>
+    .wesla-admin-header h2 {
+      margin:0 0 7px;
+      font-size:21px;
+    }
+
+    .wesla-admin-header p {
+      margin:0;
+      color:#cbd5e1;
+      font-size:13px;
+    }
+
+    .admin-notifications-wrapper {
+      position:relative;
+      flex-shrink:0;
+    }
+
+    .admin-notification-button {
+      width:46px;
+      height:46px;
+      border:1px solid #ffffff40;
+      border-radius:14px;
+      background:#ffffff18;
+      color:white;
+      font-size:21px;
+      cursor:pointer;
+      position:relative;
+    }
+
+    #adminNotificationsCount {
+      position:absolute;
+      top:-6px;
+      right:-6px;
+      min-width:19px;
+      height:19px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:#e03131;
+      color:white;
+      border-radius:20px;
+      font-size:11px;
+      padding:0 5px;
+    }
+
+    #adminNotificationsDropdown {
+      display:none;
+      position:absolute;
+      top:55px;
+      left:0;
+      width:min(330px,85vw);
+      max-height:350px;
+      overflow-y:auto;
+      background:white;
+      color:#101828;
+      border:1px solid #e5e7eb;
+      border-radius:15px;
+      padding:14px;
+      box-shadow:0 12px 35px #10182825;
+      z-index:9999;
+    }
+
+    .wesla-admin-dashboard .admin-statistics-card,
+    .wesla-admin-dashboard .admin-page-card {
+      background:white;
+      border:1px solid #e8edf3;
+      border-radius:16px;
+      padding:15px;
+      margin:12px 0;
+      box-shadow:0 3px 12px #10182808;
+    }
+
+    .wesla-admin-dashboard .admin-statistics-card h3 {
+      color:#101828;
+      font-size:17px;
+      margin:0 0 14px;
+    }
+
+    .wesla-admin-dashboard .admin-page-card {
+      border-right:4px solid #12b886;
+      transition:transform .2s ease;
+    }
+
+    .wesla-admin-dashboard .admin-section-toggle {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      margin:0;
+      padding:3px 0;
+      font-size:15px;
+      color:#253449;
+      cursor:pointer;
+    }
+
+    .wesla-admin-dashboard .admin-section-toggle span:last-child {
+      color:#12a879;
+    }
+
+    .wesla-admin-dashboard .admin-page-card:active {
+      transform:scale(.99);
+    }
+
+    .wesla-admin-dashboard #adminNotificationsList .card {
+      background:#f8fafc;
+      border:1px solid #e8edf3;
+      border-radius:12px;
+      box-shadow:none;
+    }
+
+    @media(max-width:480px) {
+      .wesla-admin-dashboard {
+        padding:11px;
+      }
+
+      .wesla-admin-header {
+        padding:18px 13px;
+      }
+
+      .wesla-admin-header h2 {
+        font-size:18px;
+      }
+
+      .wesla-admin-dashboard .admin-section-toggle {
+        font-size:14px;
+      }
+    }
+  </style>
+
+  <!-- رأس لوحة الإدارة -->
+  <div class="wesla-admin-header">
+    <div>
+      <h2>🛡️ لوحة إدارة وِصلة</h2>
+      <p>إدارة الرحلات والسائقين والعملاء</p>
+    </div>
+
+    <!-- الإشعارات -->
+    <div class="admin-notifications-wrapper">
+      <button type="button"
+              class="admin-notification-button"
+              onclick="toggleAdminNotifications()"
+              aria-label="الإشعارات">
+        🔔
+        <span id="adminNotificationsCount">0</span>
+      </button>
+
+      <div id="adminNotificationsDropdown">
+        <h3 style="margin:0 0 12px;font-size:16px;">
+          إشعارات الإدارة
+        </h3>
+
+        <div id="adminNotificationsList">
+          <p>جارٍ تحميل الإشعارات...</p>
+        </div>
+      </div>
+    </div>
   </div>
 
-</div>
   <!-- إحصائيات الرحلات والأرباح -->
-  <div class="card admin-statistics-card"
-       style="margin-top:20px;text-align:right;">
+  <div class="card admin-statistics-card">
     <h3>📊 إحصائيات الرحلات والأرباح</h3>
 
     <div id="adminRideStatistics">
@@ -1621,115 +1780,129 @@ header {
   <div class="card admin-collapsible admin-page-card">
     <h3 class="admin-section-toggle"
         onclick="openAdminPage('adminRidesHistory')">
-      🚕 سجل رحلات وِصلة
+      <span>🚕 سجل رحلات وِصلة</span>
       <span>←</span>
     </h3>
+
     <div id="adminRidesHistory" style="display:none;">
       <p>جارٍ تحميل سجل الرحلات...</p>
     </div>
   </div>
 
-<!-- طلبات تسجيل السائقين -->
-<div class="card admin-collapsible admin-page-card">
-  <h3 class="admin-section-toggle"
-      onclick="openAdminPage('adminDriverApplications')">
-    🚗 طلبات تسجيل السائقين
-    <span id="adminDriverApplicationsCount"
-          style="background:#e03131;color:white;border-radius:50%;padding:3px 9px;font-size:13px;margin-right:6px;">
-      0
-    </span>
-    <span>←</span>
-  </h3>
+  <!-- طلبات تسجيل السائقين -->
+  <div class="card admin-collapsible admin-page-card">
+    <h3 class="admin-section-toggle"
+        onclick="openAdminPage('adminDriverApplications')">
+      <span>🚗 طلبات تسجيل السائقين</span>
 
-  <div id="adminDriverApplications" style="display:none;">
-    <p>جارٍ تحميل طلبات السائقين...</p>
+      <span style="display:flex;align-items:center;gap:9px;">
+        <span id="adminDriverApplicationsCount"
+              style="background:#e03131;color:white;border-radius:20px;padding:3px 9px;font-size:12px;">
+          0
+        </span>
+        ←
+      </span>
+    </h3>
+
+    <div id="adminDriverApplications" style="display:none;">
+      <p>جارٍ تحميل طلبات السائقين...</p>
+    </div>
   </div>
-</div>
 
-<!-- طلبات توثيق العملاء -->
-<div class="card admin-collapsible admin-page-card">
-  <h3 class="admin-section-toggle"
-      onclick="openAdminPage('adminRiderVerifications')">
-    🪪 طلبات توثيق العملاء
-    <span id="adminRiderVerificationsCount"
-          style="background:#e03131;color:white;border-radius:50%;padding:3px 9px;font-size:13px;margin-right:6px;">
-      0
-    </span>
-    <span>←</span>
-  </h3>
+  <!-- توثيق العملاء -->
+  <div class="card admin-collapsible admin-page-card">
+    <h3 class="admin-section-toggle"
+        onclick="openAdminPage('adminRiderVerifications')">
+      <span>🪪 طلبات توثيق العملاء</span>
 
-  <div id="adminRiderVerifications" style="display:none;">
-    <p>جارٍ تحميل طلبات توثيق العملاء...</p>
+      <span style="display:flex;align-items:center;gap:9px;">
+        <span id="adminRiderVerificationsCount"
+              style="background:#e03131;color:white;border-radius:20px;padding:3px 9px;font-size:12px;">
+          0
+        </span>
+        ←
+      </span>
+    </h3>
+
+    <div id="adminRiderVerifications" style="display:none;">
+      <p>جارٍ تحميل طلبات توثيق العملاء...</p>
+    </div>
   </div>
-</div>
 
-<!-- طلبات توثيق السائقين -->
-<div class="card admin-collapsible admin-page-card">
-  <h3 class="admin-section-toggle"
-      onclick="openAdminPage('adminDriverVerifications')">
-    🪪 طلبات توثيق السائقين
-    <span id="adminDriverVerificationsCount"
-          style="background:#e03131;color:white;border-radius:50%;padding:3px 9px;font-size:13px;margin-right:6px;">
-      0
-    </span>
-    <span>←</span>
-  </h3>
+  <!-- توثيق السائقين -->
+  <div class="card admin-collapsible admin-page-card">
+    <h3 class="admin-section-toggle"
+        onclick="openAdminPage('adminDriverVerifications')">
+      <span>🪪 طلبات توثيق السائقين</span>
 
-  <div id="adminDriverVerifications" style="display:none;">
-    <p>جارٍ تحميل طلبات توثيق السائقين...</p>
+      <span style="display:flex;align-items:center;gap:9px;">
+        <span id="adminDriverVerificationsCount"
+              style="background:#e03131;color:white;border-radius:20px;padding:3px 9px;font-size:12px;">
+          0
+        </span>
+        ←
+      </span>
+    </h3>
+
+    <div id="adminDriverVerifications" style="display:none;">
+      <p>جارٍ تحميل طلبات توثيق السائقين...</p>
+    </div>
   </div>
-</div>
 
-<!-- مديونية السائقين وطلبات السداد -->
-<div class="card admin-collapsible admin-page-card">
-  <h3 class="admin-section-toggle"
-      onclick="openAdminPage('adminDriverDebtSection')">
-    💳 مديونية السائقين وطلبات السداد
-    <span>←</span>
-  </h3>
+  <!-- المديونية وطلبات السداد -->
+  <div class="card admin-collapsible admin-page-card">
+    <h3 class="admin-section-toggle"
+        onclick="openAdminPage('adminDriverDebtSection')">
+      <span>💳 مديونية السائقين وطلبات السداد</span>
+      <span>←</span>
+    </h3>
 
-  <div id="adminDriverDebtSection" style="display:none;">
-    <p>جارٍ تحميل بيانات المديونية وطلبات السداد...</p>
+    <div id="adminDriverDebtSection" style="display:none;">
+      <p>جارٍ تحميل بيانات المديونية وطلبات السداد...</p>
+    </div>
   </div>
-</div>
 
-<!-- إدارة المخالفات والعقوبات -->
-<div class="card admin-collapsible admin-page-card">
-  <h3 class="admin-section-toggle"
-      onclick="openAdminPage('adminEnforcementSection')">
-    ⚖️ إدارة المخالفات والعقوبات
-    <span>←</span>
-  </h3>
-  <div id="adminEnforcementSection" style="display:none;">
-    <p>سيتم تحميل بيانات العقوبات هنا.</p>
-  </div>
-</div>
+  <!-- إدارة المخالفات -->
+  <div class="card admin-collapsible admin-page-card">
+    <h3 class="admin-section-toggle"
+        onclick="openAdminPage('adminEnforcementSection')">
+      <span>⚖️ إدارة المخالفات والعقوبات</span>
+      <span>←</span>
+    </h3>
 
-<!-- سجل العقوبات -->
-<div class="card admin-collapsible admin-page-card">
-  <h3 class="admin-section-toggle"
-      onclick="openAdminPage('adminEnforcementHistory')">
-    📋 سجل العقوبات
-    <span>←</span>
-  </h3>
-  <div id="adminEnforcementHistory" style="display:none;">
-    <p>سيتم تحميل سجل العقوبات هنا.</p>
+    <div id="adminEnforcementSection" style="display:none;">
+      <p>سيتم تحميل بيانات العقوبات هنا.</p>
+    </div>
   </div>
-</div>
 
-<!-- مراجعة الاعتراضات -->
-<div class="card admin-collapsible admin-page-card">
-  <h3 class="admin-section-toggle"
-      onclick="openAdminPage('adminAppealsList')">
-    📨 اعتراضات المستخدمين
-    <span>←</span>
-  </h3>
-  <div id="adminAppealsList" style="display:none;">
-    <p>سيتم تحميل الاعتراضات هنا.</p>
+  <!-- سجل العقوبات -->
+  <div class="card admin-collapsible admin-page-card">
+    <h3 class="admin-section-toggle"
+        onclick="openAdminPage('adminEnforcementHistory')">
+      <span>📋 سجل العقوبات</span>
+      <span>←</span>
+    </h3>
+
+    <div id="adminEnforcementHistory" style="display:none;">
+      <p>سيتم تحميل سجل العقوبات هنا.</p>
+    </div>
   </div>
-</div>
+
+  <!-- الاعتراضات -->
+  <div class="card admin-collapsible admin-page-card">
+    <h3 class="admin-section-toggle"
+        onclick="openAdminPage('adminAppealsList')">
+      <span>📨 اعتراضات المستخدمين</span>
+      <span>←</span>
+    </h3>
+
+    <div id="adminAppealsList" style="display:none;">
+      <p>سيتم تحميل الاعتراضات هنا.</p>
+    </div>
+  </div>
 
 </section>
+
 
 
 
