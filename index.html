@@ -7231,18 +7231,25 @@ return;
     }
 
     // التحقق من أحدث حالة توثيق للسائق
-    const { data: identity, error: identityError } =
-      await supabaseClient
-        .from('identity_verifications')
-        .select('account_type, verification_status, face_verification_status')
-        .eq('user_id', session.user.id)
-        .eq('account_type', 'driver')
-        .maybeSingle();
+const { data: identity, error: identityError } =
+  await supabaseClient
+    .from('identity_verifications')
+    .select(`
+      account_type,
+      verification_status,
+      face_verification_status,
+      face_photo_review_status,
+      created_at
+    `)
+    .eq('user_id', session.user.id)
+    .eq('account_type', 'driver')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
-    if (identityError) {
-      console.error('DRIVER IDENTITY ERROR:', identityError);
-    }
-
+if (identityError) {
+  console.error('DRIVER IDENTITY ERROR:', identityError);
+}
     // لا يُعتبر السائق معتمداً إلا باكتمال اعتماد الهوية والوجه
     const identityVerified =
       !identityError &&
