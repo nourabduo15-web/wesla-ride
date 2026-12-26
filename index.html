@@ -7848,19 +7848,33 @@ if (ratingsError) {
         }
       }
       document.getElementById('driverDebtPending').textContent =
-        'طلبات السداد قيد المراجعة: ' +
-        formatMoney(debt.pending_payments);
+  'طلبات السداد قيد المراجعة: ' +
+  formatMoney(debt.pending_payments);
 
-      const paymentButton =
-        document.getElementById('driverDebtPaymentButton');
+const paymentButton =
+  document.getElementById('driverDebtPaymentButton');
 
-      if (paymentButton) {
-        paymentButton.disabled = Number(debt.current_debt) <= 0;
-        paymentButton.style.opacity =
-          paymentButton.disabled ? '0.5' : '1';
-      }
-    }
-  }
+const pendingMessage =
+  document.getElementById('driverDebtPendingMessage');
+
+const hasPendingPayment =
+  Number(debt.pending_payments) > 0;
+
+if (paymentButton) {
+  paymentButton.style.display =
+    hasPendingPayment ? 'none' : 'block';
+
+  paymentButton.disabled =
+    Number(debt.current_debt) <= 0;
+
+  paymentButton.style.opacity =
+    paymentButton.disabled ? '0.5' : '1';
+}
+
+if (pendingMessage) {
+  pendingMessage.style.display =
+    hasPendingPayment ? 'block' : 'none';
+}
 
   // عرض الرحلات حسب الفلتر المختار
   function filterCompletedRides(filter) {
