@@ -7288,21 +7288,21 @@ return;
 
     } else {
       // الحساب غير مؤهل لاستقبال رحلات
-      if (status) {
-        if (identityError) {
-          status.textContent = 'تعذر التحقق من حالة توثيق الهوية.';
-        } else if (!identity) {
-          status.textContent = 'لم يتم العثور على طلب توثيق الهوية.';
-        } else if (identity.verification_status !== 'approved') {
-          status.textContent = 'طلب توثيق هويتك لم تتم الموافقة عليه بعد.';
-        } else if (identity.face_verification_status !== 'verified') {
-          status.textContent = 'يجب إكمال التحقق من الوجه أولاً.';
-        } else {
-          status.textContent = 'حسابك في انتظار موافقة الإدارة.';
-        }
+if (status) {
+  if (identityError) {
+    status.textContent = 'تعذر التحقق من حالة توثيق الهوية.';
+  } else if (!identity) {
+    status.textContent = 'لم يتم العثور على طلب توثيق الهوية.';
+  } else if (identity.verification_status !== 'approved') {
+    status.textContent = 'طلب توثيق هويتك لم تتم الموافقة عليه بعد.';
+  } else if (identity.face_photo_review_status !== 'approved') {
+    status.textContent = 'يجب اعتماد صورة الوجه من الإدارة أولاً.';
+  } else {
+    status.textContent = 'حسابك في انتظار موافقة الإدارة.';
+  }
 
-        status.style.color = '#e67700';
-      }
+  status.style.color = '#e67700';
+}
 
       if (availabilityStatus) {
         availabilityStatus.textContent =
