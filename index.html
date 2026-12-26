@@ -1850,17 +1850,28 @@ header {
   </div>
 
   <!-- المديونية وطلبات السداد -->
-  <div class="card admin-collapsible admin-page-card">
-    <h3 class="admin-section-toggle"
-        onclick="openAdminPage('adminDriverDebtSection')">
-      <span>💳 مديونية السائقين وطلبات السداد</span>
-      <span>←</span>
-    </h3>
+<div class="card admin-collapsible admin-page-card">
+  <h3 class="admin-section-toggle"
+      onclick="openAdminPage('adminDriverDebtSection')">
 
-    <div id="adminDriverDebtSection" style="display:none;">
-      <p>جارٍ تحميل بيانات المديونية وطلبات السداد...</p>
-    </div>
+    <span>💳 مديونية السائقين وطلبات السداد</span>
+
+    <span style="display:flex;align-items:center;gap:8px;">
+      <span id="adminDebtPaymentsCount"
+            style="background:#e03131;color:white;
+                   border-radius:50%;padding:3px 9px;
+                   font-size:13px;display:none;">
+        0
+      </span>
+      <span>←</span>
+    </span>
+
+  </h3>
+
+  <div id="adminDriverDebtSection" style="display:none;">
+    <p>جارٍ تحميل بيانات المديونية وطلبات السداد...</p>
   </div>
+</div>
 
   <!-- إدارة المخالفات -->
   <div class="card admin-collapsible admin-page-card">
