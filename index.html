@@ -8593,6 +8593,15 @@ async function markAdminNotificationRead(id) {
 
   await loadAdminNotifications();
 }
+
+function toggleAdminNotifications() {
+  const dropdown = document.getElementById('adminNotificationsDropdown');
+
+  if (!dropdown) return;
+
+  dropdown.style.display =
+    dropdown.style.display === 'none' ? 'block' : 'none';
+}
 </script>
 </body>
 </html>
