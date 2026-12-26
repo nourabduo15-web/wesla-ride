@@ -3418,18 +3418,22 @@ const messages = {
   rejected: '❌ لم تتم الموافقة على طلب التوثيق.'
 };
 
-if (
-  data.verification_status === 'approved' &&
-  data.face_photo_review_status !== 'approved'
-) {
+console.log('IDENTITY STATUS:', {
+  id: data.id,
+  verification: data.verification_status,
+  facePhoto: data.face_photo_review_status
+});
+
+if (data.verification_status === 'approved') {
   statusElement.textContent =
-    '⚠️ صورة الوجه لم تحصل على الاعتماد الإداري بعد.';
+    data.face_photo_review_status === 'approved'
+      ? messages.approved
+      : '⚠️ صورة الوجه لم تحصل على الاعتماد الإداري بعد.';
 } else {
   statusElement.textContent =
     messages[data.verification_status] ||
     'حالة التوثيق غير معروفة.';
 }
-
     
 // تحديد اكتمال المستندات من قاعدة البيانات
 const isDriver = data.account_type === 'driver';
