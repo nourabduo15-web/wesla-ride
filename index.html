@@ -5468,14 +5468,69 @@ async function loadAdminRiderVerifications() {
 
 
 
-async function loadAdminDriverVerifications() {
-  const container = document.getElementById(
-    'adminDriverVerifications'
+
+async function reviewAdminFacePhoto(verificationId, decision) {
+  if (!verificationId || !['approved', 'rejected'].includes(decision)) {
+    alert('بيانات مراجعة صورة الوجه غير صحيحة.');
+    return;
+  }
+
+  let notes = null;
+
+  if (decision === 'rejected') {
+    notes = prompt('اكتب سبب رفض صورة الوجه:');
+
+    if (notes === null) return;
+
+    notes = notes.trim();
+
+    if (!notes) {
+      alert('يجب كتابة سبب الرفض.');
+      return;
+    }
+  }
+
+  const label = decision === 'approved'
+    ? 'اعتماد صورة الوجه'
+    : 'رفض صورة الوجه';
+
+  if (!confirm(`هل أنت متأكد من ${label}؟`)) return;
+
+  const { data, error } = await supabaseClient.rpc(
+    'review_identity_face_photo',
+    {
+      p_verification_id: verificationId,
+      p_decision: decision,
+      p_notes: notes
+    }
   );
 
+  if (error) {
+    console.error('FACE PHOTO REVIEW ERROR:', error);
+    alert('تعذرت مراجعة صورة الوجه: ' + error.message);
+    return;
+  }
+
+  if (data !== true) {
+    alert('لم يتم تأكيد تنفيذ المراجعة.');
+    return;
+  }
+
+  alert(
+    decision === 'approved'
+      ? 'تم اعتماد صورة الوجه للمراجعة الإدارية بنجاح.'
+      : 'تم رفض صورة الوجه وتسجيل السبب.'
+  );
+
+  await loadAdminRiderVerifications();
+}
+
+
+async function loadAdminRiderVerifications() {
+  const container = document.getElementById('adminRiderVerifications');
   if (!container) return;
 
-  container.textContent = 'جارٍ تحميل طلبات توثيق السائقين...';
+  container.textContent = 'جارٍ تحميل طلبات توثيق العملاء...';
 
   const { data: verifications, error } = await supabaseClient
     .from('identity_verifications')
@@ -5484,19 +5539,15 @@ async function loadAdminDriverVerifications() {
       user_id,
       verification_status,
       face_verification_status,
-      face_photo_file_path,
+      face_photo_review_status,
+      face_photo_reviewed_at,
+      face_photo_review_notes,
       national_id_front_file_path,
       national_id_back_file_path,
-      driver_license_front_file_path,
-      driver_license_back_file_path,
-      driver_license_expiry_date,
-      vehicle_license_front_file_path,
-      vehicle_license_back_file_path,
-      vehicle_license_expiry_date,
-      vehicle_photo_file_paths,
+      face_photo_file_path,
       created_at
     `)
-    .eq('account_type', 'driver')
+    .eq('account_type', 'rider')
     .in('verification_status', [
       'pending',
       'under_review',
@@ -5505,29 +5556,26 @@ async function loadAdminDriverVerifications() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    console.error('ADMIN DRIVER VERIFICATIONS ERROR:', error);
-    container.textContent = 'تعذر تحميل طلبات توثيق السائقين.';
+    console.error('ADMIN RIDER VERIFICATIONS ERROR:', error);
+    container.textContent = 'تعذر تحميل طلبات توثيق العملاء.';
     return;
   }
 
   if (!verifications || verifications.length === 0) {
-    container.textContent = 'لا توجد طلبات توثيق سائقين حالياً.';
+    container.textContent = 'لا توجد طلبات توثيق عملاء حالياً.';
     return;
   }
 
-  const userIds = [...new Set(
-    verifications.map(item => item.user_id)
-  )];
+  const userIds = [...new Set(verifications.map(item => item.user_id))];
 
-  const { data: profiles, error: profilesError } =
-    await supabaseClient
-      .from('profiles')
-      .select('id, full_name, phone')
-      .in('id', userIds);
+  const { data: profiles, error: profilesError } = await supabaseClient
+    .from('profiles')
+    .select('id, full_name, phone')
+    .in('id', userIds);
 
   if (profilesError) {
-    console.error('ADMIN DRIVER PROFILES ERROR:', profilesError);
-    container.textContent = 'تعذر تحميل بيانات السائقين.';
+    console.error('ADMIN RIDER PROFILES ERROR:', profilesError);
+    container.textContent = 'تعذر تحميل بيانات العملاء.';
     return;
   }
 
@@ -5557,7 +5605,7 @@ async function loadAdminDriverVerifications() {
         .createSignedUrl(path, 600);
 
       if (error || !data?.signedUrl) {
-        console.error('DRIVER SIGNED URL ERROR:', label, error);
+        console.error('RIDER SIGNED URL ERROR:', label, error);
         return `<p>${escapeHTML(label)}: تعذر فتح الملف</p>`;
       }
 
@@ -5590,134 +5638,161 @@ async function loadAdminDriverVerifications() {
         </p>
       `;
     } catch (err) {
-      console.error('DRIVER PRIVATE FILE ERROR:', err);
+      console.error('RIDER PRIVATE FILE ERROR:', err);
       return `<p>${escapeHTML(label)}: تعذر فتح الملف</p>`;
     }
   };
 
-  const cards = await Promise.all(
-    verifications.map(async item => {
-      const profile = profileMap.get(item.user_id) || {};
+  const cards = await Promise.all(verifications.map(async item => {
+    const profile = profileMap.get(item.user_id) || {};
 
-      const documents = await Promise.all([
-        createFileHTML(item.face_photo_file_path, 'صورة الوجه'),
-        createFileHTML(item.national_id_front_file_path, 'الرقم القومي - الأمام'),
-        createFileHTML(item.national_id_back_file_path, 'الرقم القومي - الخلف'),
-        createFileHTML(item.driver_license_front_file_path, 'رخصة القيادة - الأمام'),
-        createFileHTML(item.driver_license_back_file_path, 'رخصة القيادة - الخلف'),
-        createFileHTML(item.vehicle_license_front_file_path, 'رخصة السيارة - الأمام'),
-        createFileHTML(item.vehicle_license_back_file_path, 'رخصة السيارة - الخلف')
-      ]);
+    const documents = await Promise.all([
+      createFileHTML(item.national_id_front_file_path, 'البطاقة الشخصية - الأمام'),
+      createFileHTML(item.national_id_back_file_path, 'البطاقة الشخصية - الخلف'),
+      createFileHTML(item.face_photo_file_path, 'صورة الوجه')
+    ]);
 
-      const vehiclePhotos = Array.isArray(item.vehicle_photo_file_paths)
-        ? await Promise.all(
-            item.vehicle_photo_file_paths.map((path, index) =>
-              createFileHTML(path, `صورة السيارة ${index + 1}`)
-            )
-          )
-        : [];
+    const canReview = [
+      'pending',
+      'under_review',
+      'resubmission_required'
+    ].includes(item.verification_status);
 
-      const canReview = [
-        'pending',
-        'under_review',
-        'resubmission_required'
-      ].includes(item.verification_status);
+    const faceApproved = item.face_photo_review_status === 'approved';
 
-      const reviewButtons = canReview ? `
-        <hr>
-        <h4>إجراءات مراجعة توثيق السائق</h4>
+    const faceReviewButtons = canReview ? `
+      <div style="
+        background:#f0fdf4;
+        border:1px solid #bbf7d0;
+        padding:12px;
+        border-radius:10px;
+        margin:12px 0;
+      ">
+        <h4>مراجعة صورة الوجه</h4>
 
-        <div style="display:grid;gap:8px;">
+        <p>
+          حالة مراجعة الصورة:
+          <strong>${escapeHTML(item.face_photo_review_status || 'pending')}</strong>
+        </p>
 
-          <button
-            type="button"
-            onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','under_review')"
-            style="background:#64748b;color:white;padding:11px;border:0;border-radius:9px;">
-            بدء المراجعة
-          </button>
-
-          <button
-            type="button"
-            onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','approved')"
-            ${item.face_verification_status !== 'verified' ? 'disabled' : ''}
-            style="background:#12b886;color:white;padding:11px;border:0;border-radius:9px;${item.face_verification_status !== 'verified' ? 'opacity:.5;cursor:not-allowed;' : ''}">
-            قبول التوثيق
-          </button>
-
-          <button
-            type="button"
-            onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','resubmission_required')"
-            style="background:#d97706;color:white;padding:11px;border:0;border-radius:9px;">
-            طلب إعادة رفع المستندات
-          </button>
-
-          <button
-            type="button"
-            onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','rejected')"
-            style="background:#e03131;color:white;padding:11px;border:0;border-radius:9px;">
-            رفض الطلب
-          </button>
-
-        </div>
-
-        ${item.face_verification_status !== 'verified'
-          ? `<p style="color:#d97706;font-size:13px;">
-              القبول غير متاح حتى نجاح التحقق الموثوق من الوجه والحيوية.
-            </p>`
+        ${item.face_photo_review_notes
+          ? `<p>ملاحظات المراجعة: ${escapeHTML(item.face_photo_review_notes)}</p>`
           : ''
         }
-      ` : `
-        <p>تمت مراجعة هذا الطلب، ولا توجد إجراءات متاحة حاليًا.</p>
-      `;
 
-      return `
-        <div class="card"
-             style="margin:12px 0;padding:15px;text-align:right;">
+        ${item.face_photo_file_path ? `
+          <div style="display:grid;gap:8px;">
+            <button
+              type="button"
+              onclick="reviewAdminFacePhoto('${escapeHTML(item.id)}','approved')"
+              style="background:#12b886;color:white;padding:11px;border:0;border-radius:9px;">
+              اعتماد صورة الوجه
+            </button>
 
-          <h3>${escapeHTML(profile.full_name || 'اسم غير مسجل')}</h3>
+            <button
+              type="button"
+              onclick="reviewAdminFacePhoto('${escapeHTML(item.id)}','rejected')"
+              style="background:#e03131;color:white;padding:11px;border:0;border-radius:9px;">
+              رفض صورة الوجه
+            </button>
+          </div>
+        ` : `
+          <p style="color:#d97706;">لا توجد صورة وجه لمراجعتها.</p>
+        `}
+      </div>
+    ` : '';
 
-          <p>الهاتف: ${escapeHTML(profile.phone || 'غير مسجل')}</p>
+    const reviewButtons = canReview ? `
+      <hr>
+      <h4>قرار مراجعة التوثيق</h4>
 
-          <p>حالة الطلب:
-            ${escapeHTML(item.verification_status || 'غير محدد')}
-          </p>
+      <div style="display:grid;gap:8px;">
 
-          <p>حالة فحص الوجه:
-            ${escapeHTML(item.face_verification_status || 'لم يبدأ')}
-          </p>
+        <button
+          type="button"
+          onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','under_review')"
+          style="background:#64748b;color:white;padding:11px;border:0;border-radius:9px;">
+          بدء المراجعة
+        </button>
 
-          <p style="color:#d97706;font-size:13px;">
-            تنبيه: اختبار حركة الرأس وحده لا يثبت حيوية الوجه،
-            ولا يُعد اعتمادًا نهائيًا للتحقق من الوجه.
-          </p>
+        <button
+          type="button"
+          onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','approved')"
+          ${!faceApproved ? 'disabled' : ''}
+          style="background:#12b886;color:white;padding:11px;border:0;border-radius:9px;${!faceApproved ? 'opacity:.5;cursor:not-allowed;' : ''}">
+          قبول التوثيق
+        </button>
 
-          <hr>
-          <h4>مستندات الهوية والرخص</h4>
+        <button
+          type="button"
+          onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','resubmission_required')"
+          style="background:#d97706;color:white;padding:11px;border:0;border-radius:9px;">
+          طلب إعادة رفع المستندات
+        </button>
 
-          ${documents.join('')}
+        <button
+          type="button"
+          onclick="reviewAdminIdentityVerification('${escapeHTML(item.id)}','rejected')"
+          style="background:#e03131;color:white;padding:11px;border:0;border-radius:9px;">
+          رفض التوثيق
+        </button>
 
-          <p>انتهاء رخصة القيادة:
-            ${escapeHTML(item.driver_license_expiry_date || 'غير مسجل')}
-          </p>
+      </div>
 
-          <p>انتهاء رخصة السيارة:
-            ${escapeHTML(item.vehicle_license_expiry_date || 'غير مسجل')}
-          </p>
+      ${!faceApproved ? `
+        <p style="color:#d97706;font-size:13px;">
+          يجب اعتماد صورة الوجه إداريًا أولاً قبل قبول التوثيق النهائي.
+        </p>
+      ` : ''}
+    ` : `
+      <p>تمت مراجعة هذا الطلب، ولا توجد إجراءات متاحة حاليًا.</p>
+    `;
 
-          <hr>
-          <h4>صور السيارة</h4>
+    return `
+      <div class="card"
+           style="margin:12px 0;padding:15px;text-align:right;">
 
-          ${vehiclePhotos.length
-            ? vehiclePhotos.join('')
-            : '<p>لا توجد صور سيارة مرفوعة.</p>'
-          }
-
-          ${reviewButtons}
-
+        <div style="
+          background:#e6fcf5;
+          color:#087f5b;
+          padding:12px;
+          border-radius:10px;
+          margin-bottom:12px;
+          border-right:4px solid #12b886;
+          font-weight:bold;
+        ">
+          🔔 تم استلام طلب توثيق جديد من العميل
         </div>
-      `;
-    })
-  );
+
+        <h3>${escapeHTML(profile.full_name || 'اسم غير مسجل')}</h3>
+
+        <p>الهاتف: ${escapeHTML(profile.phone || 'غير مسجل')}</p>
+
+        <p>حالة الطلب:
+          ${escapeHTML(item.verification_status || 'غير محدد')}
+        </p>
+
+        <p>حالة فحص الوجه:
+          ${escapeHTML(item.face_verification_status || 'لم يبدأ')}
+        </p>
+
+        <p style="color:#d97706;font-size:13px;">
+          موافقة الإدارة هنا مراجعة بشرية لصورة الوجه فقط،
+          ولا تثبت حيوية الشخص أو وجوده أمام الكاميرا.
+        </p>
+
+        <hr>
+        <h4>مستندات العميل</h4>
+
+        ${documents.join('')}
+
+        ${faceReviewButtons}
+
+        ${reviewButtons}
+
+      </div>
+    `;
+  }));
 
   container.innerHTML = cards.join('');
 }
