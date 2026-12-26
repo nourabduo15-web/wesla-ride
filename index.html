@@ -2676,25 +2676,16 @@ async function reviewAdminDriverDebtPayment(paymentId, approve) {
 
     if (error) throw error;
 
-    alert('تم ' + action + ' طلب السداد بنجاح.');
+alert('تم ' + action + ' طلب السداد بنجاح.');
 
-    await loadAdminDriverDebtDetails();
+await loadAdminDriverDebtDetails();
+await updateAdminDebtPaymentsCount();
 
-  } catch (error) {
-    console.error('REVIEW DRIVER DEBT PAYMENT ERROR:', error);
-    alert('تعذر تنفيذ العملية: ' + error.message);
-  }
+} catch (error) {
+  console.error('REVIEW DRIVER DEBT PAYMENT ERROR:', error);
+  alert('تعذر تنفيذ العملية: ' + error.message);
 }
-async function loadAlexandriaBoundary() {
-  try {
-    const response = await fetch(
-      'https://raw.githubusercontent.com/nourabduo15-web/wesla-ride/main/data/alexandria_boundary.geojson'
-    );
-
-    if (!response.ok) {
-      throw new Error('تعذر تحميل ملف الحدود');
-    }
-
+}
     const boundaryData = await response.json();
 
     alexandriaBoundaryLayer = L.geoJSON(boundaryData, {
