@@ -2607,7 +2607,18 @@ async function loadAdminDriverDebtDetails() {
         ${driver.payments.length ? driver.payments.map(payment => `
           <div style="background:#f8fafc;padding:12px;border-radius:10px;margin:10px 0;">
             <p>المبلغ: ${Number(payment.payment_amount).toFixed(2)} جنيه</p>
-            <p>الطريقة: ${payment.payment_method || 'غير محددة'}</p>
+            <p>الطريقة: ${
+  ({
+    'InstaPay': 'إنستاباي',
+    'instapay': 'إنستاباي',
+    'إنستاباي': 'إنستاباي',
+    'تحويل بنكي': 'تحويل بنكي',
+    'نقداً': 'نقدًا',
+    'نقدا': 'نقدًا',
+    'Cash': 'نقدًا',
+    'cash': 'نقدًا'
+  })[payment.payment_method] || payment.payment_method || 'غير محددة'
+}</p>
             <p>المرجع: ${payment.payment_reference || 'لا يوجد'}</p>
             <p>ملاحظة: ${payment.payment_note || 'لا توجد'}</p>
             <p>التاريخ: ${new Date(payment.payment_created_at).toLocaleString('ar-EG')}</p>
