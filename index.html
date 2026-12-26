@@ -8613,6 +8613,25 @@ function toggleAdminNotifications() {
   dropdown.style.display =
     dropdown.style.display === 'none' ? 'block' : 'none';
 }
+  // تحديث عداد طلبات سداد مديونية السائقين
+async function updateAdminDebtPaymentsCount() {
+  const badge = document.getElementById('adminDebtPaymentsCount');
+
+  if (!badge) return;
+
+  const { count, error } = await supabaseClient
+    .from('driver_debt_payments')
+    .select('*', { count: 'exact', head: true })
+    .eq('status', 'pending');
+
+  if (error) {
+    console.error('خطأ عداد طلبات السداد:', error);
+    return;
+  }
+
+  badge.textContent = count || 0;
+  badge.style.display = count > 0 ? 'inline-block' : 'none';
+}
 </script>
 </body>
 </html>
