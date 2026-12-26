@@ -7253,10 +7253,9 @@ if (identityError) {
     console.log('WESLA DRIVER IDENTITY:', identity);
     // لا يُعتبر السائق معتمداً إلا باكتمال اعتماد الهوية والوجه
     const identityVerified =
-      !identityError &&
-      identity?.verification_status === 'approved' &&
-      identity?.face_verification_status === 'verified';
-
+  !identityError &&
+  identity?.verification_status === 'approved' &&
+  identity?.face_photo_review_status === 'approved';
     const driverApproved =
       driver.is_approved === true &&
       driver.approval_status === 'approved';
