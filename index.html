@@ -3090,9 +3090,9 @@ if (identityError) {
 if (
   !identityVerification ||
   identityVerification.verification_status !== 'approved' ||
-  identityVerification.face_verification_status !== 'verified'
+  identityVerification.face_photo_review_status !== 'approved'
 ) {
-  alert('يجب إكمال توثيق الهوية والتحقق الموثوق من الوجه قبل طلب رحلة.');
+  alert('يجب اعتماد توثيق الهوية وصورة الوجه من الإدارة قبل طلب رحلة.');
   showAccount();
   return;
 }
