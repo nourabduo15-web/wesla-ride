@@ -3066,12 +3066,20 @@ const {
   error: identityError
 } = await supabaseClient
   .from('identity_verifications')
-  .select('verification_status, face_verification_status, face_photo_review_status')
+  .select('id, verification_status, face_verification_status, face_photo_review_status, created_at')
   .eq('user_id', session.user.id)
   .eq('account_type', 'rider')
   .order('created_at', { ascending: false })
   .limit(1)
   .maybeSingle();
+
+console.log('WESLA IDENTITY RESULT:', identityVerification);
+
+if (identityError) {
+  console.error('IDENTITY CHECK ERROR:', identityError);
+  alert('تعذر التحقق من توثيق هويتك. حاول مرة أخرى.');
+  return;
+}
 
 if (identityError) {
   console.error('IDENTITY CHECK ERROR:', identityError);
