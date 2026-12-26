@@ -3409,6 +3409,7 @@ async function loadIdentityVerificationStatus() {
     }
 
     
+
 const messages = {
   pending: '⏳ تم استلام مستنداتك، وطلبك قيد المراجعة.',
   under_review: '🔎 مستنداتك قيد الفحص والمراجعة.',
@@ -3419,10 +3420,10 @@ const messages = {
 
 if (
   data.verification_status === 'approved' &&
-  data.face_verification_status !== 'verified'
+  data.face_photo_review_status !== 'approved'
 ) {
   statusElement.textContent =
-    '⚠️ طلبك يحتاج إلى استكمال التحقق الموثوق من الوجه، ولا يُعتبر موثقًا حاليًا.';
+    '⚠️ صورة الوجه لم تحصل على الاعتماد الإداري بعد.';
 } else {
   statusElement.textContent =
     messages[data.verification_status] ||
