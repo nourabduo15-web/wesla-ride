@@ -2691,7 +2691,7 @@ await updateAdminDebtPaymentsCount();
   alert('تعذر تنفيذ العملية: ' + error.message);
 }
 }
-    const boundaryData = await response.json();
+        const boundaryData = await response.json();
 
     alexandriaBoundaryLayer = L.geoJSON(boundaryData, {
       style: {
