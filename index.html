@@ -7165,8 +7165,9 @@ adminNotificationsInterval = setInterval(() => {
   const dashboard = document.getElementById('adminDashboard');
 
   if (dashboard && dashboard.style.display !== 'none') {
-    updateAdminRegistrationCounts();
-  }
+  updateAdminRegistrationCounts();
+  loadAdminNotifications();
+}
 }, 30000);
 await loadAdminDriverApplications();
 
