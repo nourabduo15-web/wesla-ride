@@ -3066,7 +3066,7 @@ const {
   error: identityError
 } = await supabaseClient
   .from('identity_verifications')
-  .select('verification_status, face_verification_status')
+  .select('verification_status, face_verification_status, face_photo_review_status')
   .eq('user_id', session.user.id)
   .eq('account_type', 'rider')
   .order('created_at', { ascending: false })
