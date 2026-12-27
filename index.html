@@ -3678,6 +3678,7 @@ ridePreviewData = {
 
 function cancelRidePreview() {
   document.getElementById('ridePreview').style.display = 'none';
+  ridePreviewData = null;
 }
   
 async function requestRide() {
