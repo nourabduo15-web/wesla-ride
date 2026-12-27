@@ -3901,6 +3901,28 @@ const estimatedFare = Math.round(
 console.log('الأجرة التقديرية:', estimatedFare, 'جنيه');
 // 7. تجهيز البيانات
 const rideId = crypto.randomUUID();
+// التأكد من أن بيانات الرحلة لم تتغير بعد المعاينة
+if (!ridePreviewData) {
+  alert('من فضلك احسب تكلفة الرحلة وراجع التفاصيل أولاً.');
+  return;
+}
+
+const previewMatches =
+  ridePreviewData.pickup === pickup &&
+  ridePreviewData.destination === destination &&
+  ridePreviewData.pickupLat === pickupCoordinates.lat &&
+  ridePreviewData.pickupLng === pickupCoordinates.lng &&
+  ridePreviewData.destinationLat === destinationCoordinates.lat &&
+  ridePreviewData.destinationLng === destinationCoordinates.lng &&
+  ridePreviewData.car === selectedCar &&
+  ridePreviewData.fare === estimatedFare;
+
+if (!previewMatches) {
+  alert('تغيرت بيانات الرحلة أو سعرها. من فضلك أعد حساب التكلفة ومراجعة التفاصيل.');
+  document.getElementById('ridePreview').style.display = 'none';
+  ridePreviewData = null;
+  return;
+}    
 const rideData = {
   id: rideId,
   rider_id: session.user.id,
