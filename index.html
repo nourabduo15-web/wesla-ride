@@ -8695,10 +8695,41 @@ async function loadPublicDriverReviews() {
         '⭐ متوسط تقييم الخدمة: ' +
         Number(driver.average_service_rating).toFixed(1) + ' / 5';
 
+            // عنوان آراء الركاب
       const reviewsTitle = document.createElement('h4');
+      reviewsTitle.className = 'wesla-reviews-heading';
       reviewsTitle.textContent = '💬 آراء الركاب';
 
-      card.append(name, rating, count, service, reviewsTitle);
+      // ملخص التقييمات
+      const summary = document.createElement('div');
+      summary.className = 'wesla-reviews-summary';
+
+      const averageBox = document.createElement('div');
+      averageBox.className = 'wesla-review-stat';
+
+      const averageValue = document.createElement('strong');
+      averageValue.textContent =
+        Number(driver.average_rating).toFixed(1) + ' / 5';
+
+      const averageLabel = document.createElement('span');
+      averageLabel.textContent = 'تقييم السائق';
+
+      averageBox.append(averageValue, averageLabel);
+
+      const countBox = document.createElement('div');
+      countBox.className = 'wesla-review-stat';
+
+      const countValue = document.createElement('strong');
+      countValue.textContent = driver.total_ratings;
+
+      const countLabel = document.createElement('span');
+      countLabel.textContent = 'إجمالي التقييمات';
+
+      countBox.append(countValue, countLabel);
+
+      summary.append(averageBox, countBox);
+
+      card.append(name, rating, count, service, summary, reviewsTitle);
 
       // تقييمات الركاب
       (driver.reviews || []).forEach(review => {
@@ -8706,11 +8737,13 @@ async function loadPublicDriverReviews() {
         reviewBox.className = 'wesla-rider-review-card';
 
         const stars = document.createElement('p');
+        stars.className = 'wesla-review-stars';
         stars.textContent =
           '⭐ تقييم السائق: ' + review.driver_rating +
           ' | تقييم الخدمة: ' + review.service_rating;
 
         const comment = document.createElement('p');
+        comment.className = 'wesla-review-comment';
         comment.textContent = review.comment || 'بدون تعليق';
 
         reviewBox.append(stars, comment);
@@ -8727,7 +8760,6 @@ async function loadPublicDriverReviews() {
       'خطأ: ' + (error.message || JSON.stringify(error));
   }
 }
-
 async function openDriverDebtPayment() {
   const button = document.getElementById('driverDebtPaymentButton');
 
