@@ -1621,6 +1621,74 @@ header {
     font-size: 15px;
   }
 }
+ /* ===== WESLA REVIEWS SUMMARY PREMIUM ===== */
+
+.wesla-reviews-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 15px 0 20px;
+}
+
+.wesla-review-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 95px;
+  padding: 12px 8px;
+  background: linear-gradient(145deg, #e8fff4, #f7fffb);
+  border: 1px solid #d4f1e3;
+  border-radius: 17px;
+  text-align: center;
+}
+
+.wesla-review-stat strong {
+  color: #087f5b;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.wesla-review-stat span {
+  color: #667085;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.wesla-reviews-heading {
+  padding-right: 11px;
+  border-right: 4px solid #12b886;
+}
+
+.wesla-review-stars {
+  color: #b77900 !important;
+  font-weight: 900;
+}
+
+.wesla-review-comment {
+  color: #344054 !important;
+  font-size: 14px !important;
+  font-weight: 600;
+}
+
+.wesla-rider-review-card {
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.wesla-rider-review-card:active {
+  transform: scale(.985);
+}
+
+@media(max-width:380px) {
+  .wesla-review-stat {
+    min-height: 85px;
+  }
+
+  .wesla-review-stat strong {
+    font-size: 22px;
+  }
+} 
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
