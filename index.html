@@ -1266,7 +1266,81 @@ header {
   .car strong {
     font-size: 15px;
   }
-} 
+}
+  /* ===== WESLA COMPACT CAR SELECTOR ===== */
+
+.car-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.car {
+  min-width: 0;
+  min-height: 145px;
+  padding: 9px 4px;
+  border-radius: 17px;
+  border: 1.5px solid #e8edf2;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(16,24,40,.04);
+}
+
+.car img {
+  width: 100%;
+  height: 65px;
+  object-fit: contain;
+  margin-bottom: 7px;
+  background: transparent;
+}
+
+.car strong {
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.car small {
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.car.active {
+  border: 2px solid #12b886;
+  background: #eafff5;
+  transform: none;
+}
+
+.car.active::after {
+  width: 19px;
+  height: 19px;
+  top: 5px;
+  left: 5px;
+  font-size: 12px;
+}
+
+@media(max-width:380px) {
+  .car-options {
+    gap: 5px;
+  }
+
+  .car {
+    padding: 7px 2px;
+    min-height: 135px;
+  }
+
+  .car img {
+    height: 58px;
+  }
+
+  .car strong {
+    font-size: 11px;
+  }
+
+  .car small {
+    font-size: 9px;
+  }
+}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
