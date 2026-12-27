@@ -1379,6 +1379,43 @@ header {
   font-weight: 900;
   white-space: nowrap;
 }
+ /* ===== WESLA PRICE ALIGNMENT FIX ===== */
+
+.price {
+  min-height: 82px;
+  box-sizing: border-box;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 17px;
+  gap: 12px;
+}
+
+.price-info {
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+
+.price-info span {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.price-info small {
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+#price {
+  flex: 0 1 auto;
+  max-width: 58%;
+  font-size: 20px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+} 
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
