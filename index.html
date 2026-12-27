@@ -992,54 +992,69 @@ header {
   }
 }
 
-/* ===== WESLA LOCATION CARD - FINAL DESIGN ===== */
-/* ===== WESLA LOCATION CARD - PREMIUM V2 ===== */
+/* ===== WESLA LOCATION CARD - DISTINCT PREMIUM DESIGN ===== */
 
 #riderLocationsCard {
+  position: relative;
+  overflow: hidden;
   direction: rtl;
   text-align: right;
-  background: #fff;
-  border: 1px solid #e8edf2;
-  border-radius: 25px;
-  padding: 21px;
-  box-shadow: 0 10px 30px rgba(16,24,40,.07);
+  background: linear-gradient(180deg, #effaf5 0%, #ffffff 155px) !important;
+  border: 1px solid #d8eee4 !important;
+  border-radius: 28px !important;
+  padding: 23px 20px !important;
+  box-shadow: 0 14px 35px rgba(16,24,40,.09) !important;
 }
 
 #riderLocationsCard .section-title {
-  color: #101828;
-  font-size: 21px;
-  font-weight: 800;
-  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #101828 !important;
+  font-size: 23px !important;
+  font-weight: 900 !important;
+  margin: 0 0 25px !important;
+  padding: 5px 0 15px;
+  border-bottom: 1px solid #e4eee9;
+}
+
+#riderLocationsCard .section-title::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #20c997, #087f5b);
 }
 
 #riderLocationsCard .location-label {
   display: block;
-  color: #344054;
-  font-size: 14px;
-  font-weight: 800;
-  margin: 14px 4px 8px;
+  color: #087f5b !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  margin: 19px 4px 9px !important;
 }
 
 #riderLocationsCard .location-input {
   display: block;
   width: 100%;
-  min-height: 59px;
+  min-height: 62px !important;
   box-sizing: border-box;
-  padding: 14px 17px;
-  border: 1px solid #e4e9ef;
-  border-radius: 17px;
-  background: #f8fafc;
-  color: #101828;
+  padding: 15px 18px !important;
+  border: 1px solid #e1e9e5 !important;
+  border-radius: 18px !important;
+  background: #f8faf9 !important;
+  color: #101828 !important;
   font-family: 'Cairo', sans-serif;
-  font-size: 14px;
-  transition: .2s ease;
+  font-size: 15px !important;
 }
 
 #riderLocationsCard .location-input:focus {
   outline: none;
-  background: #fff;
-  border-color: #12b886;
-  box-shadow: 0 0 0 4px rgba(18,184,134,.10);
+  background: #fff !important;
+  border: 1.5px solid #12b886 !important;
+  box-shadow: 0 0 0 4px rgba(18,184,134,.12) !important;
 }
 
 #riderLocationsCard > button.menu {
@@ -1047,35 +1062,33 @@ header {
   align-items: center;
   justify-content: center;
   width: 100% !important;
-  min-height: 51px;
+  min-height: 55px !important;
   box-sizing: border-box;
   margin: 10px 0 12px !important;
   padding: 12px 15px;
   border: none;
-  border-radius: 16px;
+  border-radius: 17px !important;
   color: #fff !important;
   font-family: 'Cairo', sans-serif;
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1.6;
+  font-size: 15px !important;
+  font-weight: 900 !important;
   cursor: pointer;
-  transition: .2s ease;
-  box-shadow: 0 5px 13px rgba(16,24,40,.09);
+  box-shadow: 0 7px 16px rgba(16,24,40,.10) !important;
 }
 
 #riderLocationsCard > button.menu[onclick*="searchAddress"] {
-  background: linear-gradient(135deg,#12b886,#087f5b) !important;
+  background: linear-gradient(120deg,#20c997,#087f5b) !important;
 }
 
 #riderLocationsCard > button.menu[onclick*="getMyLocation"] {
-  background: #101828 !important;
+  background: linear-gradient(120deg,#1d3048,#101828) !important;
 }
 
 #riderLocationsCard > button.menu[onclick*="startPicking"] {
-  background: #eafaf3 !important;
+  background: #e9f9f1 !important;
   color: #087f5b !important;
-  border: 1px solid #ccefe0;
-  box-shadow: none;
+  border: 1px solid #c8ebda !important;
+  box-shadow: none !important;
 }
 
 #riderLocationsCard > button.menu:active {
@@ -1085,162 +1098,25 @@ header {
 #riderLocationsCard #map {
   display: block;
   width: 100%;
-  height: 270px;
-  margin-top: 16px;
-  border: 1px solid #e5ebf0;
-  border-radius: 20px;
+  height: 280px !important;
+  margin-top: 18px !important;
+  border: 2px solid #e0eee7 !important;
+  border-radius: 22px !important;
   overflow: hidden;
 }
 
 @media(max-width:480px) {
   #riderLocationsCard {
-    padding: 16px;
-    border-radius: 22px;
+    padding: 18px 15px !important;
+    border-radius: 24px !important;
   }
 
   #riderLocationsCard .section-title {
-    font-size: 19px;
-  }
-
-  #riderLocationsCard > button.menu {
-    min-height: 49px;
-    font-size: 13px;
+    font-size: 21px !important;
   }
 
   #riderLocationsCard #map {
-    height: 245px;
-  }
-}
-/* ===== WESLA CARS - PREMIUM DESIGN ===== */
-
-.car-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 13px;
-}
-
-.car {
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 175px;
-  padding: 14px 10px;
-  border: 1.5px solid #e6ebf0;
-  border-radius: 20px;
-  background: #fff;
-  text-align: center;
-  overflow: hidden;
-  transition: .2s ease;
-}
-
-.car img {
-  display: block;
-  width: 100%;
-  height: 105px;
-  margin: 0 auto 10px;
-  object-fit: contain;
-  border-radius: 12px;
-  background: #fff;
-}
-
-.car strong {
-  display: block;
-  color: #101828;
-  font-size: 15px;
-  font-weight: 800;
-  margin-bottom: 5px;
-}
-
-.car small {
-  display: block;
-  color: #667085;
-  font-size: 12px;
-}
-
-.car.active {
-  border: 2px solid #12b886;
-  background: #effbf6;
-  box-shadow: 0 5px 16px rgba(18,184,134,.12);
-}
-
-.car .emoji {
-  font-size: 29px;
-}
-
-.price {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 18px;
-  padding: 16px;
-  border: 1px solid #d8f2e7;
-  border-radius: 17px;
-  background: #effbf6;
-}
-
-.price strong {
-  color: #087f5b;
-  font-size: 22px;
-  font-weight: 800;
-}
-
-@media(max-width:480px) {
-  .car-options {
-    gap: 10px;
-  }
-
-  .car {
-    min-height: 160px;
-    padding: 11px 8px;
-  }
-
-  .car img {
-    height: 90px;
-  }
-}
-/* ===== WESLA PREMIUM HERO ===== */
-
-.welcome {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 220px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 30px 23px !important;
-  margin: 15px 0 22px !important;
-  border: 0 !important;
-  border-radius: 26px !important;
-  background:
-    linear-gradient(90deg, rgba(16,24,40,.65), rgba(16,24,40,.12)),
-    url("https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Qaitbay_Citadel.jpg/1280px-Qaitbay_Citadel.jpg")
-    center 48% / cover no-repeat !important;
-  box-shadow: 0 14px 30px rgba(16,24,40,.16);
-  text-align: right;
-}
-
-.welcome h1 {
-  position: relative;
-  color: #fff !important;
-  font-size: clamp(25px, 6vw, 32px) !important;
-  font-weight: 800;
-  line-height: 1.6;
-  margin-bottom: 7px;
-}
-
-.welcome p {
-  position: relative;
-  color: #fff !important;
-  font-size: 14px !important;
-  font-weight: 600;
-}
-
-@media(max-width:480px) {
-  .welcome {
-    min-height: 195px;
-    padding: 25px 19px !important;
-    border-radius: 23px !important;
+    height: 245px !important;
   }
 }
 </style>
