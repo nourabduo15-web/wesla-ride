@@ -8585,9 +8585,9 @@ async function loadPublicDriverReviews() {
     }
 
     data.forEach(driver => {
+      // بطاقة السائق الرئيسية
       const card = document.createElement('div');
-      card.style.cssText =
-        'border:1px solid #eee;border-radius:12px;padding:15px;margin:12px 0;';
+      card.className = 'wesla-driver-review-card';
 
       const name = document.createElement('h3');
       name.textContent = '🚕 السائق: ' + driver.driver_name;
@@ -8610,10 +8610,10 @@ async function loadPublicDriverReviews() {
 
       card.append(name, rating, count, service, reviewsTitle);
 
+      // تقييمات الركاب
       (driver.reviews || []).forEach(review => {
         const reviewBox = document.createElement('div');
-        reviewBox.style.cssText =
-          'background:#f8f9fa;padding:10px;border-radius:8px;margin:8px 0;';
+        reviewBox.className = 'wesla-rider-review-card';
 
         const stars = document.createElement('p');
         stars.textContent =
@@ -8621,7 +8621,7 @@ async function loadPublicDriverReviews() {
           ' | تقييم الخدمة: ' + review.service_rating;
 
         const comment = document.createElement('p');
-        comment.textContent = review.comment || '';
+        comment.textContent = review.comment || 'بدون تعليق';
 
         reviewBox.append(stars, comment);
         card.appendChild(reviewBox);
@@ -8632,12 +8632,11 @@ async function loadPublicDriverReviews() {
 
   } catch (error) {
     console.error('خطأ تحميل التقييمات العامة:', error);
-   container.textContent =
-  'خطأ: ' + (error.message || JSON.stringify(error));
+
+    container.textContent =
+      'خطأ: ' + (error.message || JSON.stringify(error));
   }
 }
-
-
 
 async function openDriverDebtPayment() {
   const button = document.getElementById('driverDebtPaymentButton');
