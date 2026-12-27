@@ -3657,7 +3657,17 @@ const estimatedFare = Math.round(
 
 document.getElementById('previewPrice').textContent =
   estimatedFare + ' جنيه';
-
+// حفظ بيانات المعاينة للتحقق منها عند التأكيد
+ridePreviewData = {
+  pickup: pickup,
+  destination: destination,
+  pickupLat: pickupCoordinates.lat,
+  pickupLng: pickupCoordinates.lng,
+  destinationLat: destinationCoordinates.lat,
+  destinationLng: destinationCoordinates.lng,
+  car: selectedCar,
+  fare: estimatedFare
+};
     document.getElementById('ridePreview').style.display = 'block';
 
   } catch (error) {
