@@ -3782,12 +3782,6 @@ if (identityError) {
   return;
 }
 
-if (identityError) {
-  console.error('IDENTITY CHECK ERROR:', identityError);
-  alert('تعذر التحقق من توثيق هويتك. حاول مرة أخرى.');
-  return;
-}
-
 if (
   !identityVerification ||
   identityVerification.verification_status !== 'approved' ||
