@@ -1119,6 +1119,39 @@ header {
     height: 245px !important;
   }
 }
+ /* ===== WESLA HERO IMAGE RESTORE ===== */
+
+.welcome {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(16,24,40,.65),
+      rgba(16,24,40,.12)
+    ),
+    url("https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Qaitbay_Citadel.jpg/1280px-Qaitbay_Citadel.jpg")
+    center 48% / cover no-repeat !important;
+
+  border: 0 !important;
+  border-radius: 26px !important;
+  min-height: 220px;
+  box-shadow: 0 14px 30px rgba(16,24,40,.16) !important;
+  text-align: right;
+}
+
+.welcome h1 {
+  color: #fff !important;
+}
+
+.welcome p {
+  color: #fff !important;
+}
+
+@media(max-width:480px) {
+  .welcome {
+    min-height: 195px;
+    border-radius: 23px !important;
+  }
+} 
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
