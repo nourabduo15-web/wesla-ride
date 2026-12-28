@@ -9560,7 +9560,7 @@ async function submitRideExtension(rideId) {
     if (!session?.access_token) {
       throw new Error('انتهت جلسة الدخول. سجل الدخول مرة أخرى.');
     }
-alert('رقم الرحلة المرسل: ' + rideId);
+
     const response = await fetch(
       supabaseUrl + '/functions/v1/smooth-worker',
       {
