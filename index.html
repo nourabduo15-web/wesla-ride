@@ -9582,8 +9582,12 @@ alert('رقم الرحلة المرسل: ' + rideId);
     const result = await response.json();
 
     if (!response.ok || !result.success) {
-      throw new Error(result.error || 'تعذر إرسال طلب التمديد.');
-    }
+  throw new Error(
+    (result.error || 'تعذر إرسال طلب التمديد.') +
+    (result.details ? '\nالتفاصيل: ' + result.details : '') +
+    '\nHTTP Status: ' + response.status
+  );
+}
 
     alert(
       'تم إرسال طلب التمديد للراكب بنجاح.\n\n' +
