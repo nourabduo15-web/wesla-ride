@@ -2495,6 +2495,34 @@ header {
 
   <div id="rideContactDetails" style="margin-top:12px;"></div>
 
+<!-- طلب تمديد الرحلة -->
+<div id="rideExtensionRequestBox"
+     style="display:none;margin-top:15px;padding:15px;background:#f0fdf4;border:1px solid #12b886;border-radius:12px;text-align:right;">
+
+  <h4 style="margin:0 0 10px;color:#087f5b;">
+    🚕 طلب تمديد الرحلة
+  </h4>
+
+  <div id="rideExtensionRequestDetails"></div>
+
+  <div id="rideExtensionRequestActions"
+       style="display:none;gap:10px;margin-top:12px;">
+
+    <button type="button"
+            id="approveRideExtensionBtn"
+            style="flex:1;padding:11px;background:#12b886;color:white;border:0;border-radius:9px;font-weight:bold;">
+      الموافقة
+    </button>
+
+    <button type="button"
+            id="rejectRideExtensionBtn"
+            style="flex:1;padding:11px;background:#dc3545;color:white;border:0;border-radius:9px;font-weight:bold;">
+      الرفض
+    </button>
+
+  </div>
+</div>
+
 <div id="riderCancelRideBox" style="display:none;margin-top:15px;">
   <button
     onclick="cancelMyRide(currentRideId)"
@@ -2504,7 +2532,6 @@ header {
     إلغاء الرحلة
   </button>
 </div>
-
 
 </div>
 
