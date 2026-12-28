@@ -8768,13 +8768,17 @@ function setupAddressSuggestions(type) {
 }
 
 async function searchAddressSuggestions(type, address) {
-  const suggestions = document.getElementById(
-    type === 'pickup' ? 'pickupSuggestions' : 'destinationSuggestions'
-  );
+  const suggestionsIds = {
+    pickup: 'pickupSuggestions',
+    destination: 'destinationSuggestions',
+    extension: 'extensionSuggestions'
+  };
 
-  if (!suggestions) return;
+  const suggestions = document.getElementById(suggestionsIds[type]);
+  const input = document.getElementById(type);
 
-  // احترام الفاصل بين طلبات البحث
+  if (!suggestions || !input) return;
+
   const wait = Math.max(
     0,
     1100 - (Date.now() - lastSuggestionRequestTime)
@@ -8784,7 +8788,7 @@ async function searchAddressSuggestions(type, address) {
     await new Promise(resolve => setTimeout(resolve, wait));
   }
 
-  if (document.getElementById(type).value.trim() !== address) return;
+  if (input.value.trim() !== address) return;
 
   if (suggestionRequestController) {
     suggestionRequestController.abort();
@@ -8806,8 +8810,7 @@ async function searchAddressSuggestions(type, address) {
     const results = await response.json();
 
     if (requestNumber !== suggestionRequestNumber) return;
-
-    if (document.getElementById(type).value.trim() !== address) return;
+    if (input.value.trim() !== address) return;
 
     const validResults = results.filter(result =>
       isInsideAlexandria(Number(result.lat), Number(result.lon))
@@ -8822,20 +8825,17 @@ async function searchAddressSuggestions(type, address) {
       item.textContent = result.display_name;
 
       item.addEventListener('pointerdown', function(event) {
-  event.preventDefault();
-  event.stopPropagation();
+        event.preventDefault();
+        event.stopPropagation();
 
-  selectAddressSuggestion(type, result);
-});
+        selectAddressSuggestion(type, result);
+      });
 
       suggestions.appendChild(item);
     });
 
-    if (validResults.length > 0) {
-      suggestions.style.display = 'block';
-    } else {
-      suggestions.style.display = 'none';
-    }
+    suggestions.style.display =
+      validResults.length > 0 ? 'block' : 'none';
 
   } catch (error) {
     if (error.name !== 'AbortError') {
