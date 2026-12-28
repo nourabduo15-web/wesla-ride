@@ -8738,18 +8738,21 @@ let lastSuggestionRequestTime = 0;
 
 function setupAddressSuggestions(type) {
   const input = document.getElementById(type);
-  const suggestions = document.getElementById(
-    type === 'pickup' ? 'pickupSuggestions' : 'destinationSuggestions'
-  );
+
+  const suggestionsId = {
+    pickup: 'pickupSuggestions',
+    destination: 'destinationSuggestions',
+    extension: 'extensionSuggestions'
+  };
+
+  const suggestions = document.getElementById(suggestionsId[type]);
 
   if (!input || !suggestions) return;
 
+  let suggestionTimer = null;
+
   input.addEventListener('input', function () {
-    clearTimeout(
-      type === 'pickup'
-        ? pickupSuggestionTimer
-        : destinationSuggestionTimer
-    );
+    clearTimeout(suggestionTimer);
 
     const address = input.value.trim();
 
@@ -8758,15 +8761,9 @@ function setupAddressSuggestions(type) {
 
     if (address.length < 3) return;
 
-    const timer = setTimeout(() => {
+    suggestionTimer = setTimeout(() => {
       searchAddressSuggestions(type, address);
     }, 1000);
-
-    if (type === 'pickup') {
-      pickupSuggestionTimer = timer;
-    } else {
-      destinationSuggestionTimer = timer;
-    }
   });
 }
 
