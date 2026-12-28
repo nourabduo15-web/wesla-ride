@@ -3666,14 +3666,17 @@ ridePreviewData = {
   destinationLat: destinationCoordinates.lat,
   destinationLng: destinationCoordinates.lng,
   car: selectedCar,
-  fare: estimatedFare
+  fare: estimatedFare,
+  distanceKm: routeInfo.distanceKm,
+  durationMinutes: routeInfo.durationMinutes
 };
-    document.getElementById('ridePreview').style.display = 'block';
 
-  } catch (error) {
-    console.error('PREVIEW RIDE ERROR:', error);
-    alert('تعذر حساب تكلفة الرحلة. حاول مرة أخرى.');
-  }
+document.getElementById('ridePreview').style.display = 'block';
+
+} catch (error) {
+  console.error('PREVIEW RIDE ERROR:', error);
+  alert('تعذر حساب تكلفة الرحلة. حاول مرة أخرى.');
+}
 }
 
 function cancelRidePreview() {
