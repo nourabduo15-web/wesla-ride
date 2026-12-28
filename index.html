@@ -1987,16 +1987,19 @@ header {
    padding:12px;border-radius:10px;font-size:14px;
    font-weight:bold;margin-top:12px;">
   لديك طلب سداد قيد المراجعة، انتظر قرار الإدارة.
+
 </p>
-  <button
-    id="driverDebtPaymentButton"
-    class="main-btn"
-    onclick="openDriverDebtPayment()"
-    style="width:100%;margin-top:12px;">
-    تقديم طلب سداد
-  </button>
-  <div id="weslaPaymentMethods"
-     style="margin-top:20px;padding:15px;background:#f7fafc;border:1px solid #e5eaf0;border-radius:14px;">
+
+<button
+  id="driverDebtPaymentButton"
+  class="main-btn"
+  onclick="openDriverDebtPayment()"
+  style="width:100%;margin-top:12px;">
+  تقديم طلب سداد
+</button>
+
+<div id="weslaPaymentMethods"
+  style="margin-top:20px;padding:15px;background:#f7fafc;border:1px solid #e5eaf0;border-radius:14px;">
 
   <h3 style="color:#101828;margin:0 0 12px;">
     💳 طرق تحويل مديونية وِصلة
@@ -2010,8 +2013,15 @@ header {
     <strong>InstaPay</strong>
     <p>عبده نور الدين عبده</p>
     <p dir="ltr">nourabduo@instapay</p>
+
+    <button type="button" class="main-btn"
+      onclick="navigator.clipboard.writeText('nourabduo@instapay').then(()=>alert('تم نسخ عنوان InstaPay')).catch(()=>alert('تعذر النسخ، انسخ العنوان يدويًا'))">
+      نسخ عنوان InstaPay
+    </button>
+
     <a href="https://ipn.eg/S/nourabduo/instapay/35oIXJ"
-       target="_blank" rel="noopener">
+       target="_blank" rel="noopener"
+       style="display:block;margin-top:10px;color:#12b886;">
       فتح رابط التحويل
     </a>
   </div>
@@ -2020,16 +2030,27 @@ header {
     <strong>محفظة 012</strong>
     <p>عبده نور الدين عبده</p>
     <p dir="ltr">01224298820</p>
+
+    <button type="button" class="main-btn"
+      onclick="navigator.clipboard.writeText('01224298820').then(()=>alert('تم نسخ رقم المحفظة')).catch(()=>alert('تعذر النسخ، انسخ الرقم يدويًا'))">
+      نسخ رقم المحفظة
+    </button>
   </div>
 
   <div style="padding:13px;background:white;border-radius:10px;">
     <strong>محفظة 010</strong>
     <p>عبده نور الدين عبده</p>
     <p dir="ltr">01069362330</p>
+
+    <button type="button" class="main-btn"
+      onclick="navigator.clipboard.writeText('01069362330').then(()=>alert('تم نسخ رقم المحفظة')).catch(()=>alert('تعذر النسخ، انسخ الرقم يدويًا'))">
+      نسخ رقم المحفظة
+    </button>
   </div>
 
 </div>
 </div>
+
 
   <hr style="margin:25px 0;border:0;border-top:1px solid #ddd;">
 
