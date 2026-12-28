@@ -3919,14 +3919,17 @@ const previewMatches =
   ridePreviewData.destinationLat === destinationCoordinates.lat &&
   ridePreviewData.destinationLng === destinationCoordinates.lng &&
   ridePreviewData.car === selectedCar &&
-  ridePreviewData.fare === estimatedFare;
+  ridePreviewData.fare === estimatedFare &&
+  ridePreviewData.distanceKm === routeInfo.distanceKm &&
+  ridePreviewData.durationMinutes === routeInfo.durationMinutes;
 
 if (!previewMatches) {
   alert('تغيرت بيانات الرحلة أو سعرها. من فضلك أعد حساب التكلفة ومراجعة التفاصيل.');
   document.getElementById('ridePreview').style.display = 'none';
   ridePreviewData = null;
   return;
-}    
+}
+
 const rideData = {
   id: rideId,
   rider_id: session.user.id,
@@ -3940,7 +3943,6 @@ const rideData = {
   car_type: selectedCar,
   status: 'requested'
 };
-
     
     
     // 8. إنشاء الرحلة مرة واحدة فقط
