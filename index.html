@@ -3940,6 +3940,8 @@ const rideData = {
   destination_lat: destinationCoordinates.lat,
   destination_lng: destinationCoordinates.lng,
   estimated_fare: estimatedFare,
+  original_distance_km: routeInfo.distanceKm,
+  original_duration_minutes: Math.round(routeInfo.durationMinutes),
   car_type: selectedCar,
   status: 'requested'
 };
