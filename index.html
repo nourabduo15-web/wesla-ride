@@ -4109,7 +4109,106 @@ if (cancelBox) {
         `;
       }
     }
+    // عرض طلب تمديد الرحلة للراكب
+    const extensionBox =
+      document.getElementById('rideExtensionRequestBox');
 
+    const extensionDetails =
+      document.getElementById('rideExtensionRequestDetails');
+
+    const extensionActions =
+      document.getElementById('rideExtensionRequestActions');
+
+    const approveBtn =
+      document.getElementById('approveRideExtensionBtn');
+
+    const rejectBtn =
+      document.getElementById('rejectRideExtensionBtn');
+
+    if (extensionBox) {
+      extensionBox.style.display =
+        data.status === 'in_progress' ? 'block' : 'none';
+    }
+
+    if (data.status === 'in_progress') {
+
+      const { data: extensionData, error: extensionError } =
+        await supabaseClient.rpc('get_pending_ride_extension', {
+          p_ride_id: rideId
+        });
+
+      if (extensionError) throw extensionError;
+
+      const extension = extensionData?.[0];
+
+      if (extension) {
+
+        extensionBox.style.display = 'block';
+        extensionActions.style.display = 'flex';
+
+        extensionDetails.textContent =
+          `الوجهة الجديدة: ${extension.destination_address}
+المسافة الإضافية: ${Number(extension.extra_distance_km).toFixed(2)} كم
+المدة الإضافية: ${extension.extra_duration_minutes} دقيقة
+السعر الإضافي: ${extension.extra_fare} جنيه`;
+
+        approveBtn.onclick = async () => {
+          if (!confirm('هل توافق على تمديد الرحلة والسعر الإضافي؟')) return;
+
+          approveBtn.disabled = true;
+          rejectBtn.disabled = true;
+
+          try {
+            const { error } = await supabaseClient.rpc(
+              'approve_ride_extension',
+              { p_extension_id: extension.extension_id }
+            );
+
+            if (error) throw error;
+
+            alert('تمت الموافقة على تمديد الرحلة بنجاح.');
+            await loadRideTracking();
+
+          } catch (error) {
+            alert('تعذرت الموافقة: ' + error.message);
+          } finally {
+            approveBtn.disabled = false;
+            rejectBtn.disabled = false;
+          }
+        };
+
+        rejectBtn.onclick = async () => {
+          if (!confirm('هل تريد رفض طلب تمديد الرحلة؟')) return;
+
+          approveBtn.disabled = true;
+          rejectBtn.disabled = true;
+
+          try {
+            const { error } = await supabaseClient.rpc(
+              'reject_ride_extension',
+              { p_extension_id: extension.extension_id }
+            );
+
+            if (error) throw error;
+
+            alert('تم رفض طلب التمديد.');
+            await loadRideTracking();
+
+          } catch (error) {
+            alert('تعذر رفض الطلب: ' + error.message);
+          } finally {
+            approveBtn.disabled = false;
+            rejectBtn.disabled = false;
+          }
+        };
+
+      } else if (extensionBox) {
+
+        extensionBox.style.display = 'none';
+        extensionActions.style.display = 'none';
+
+      }
+    }
     if (['completed', 'cancelled'].includes(data.status)) {
       if (rideTrackingInterval) {
         clearInterval(rideTrackingInterval);
