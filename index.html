@@ -1998,58 +1998,60 @@ header {
   تقديم طلب سداد
 </button>
 
+
 <div id="weslaPaymentMethods"
-  style="margin-top:20px;padding:15px;background:#f7fafc;border:1px solid #e5eaf0;border-radius:14px;">
+  style="margin-top:14px;padding:13px;background:#f8fafc;border:1px solid #e5eaf0;border-radius:14px;">
 
-  <h3 style="color:#101828;margin:0 0 12px;">
-    💳 طرق تحويل مديونية وِصلة
+  <h3 style="color:#101828;font-size:16px;margin:0 0 5px;">
+    💳 طرق سداد مديونية وِصلة
   </h3>
-
-  <p style="font-size:13px;color:#667085;">
-    تأكد من اسم المستلم قبل التحويل.
+  <p style="font-size:12px;color:#667085;margin:0 0 12px;">
+    المستلم: عبده نور الدين عبده
   </p>
 
-  <div style="padding:13px;background:white;border-radius:10px;margin-bottom:10px;">
-    <strong>InstaPay</strong>
-    <p>عبده نور الدين عبده</p>
-    <p dir="ltr">nourabduo@instapay</p>
-
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;background:white;border:1px solid #e5eaf0;border-radius:10px;margin-bottom:8px;">
+    <div>
+      <strong style="font-size:13px;">InstaPay</strong>
+      <div dir="ltr" style="font-size:13px;color:#475467;margin-top:4px;">nourabduo@instapay</div>
+      <a href="https://ipn.eg/S/nourabduo/instapay/35oIXJ"
+        target="_blank" rel="noopener"
+        style="display:inline-block;margin-top:5px;font-size:12px;color:#12b886;">
+        فتح رابط التحويل
+      </a>
+    </div>
     <button type="button" class="main-btn"
-      onclick="navigator.clipboard.writeText('nourabduo@instapay').then(()=>alert('تم نسخ عنوان InstaPay')).catch(()=>alert('تعذر النسخ، انسخ العنوان يدويًا'))">
-      نسخ عنوان InstaPay
-    </button>
-
-    <a href="https://ipn.eg/S/nourabduo/instapay/35oIXJ"
-       target="_blank" rel="noopener"
-       style="display:block;margin-top:10px;color:#12b886;">
-      فتح رابط التحويل
-    </a>
-  </div>
-
-  <div style="padding:13px;background:white;border-radius:10px;margin-bottom:10px;">
-    <strong>محفظة 012</strong>
-    <p>عبده نور الدين عبده</p>
-    <p dir="ltr">01224298820</p>
-
-    <button type="button" class="main-btn"
-      onclick="navigator.clipboard.writeText('01224298820').then(()=>alert('تم نسخ رقم المحفظة')).catch(()=>alert('تعذر النسخ، انسخ الرقم يدويًا'))">
-      نسخ رقم المحفظة
+      style="padding:8px 12px;font-size:12px;"
+      onclick="navigator.clipboard.writeText('nourabduo@instapay').then(()=>alert('تم النسخ')).catch(()=>alert('انسخ العنوان يدويًا'))">
+      نسخ
     </button>
   </div>
 
-  <div style="padding:13px;background:white;border-radius:10px;">
-    <strong>محفظة 010</strong>
-    <p>عبده نور الدين عبده</p>
-    <p dir="ltr">01069362330</p>
-
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;background:white;border:1px solid #e5eaf0;border-radius:10px;margin-bottom:8px;">
+    <div>
+      <strong style="font-size:13px;">محفظة 012</strong>
+      <div dir="ltr" style="font-size:13px;color:#475467;margin-top:4px;">01224298820</div>
+    </div>
     <button type="button" class="main-btn"
-      onclick="navigator.clipboard.writeText('01069362330').then(()=>alert('تم نسخ رقم المحفظة')).catch(()=>alert('تعذر النسخ، انسخ الرقم يدويًا'))">
-      نسخ رقم المحفظة
+      style="padding:8px 12px;font-size:12px;"
+      onclick="navigator.clipboard.writeText('01224298820').then(()=>alert('تم النسخ')).catch(()=>alert('انسخ الرقم يدويًا'))">
+      نسخ
+    </button>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;background:white;border:1px solid #e5eaf0;border-radius:10px;">
+    <div>
+      <strong style="font-size:13px;">محفظة 010</strong>
+      <div dir="ltr" style="font-size:13px;color:#475467;margin-top:4px;">01069362330</div>
+    </div>
+    <button type="button" class="main-btn"
+      style="padding:8px 12px;font-size:12px;"
+      onclick="navigator.clipboard.writeText('01069362330').then(()=>alert('تم النسخ')).catch(()=>alert('انسخ الرقم يدويًا'))">
+      نسخ
     </button>
   </div>
 
 </div>
-</div>
+
 
 
   <hr style="margin:25px 0;border:0;border-top:1px solid #ddd;">
