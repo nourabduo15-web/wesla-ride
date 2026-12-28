@@ -9679,6 +9679,16 @@ async function submitRideExtension(rideId) {
   }
 }
 
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .catch(error => {
+        console.error('WESLA Service Worker:', error);
+      });
+  });
+}
 </script>
 </body>
-</html>
+
