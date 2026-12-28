@@ -8398,11 +8398,19 @@ ${ride.status === 'in_progress' ? `
 
     <label>الوجهة الإضافية:</label>
 
-    <input id="extensionDestination"
-           type="text"
-           placeholder="اكتب الوجهة الجديدة"
-           style="width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;">
+<input
+  id="extension"
+  type="text"
+  placeholder="ابحث عن الوجهة الجديدة"
+  autocomplete="off"
+  style="width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;"
+>
 
+<div
+  id="extensionSuggestions"
+  class="location-suggestions"
+  style="display:none;"
+></div>
     <button class="main-btn"
             onclick="submitRideExtension('${ride.id}')">
       إرسال طلب التمديد
