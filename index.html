@@ -9455,12 +9455,13 @@ function openRideExtensionForm(rideId) {
 
         try {
           const params = new URLSearchParams({
-            q: query,
-            format: 'jsonv2',
-            countrycodes: 'eg',
-            limit: '5',
-            addressdetails: '1'
-          });
+  q: query + ', الإسكندرية، مصر',
+  format: 'jsonv2',
+  countrycodes: 'eg',
+  limit: '5',
+  addressdetails: '1',
+  'accept-language': 'ar'
+});
 
           const response = await fetch(
             'https://nominatim.openstreetmap.org/search?' + params
