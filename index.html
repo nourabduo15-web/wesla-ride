@@ -9404,6 +9404,216 @@ async function updateAdminDebtPaymentsCount() {
   badge.textContent = count || 0;
   badge.style.display = count > 0 ? 'inline-block' : 'none';
 }
+  
+// ========================================
+// WESLA - طلب تمديد الرحلة للسائق
+// ========================================
+
+window.activeExtensionRideId = null;
+window.selectedExtensionDestination = null;
+
+function openRideExtensionForm(rideId) {
+  const form = document.getElementById('rideExtensionForm');
+
+  if (!form) {
+    alert('تعذر العثور على نموذج تمديد الرحلة.');
+    return;
+  }
+
+  window.activeExtensionRideId = rideId;
+  window.selectedExtensionDestination = null;
+
+  form.style.display = 'block';
+
+  const input = document.getElementById('extension');
+  const suggestions = document.getElementById('extensionSuggestions');
+
+  if (!input || !suggestions) return;
+
+  input.value = '';
+  suggestions.innerHTML = '';
+  suggestions.style.display = 'none';
+
+  // ربط البحث مرة واحدة فقط
+  if (input.dataset.extensionSearchReady !== 'true') {
+
+    input.dataset.extensionSearchReady = 'true';
+
+    input.addEventListener('input', () => {
+      window.selectedExtensionDestination = null;
+
+      clearTimeout(window.extensionSearchTimer);
+
+      const query = input.value.trim();
+
+      if (query.length < 3) {
+        suggestions.style.display = 'none';
+        return;
+      }
+
+      window.extensionSearchTimer = setTimeout(async () => {
+
+        try {
+          const params = new URLSearchParams({
+            q: query,
+            format: 'jsonv2',
+            countrycodes: 'eg',
+            limit: '5',
+            addressdetails: '1'
+          });
+
+          const response = await fetch(
+            'https://nominatim.openstreetmap.org/search?' + params
+          );
+
+          if (!response.ok) throw new Error('تعذر البحث عن الوجهة.');
+
+          const places = await response.json();
+
+          suggestions.innerHTML = '';
+
+          if (!places.length) {
+            suggestions.textContent = 'لم يتم العثور على أماكن.';
+            suggestions.style.display = 'block';
+            return;
+          }
+
+          places.forEach(place => {
+
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.textContent = place.display_name;
+
+            button.style.cssText =
+              'display:block;width:100%;padding:12px;text-align:right;' +
+              'background:white;border:0;border-bottom:1px solid #eee;' +
+              'cursor:pointer;';
+
+            button.onclick = () => {
+
+              input.value = place.display_name;
+
+              window.selectedExtensionDestination = {
+                address: place.display_name,
+                lat: Number(place.lat),
+                lng: Number(place.lon)
+              };
+
+              suggestions.style.display = 'none';
+            };
+
+            suggestions.appendChild(button);
+          });
+
+          suggestions.style.display = 'block';
+
+        } catch (error) {
+          console.error('EXTENSION SEARCH ERROR:', error);
+          suggestions.textContent = 'تعذر البحث. حاول مرة أخرى.';
+          suggestions.style.display = 'block';
+        }
+
+      }, 600);
+    });
+  }
+
+  input.focus();
+}
+
+
+// إرسال طلب تمديد الرحلة
+async function submitRideExtension(rideId) {
+
+  if (rideId !== window.activeExtensionRideId) {
+    alert('رقم الرحلة غير مطابق.');
+    return;
+  }
+
+  const destination = window.selectedExtensionDestination;
+
+  if (!destination) {
+    alert('ابحث عن الوجهة الجديدة واخترها من الاقتراحات أولاً.');
+    return;
+  }
+
+  const form = document.getElementById('rideExtensionForm');
+  const submitBtn = form?.querySelector(
+    'button[onclick*="submitRideExtension"]'
+  );
+
+  try {
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جارٍ إرسال الطلب...';
+    }
+
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const session = sessionData?.session;
+
+    if (!session?.access_token) {
+      throw new Error('انتهت جلسة الدخول. سجل الدخول مرة أخرى.');
+    }
+
+    const response = await fetch(
+      supabaseUrl + '/functions/v1/smooth-worker',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': supabaseKey,
+          'Authorization': 'Bearer ' + session.access_token
+        },
+        body: JSON.stringify({
+          ride_id: rideId,
+          destination_address: destination.address,
+          destination_lat: destination.lat,
+          destination_lng: destination.lng
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || 'تعذر إرسال طلب التمديد.');
+    }
+
+    alert(
+      'تم إرسال طلب التمديد للراكب بنجاح.\n\n' +
+      'المسافة الإضافية: ' +
+      Number(result.extra_distance_km).toFixed(2) + ' كم\n' +
+      'المدة الإضافية: ' +
+      result.extra_duration_minutes + ' دقيقة\n' +
+      'السعر الإضافي: ' +
+      result.extra_fare + ' جنيه'
+    );
+
+    form.style.display = 'none';
+
+    window.selectedExtensionDestination = null;
+    window.activeExtensionRideId = null;
+
+  } catch (error) {
+
+    console.error('SUBMIT EXTENSION ERROR:', error);
+
+    alert(error.message || 'حدث خطأ أثناء إرسال طلب التمديد.');
+
+  } finally {
+
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'إرسال طلب التمديد';
+    }
+  }
+}
+
 </script>
 </body>
 </html>
