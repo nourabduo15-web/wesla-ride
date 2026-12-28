@@ -8849,11 +8849,29 @@ async function searchAddressSuggestions(type, address) {
 }
 
 function selectAddressSuggestion(type, result) {
-  const inputId = type === 'pickup' ? 'pickup' : 'destination';
+function selectAddressSuggestion(type, result) {
+  const inputIds = {
+    pickup: 'pickup',
+    destination: 'destination',
+    extension: 'extension'
+  };
 
-  const suggestions = document.getElementById(
-    type === 'pickup' ? 'pickupSuggestions' : 'destinationSuggestions'
-  );
+  const suggestionsIds = {
+    pickup: 'pickupSuggestions',
+    destination: 'destinationSuggestions',
+    extension: 'extensionSuggestions'
+  };
+
+  const titles = {
+    pickup: 'موقع الانطلاق',
+    destination: 'الوجهة',
+    extension: 'الوجهة الإضافية'
+  };
+
+  const input = document.getElementById(inputIds[type]);
+  const suggestions = document.getElementById(suggestionsIds[type]);
+
+  if (!input || !suggestions || !titles[type]) return;
 
   const lat = Number(result.lat);
   const lng = Number(result.lon);
@@ -8863,12 +8881,10 @@ function selectAddressSuggestion(type, result) {
     return;
   }
 
-  const title = type === 'pickup' ? 'موقع الانطلاق' : 'الوجهة';
-
   const marker = L.marker([lat, lng])
     .addTo(map)
     .bindTooltip(
-      '<strong>' + title + '</strong><br>' + result.display_name,
+      '<strong>' + titles[type] + '</strong><br>' + result.display_name,
       {
         permanent: true,
         direction: 'top',
@@ -8876,48 +8892,37 @@ function selectAddressSuggestion(type, result) {
         className: 'wesla-map-label'
       }
     )
-    .bindPopup('<strong>' + title + '</strong><br>' + result.display_name);
+    .bindPopup('<strong>' + titles[type] + '</strong><br>' + result.display_name);
 
   if (type === 'pickup') {
     if (pickupMarker) map.removeLayer(pickupMarker);
 
     pickupMarker = marker;
     pickupCoordinates = { lat, lng };
-  } else {
+
+  } else if (type === 'destination') {
     if (destinationMarker) map.removeLayer(destinationMarker);
 
     destinationMarker = marker;
     destinationCoordinates = { lat, lng };
+
+  } else if (type === 'extension') {
+    if (extensionMarker) map.removeLayer(extensionMarker);
+
+    extensionMarker = marker;
+    extensionCoordinates = { lat, lng };
   }
 
   map.setView([lat, lng], 16);
   marker.openPopup();
 
-  document.getElementById(inputId).value = result.display_name;
+  input.value = result.display_name;
 
   suggestions.innerHTML = '';
   suggestions.style.display = 'none';
 
   pickingLocation = null;
 }
-
-// تشغيل الاقتراحات للخانتين
-setupAddressSuggestions('pickup');
-setupAddressSuggestions('destination');
-// تشغيل تحديث الواجهة
-try {
-  const result = refreshUserInterface();
-
-  Promise.resolve(result).catch(error => {
-    console.error('خطأ في تحديث الواجهة:', error);
-    document.getElementById('welcomeScreen').style.display = 'block';
-    alert('خطأ في تحديث الواجهة: ' + error.message);
-  });
-
-} catch (error) {
-  console.error('خطأ في تحديث الواجهة:', error);
-  document.getElementById('welcomeScreen').style.display = 'block';
-  alert('خطأ في تحديث الواجهة: ' + error.message);
 } 
  // تحميل تقييمات وِصلة العامة
 async function loadPublicDriverReviews() {
