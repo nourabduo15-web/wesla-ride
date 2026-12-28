@@ -8383,9 +8383,37 @@ ${ride.status === 'arrived' ? `
 
 ${ride.status === 'in_progress' ? `
   <button class="main-btn"
+    onclick="openRideExtensionForm('${ride.id}')"
+    style="background:#12b886;margin-bottom:10px;">
+    📍 طلب تمديد الرحلة
+  </button>
+
+  <button class="main-btn"
     onclick="changeDriverRideStatus('${ride.id}', 'completed')">
     إنهاء الرحلة
   </button>
+
+  <div id="rideExtensionForm"
+       style="display:none;margin:12px 0;padding:15px;background:#f0fdf4;border-radius:12px;">
+
+    <label>الوجهة الإضافية:</label>
+
+    <input id="extensionDestination"
+           type="text"
+           placeholder="اكتب الوجهة الجديدة"
+           style="width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px;">
+
+    <button class="main-btn"
+            onclick="submitRideExtension('${ride.id}')">
+      إرسال طلب التمديد
+    </button>
+
+    <button type="button"
+            onclick="document.getElementById('rideExtensionForm').style.display='none'"
+            style="background:#777;color:white;padding:10px;border:0;border-radius:8px;">
+      إلغاء
+    </button>
+  </div>
 ` : ''}
       <p>📍 الانطلاق: ${ride.pickup_address}</p>
       <p>🏁 الوجهة: ${ride.destination_address}</p>
