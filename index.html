@@ -4633,13 +4633,16 @@ const {
   .select('id')
   .limit(1);
 
-console.log('PARTNER RIDES ACCESS TEST:', {
-  canReadRide: !partnerRideTestError &&
-    Array.isArray(partnerRideTest) &&
-    partnerRideTest.length > 0,
-  returnedRows: partnerRideTest?.length ?? 0,
-  error: partnerRideTestError?.message ?? null
-});
+const canReadPartnerRides =
+  !partnerRideTestError &&
+  Array.isArray(partnerRideTest) &&
+  partnerRideTest.length > 0;
+
+status.textContent = partnerRideTestError
+  ? 'نتيجة اختبار قراءة الرحلات: خطأ في الطلب'
+  : canReadPartnerRides
+    ? 'تحذير: حساب الشريك يستطيع قراءة سجلات من الرحلات.'
+    : 'نجاح: حساب الشريك لا يستطيع قراءة أي رحلة فردية.';
 console.log('PARTNER REPORT DATA:', report);
     document.getElementById('partnerTotalRides').textContent =
       Number(report.total_rides).toLocaleString('ar-EG');
