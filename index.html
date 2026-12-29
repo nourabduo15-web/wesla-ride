@@ -4535,7 +4535,26 @@ async function showAccount() {
     alert('تعذر تحميل بيانات الحساب.');
     return;
   }
+// عرض لوحة الشريك فقط دون واجهة الراكب أو السائق
+if (profile.role === 'partner_viewer') {
+  document.getElementById('loggedInInfo').style.display = 'none';
+  document.getElementById('accountForm').style.display = 'none';
 
+  const partnerDashboard = document.getElementById('partnerDashboard');
+
+  if (partnerDashboard) {
+    partnerDashboard.style.display = 'block';
+  }
+
+  return;
+}
+
+// إخفاء لوحة الشريك عن باقي أنواع الحسابات
+const partnerDashboard = document.getElementById('partnerDashboard');
+
+if (partnerDashboard) {
+  partnerDashboard.style.display = 'none';
+}
   document.getElementById('profileName').textContent =
     'الاسم: ' + (profile.full_name || 'غير محدد');
   document.getElementById('profilePhone').textContent =
