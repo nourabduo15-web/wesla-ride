@@ -5711,12 +5711,19 @@ async function logoutAccount() {
     return;
   }
 
+  const partnerDashboard = document.getElementById('partnerDashboard');
+  if (partnerDashboard) {
+    partnerDashboard.style.display = 'none';
+  }
+
   document.getElementById('loggedInInfo').style.display = 'none';
-  await refreshUserInterface();
-  document.getElementById('accountForm').style.display = 'block';
 
   document.getElementById('accountEmail').value = '';
   document.getElementById('accountPassword').value = '';
+
+  await refreshUserInterface();
+
+  document.getElementById('accountForm').style.display = 'block';
 
   setAccountMode('login');
 
