@@ -4640,6 +4640,12 @@ async function loadPartnerDashboard() {
     document.getElementById('partnerTotalCommissions').textContent =
       Number(report.total_wesla_commissions).toFixed(2);
 
+    document.getElementById('partnerShare').textContent =
+  Number(report.partner_share).toFixed(2);
+
+document.getElementById('weslaShare').textContent =
+  Number(report.wesla_share).toFixed(2);
+
     status.textContent = 'تم تحميل التقارير بنجاح.';
     dataBox.style.display = 'block';
 
