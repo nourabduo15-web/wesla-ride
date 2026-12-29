@@ -4593,7 +4593,48 @@ await loadMyEnforcementHistory();
 
   loggedInInfo.style.display = 'block';
 }
+async function loadPartnerDashboard() {
+  const status = document.getElementById('partnerDashboardStatus');
+  const dataBox = document.getElementById('partnerDashboardData');
 
+  status.textContent = 'جاري تحميل التقارير...';
+  dataBox.style.display = 'none';
+
+  try {
+    const { data, error } =
+      await supabaseClient.rpc('get_partner_dashboard_summary');
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      throw new Error('لا توجد بيانات متاحة.');
+    }
+
+    const report = data[0];
+
+    document.getElementById('partnerTotalRides').textContent =
+      Number(report.total_rides).toLocaleString('ar-EG');
+
+    document.getElementById('partnerCompletedRides').textContent =
+      Number(report.completed_rides).toLocaleString('ar-EG');
+
+    document.getElementById('partnerCancelledRides').textContent =
+      Number(report.cancelled_rides).toLocaleString('ar-EG');
+
+    document.getElementById('partnerTotalFares').textContent =
+      Number(report.total_completed_fares).toFixed(2);
+
+    document.getElementById('partnerTotalCommissions').textContent =
+      Number(report.total_wesla_commissions).toFixed(2);
+
+    status.textContent = 'تم تحميل التقارير بنجاح.';
+    dataBox.style.display = 'block';
+
+  } catch (error) {
+    console.error('PARTNER DASHBOARD ERROR:', error);
+    status.textContent = 'تعذر تحميل التقارير. يرجى المحاولة لاحقًا.';
+  }
+}
 
 async function submitIdentityDocuments() {
 
