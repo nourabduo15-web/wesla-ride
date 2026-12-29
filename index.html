@@ -4624,12 +4624,6 @@ async function loadPartnerDashboard() {
     }
 
     const report = data[0];
-    
-status.textContent = partnerRideTestError
-  ? 'نتيجة اختبار قراءة الرحلات: خطأ في الطلب'
-  : canReadPartnerRides
-    ? 'تحذير: حساب الشريك يستطيع قراءة سجلات من الرحلات.'
-    : 'نجاح: حساب الشريك لا يستطيع قراءة أي رحلة فردية.';
 console.log('PARTNER REPORT DATA:', report);
     document.getElementById('partnerTotalRides').textContent =
       Number(report.total_rides).toLocaleString('ar-EG');
@@ -4652,11 +4646,7 @@ console.log('PARTNER REPORT DATA:', report);
 document.getElementById('weslaShare').textContent =
   Number(report.wesla_share).toFixed(2);
 
-    status.textContent = partnerRideTestError
-  ? 'تعذر إكمال اختبار صلاحيات قراءة الرحلات.'
-  : partnerRideTest.length > 0
-    ? 'تحذير: حساب الشريك يستطيع قراءة سجلات رحلات.'
-    : 'نجاح: حساب الشريك لا يستطيع قراءة الرحلات الفردية.';
+    status.textContent = 'تم تحميل التقارير بنجاح.';
     dataBox.style.display = 'block';
 
   } catch (error) {
