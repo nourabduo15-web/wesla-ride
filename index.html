@@ -2668,6 +2668,35 @@ header {
     <button type="button" onclick="closeAccount()">✕</button>
 
     <h2>حساب وِصلة</h2>
+    <div id="partnerDashboard" style="display:none;margin:15px 0;">
+
+  <h3>لوحة متابعة شريك وِصلة</h3>
+
+  <p>مرحبًا بك في لوحة متابعة الشراكة.</p>
+
+  <div id="partnerDashboardStatus">
+    جاري تحميل التقارير...
+  </div>
+
+  <div id="partnerDashboardData" style="display:none;">
+
+    <p>إجمالي الرحلات: <strong id="partnerTotalRides">0</strong></p>
+
+    <p>الرحلات المكتملة: <strong id="partnerCompletedRides">0</strong></p>
+
+    <p>الرحلات الملغاة: <strong id="partnerCancelledRides">0</strong></p>
+
+    <p>إجمالي قيمة الرحلات: <strong id="partnerTotalFares">0</strong> جنيه</p>
+
+    <p>إجمالي عمولة وِصلة: <strong id="partnerTotalCommissions">0</strong> جنيه</p>
+
+  </div>
+
+  <button type="button" onclick="logoutUser()" class="main-btn">
+    تسجيل الخروج
+  </button>
+
+</div>
 <div id="loggedInInfo" style="display:none;">
   <h3>مرحبًا بك في وِصلة</h3>
 <p id="profileName"></p>
