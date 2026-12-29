@@ -4543,11 +4543,14 @@ if (profile.role === 'partner_viewer') {
   const partnerDashboard = document.getElementById('partnerDashboard');
 
   if (partnerDashboard) {
-    partnerDashboard.style.display = 'block';
-  }
-
-  return;
+  partnerDashboard.style.display = 'block';
 }
+
+await loadPartnerDashboard();
+
+return;
+}
+
 
 // إخفاء لوحة الشريك عن باقي أنواع الحسابات
 const partnerDashboard = document.getElementById('partnerDashboard');
