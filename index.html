@@ -4624,20 +4624,7 @@ async function loadPartnerDashboard() {
     }
 
     const report = data[0];
-    // اختبار أمان مؤقت لحساب الشريك
-const {
-  data: partnerRideTest,
-  error: partnerRideTestError
-} = await supabaseClient
-  .from('rides')
-  .select('id')
-  .limit(1);
-
-const canReadPartnerRides =
-  !partnerRideTestError &&
-  Array.isArray(partnerRideTest) &&
-  partnerRideTest.length > 0;
-
+    
 status.textContent = partnerRideTestError
   ? 'نتيجة اختبار قراءة الرحلات: خطأ في الطلب'
   : canReadPartnerRides
